@@ -3,45 +3,13 @@ title: Team
 description: An overview of the team and contributors behind Qonstruct.
 ---
 
-import { getData } from '@libs/data'
+import TeamList from '@components/TeamList.astro'
 
 Qonstruct is developed and maintained by the team at the **Institute of Architecture of Application at the University of Stuttgart**, together with a growing group of contributors, researchers, students, and collaborators from academia and industry.
 
-<div class="list-group mb-3">
-  {[
-    { name: 'Lavinia Stiliadou', user: 'LaviniaStiliadou' },
-    { name: 'Sharon-Naemi Stiliadou', user: 'SharonNaemi' },
-    { name: 'Alina Mürwald', user: 'alina-m' },
-    { name: 'Moritz Dallinger', user: 'MP-DG' },
-    { name: 'Emre Celikkaya', user: 'Emreeceli' },
-    { name: 'Michael Kica', user: 'Michael819-prog' },
-    { name: 'Maurice Kutscha', user: 'MaxSilvesterQWE' },
-    { name: 'Selin Tursu', user: 'Sudotoyou' },
-    { name: 'Chanelle Schulte-Holthaus', user:'ccslimy' },
-    { name: 'Lukas Maier', user: 'Ryukasuhub' },
-    { name: 'Mai Linh Dang', user: 'MxLinh' },
-    { name: 'Serhat Ceri', user: 'stceri' }
-  ].map((member) => {
-    return (
-      member.user
-        ? (
-          <a class="list-group-item list-group-item-action d-flex align-items-center" href={`https://github.com/${member.user}`}>
-            <img src={`https://github.com/${member.user}.png`} alt={`@${member.user}`} width="32" height="32" class="rounded me-2" loading="lazy"/>
-            <span>
-              <strong>{member.name}</strong> @{member.user}
-            </span>
-          </a>
-        )
-        : (
-          <div class="list-group-item d-flex align-items-center">
-            <span>
-              <strong>{member.name}</strong>
-            </span>
-          </div>
-        )
-    )
-  })}
-</div>
+The list below shows everyone who contributed code to the [Qonstruct modeler](https://github.com/LEQO-Framework/low-code-modeler/graphs/contributors). It is updated every time the documentation is built.
+
+<TeamList />
 
 Qonstruct is developed through continuous experimentation across research, teaching, and industry collaboration.
 

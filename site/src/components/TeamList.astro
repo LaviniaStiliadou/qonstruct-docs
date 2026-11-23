@@ -1,0 +1,29 @@
+---
+import { getContributors } from '@libs/contributors'
+
+// The contributors of the modeler repository, see `site/data/team.yml` and `src/libs/contributors.ts`.
+const contributors = await getContributors()
+---
+
+<div class="list-group mb-3">
+  {
+    contributors.map((contributor) => (
+      <a
+        class="list-group-item list-group-item-action d-flex align-items-center"
+        href={`https://github.com/${contributor.login}`}
+      >
+        <img
+          src={`https://github.com/${contributor.login}.png?size=64`}
+          alt={`@${contributor.login}`}
+          width="32"
+          height="32"
+          class="rounded me-2"
+          loading="lazy"
+        />
+        <span>
+          {contributor.name !== contributor.login && <strong>{contributor.name}</strong>} @{contributor.login}
+        </span>
+      </a>
+    ))
+  }
+</div>

@@ -1,0 +1,27 @@
+# The team page lists the contributors of the modeler repository (`modeler_repo` in `config.yml`), fetched from GitHub
+# at build time.
+
+# These logins are listed first, in this order. Everyone else follows, sorted by number of contributions.
+pinned:
+  - LaviniaStiliadou
+  - SharonNaemi
+
+# Display names for GitHub logins. Without an entry, the name from the GitHub profile is used, or else the login.
+names:
+  LaviniaStiliadou: Lavinia Stiliadou
+  SharonNaemi: Sharon-Naemi Stiliadou
+  MP-DG: Moritz Dallinger
+  Emreeceli: Emre Celikkaya
+  Michael819-prog: Michael Kica
+  MaxSilvesterQWE: Maurice Kutscha
+  Sudotoyou: Selin Tursu
+  ccslimy: Chanelle Schulte-Holthaus
+  Ryukasuhub: Lukas Maier
+  MxLinh: Mai Linh Dang
+  stceri: Serhat Ceri
+  anila-m: Alina Mürwald
+  SteviaCoding: Stefan Bolz
+  mehmet802: Mehmethan Başaer
+
+# Logins that are never listed (e.g. bots).
+exclude: []

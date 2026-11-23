@@ -32,7 +32,12 @@ const dataDefinitions = {
         .array()
         .optional()
     })
-    .array()
+    .array(),
+  team: z.object({
+    pinned: z.string().array(),
+    names: z.record(z.string(), z.string()),
+    exclude: z.string().array()
+  })
 } satisfies Record<string, DataSchema>
 
 let data = new Map<DataType, z.infer<DataSchema>>()
