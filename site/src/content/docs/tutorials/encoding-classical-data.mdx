@@ -1,0 +1,124 @@
+---
+title: Encoding Classical Data
+description: Load classical values into qubits with Basis, Angle and Amplitude Encoding and the Encode Value block, using Number and Array data nodes.
+toc: true
+---
+
+## Overview
+
+Quantum algorithms often start from classical data. In Qonstruct, the data is held by a **data type** node, such as **Number** or **Array**, and an **encoding** block from the **Boundary Elements** category turns it into a quantum state.
+
+You learn how to:
+
+- provide classical values with **Number** and **Array** nodes,
+- encode an integer with **Basis Encoding** and inspect the resulting gates,
+- encode a list of values with **Angle Encoding** and **Amplitude Encoding**,
+- use the generic **Encode Value** block in compact mode,
+- read the validation messages of encodings.
+
+**Estimated time:** 20 minutes.
+
+## Prerequisites
+
+- You know how to add and connect blocks, as shown in [Your First Quantum Model]([[docsref:/tutorials/your-first-quantum-model]]).
+- Modeling works without a backend. Transformation and execution need the [low-code backend]([[docsref:/integrations-services/quantum-low-code-backend]]) and [Qunicorn]([[docsref:/integrations-services/qunicorn]]).
+
+## The encoding blocks
+
+| Block | Input | Encodes |
+| --- | --- | --- |
+| **Basis Encoding** | Number | An integer as a computational basis state, for example 5 as \|101⟩. |
+| **Angle Encoding** | Array | Each value as a qubit rotation angle. |
+| **Amplitude Encoding** | Array | A normalized vector of 2^n values as the amplitudes of an n-qubit state. |
+| **Matrix Encoding** | Array | An arbitrary state, given as a unitary matrix. |
+| **Custom Encoding** | Number or Array | Your own encoding, provided as an implementation. |
+| **Encode Value** | Number or Array | Any of the above, selected in the block. Only in compact mode. |
+
+Classical connections and data nodes are orange; the encoding blocks have a classical input on the left and a quantum output on the right.
+
+## Step 1: Basis encoding of a number
+
+1. Start with an empty model ([`?model=model_a`](https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_a)).
+2. Open **Data Types** in the palette and drag a **Number** node onto the canvas. Enter `5` as its **Value**.
+3. Open **Boundary Elements** and drag **Basis Encoding** to the right of it.
+4. Connect the **Output** of the Number node to the **Value** input of the encoding.
+5. Add a **Measurement**, connect the quantum output of the encoding to its **Register** input and enter `0,1,2` in **Indices**.
+
+![Number 5 connected to Basis Encoding and Measurement]([[docsref:/assets/img/tutorials/encoding-basis.png]])
+
+**Decimal Precision:** is optional; if you set it, it must be a whole number from 0 to 15.
+
+## Step 2: Look at the gates of the encoding
+
+Click **▸ Circuit** in the header of the Basis Encoding block. The block and its Number input are replaced by a group with the gate-level circuit:
+
+![Basis encoding of 5 as gates]([[docsref:/assets/img/tutorials/encoding-basis-circuit.png]])
+
+The group is labelled **Basis encoding 5 = |101⟩**. 5 is `101` in binary, so qubits q0 and q2 get an X gate and q1 stays |0⟩. The first qubit, q0, holds the least significant bit. A **Merger** combines the three qubits into one register for the measurement.
+
+Collapse the group with the ▾ button in its header to get the Number and Basis Encoding blocks back.
+
+**▸ Circuit** is disabled until a Number with a whole number of at least 1 is connected. Its tooltip names the reason, for example "Connect a Number block with the value to encode first."
+
+## Step 3: Angle encoding of a list
+
+1. Drag an **Array** node from **Data Types** onto the canvas and enter `0.6,0.8` as its **Value**.
+2. Add an **Angle Encoding** block and connect the Array to it.
+3. Connect the encoding to a **Measurement**.
+
+![Array connected to Angle Encoding]([[docsref:/assets/img/tutorials/encoding-angle.png]])
+
+The values of the array are encoded into qubit rotation angles. **Angle Encoding**, **Amplitude Encoding** and **Matrix Encoding** accept only arrays: the modeler doesn't create a connection from a **Number** node to them.
+
+## Step 4: Amplitude encoding of a vector
+
+Amplitude encoding stores 2^n values in the amplitudes of only n qubits. The vector must have a length of 2, 4, 8, … and must be normalized, that is, the squares of its values must add up to 1.
+
+1. Connect an **Array** with the value `0.6,0.8` to an **Amplitude Encoding** block.
+2. Connect the encoding to a **Measurement**.
+
+![Array connected to Amplitude Encoding]([[docsref:/assets/img/tutorials/encoding-amplitude.png]])
+
+`0.6,0.8` has two entries and 0.6² + 0.8² = 1, so it becomes the one-qubit state 0.6|0⟩ + 0.8|1⟩. When measured, the result is `0` with a probability of 36 % and `1` with 64 %.
+
+**Error Bound:** is optional and must be a number between 0 and 1. If the vector has the wrong length or isn't normalized, [validation]([[docsref:/transformation-execution/validation]]) reports it, for example "amplitude encoding requires 2^n amplitudes (2, 4, 8, …)".
+
+## Step 5: The generic Encode Value block
+
+The **Encode Value** block combines all encodings in one block. It is meant for compact models:
+
+1. Open the **Experience Mode** panel at the top of the canvas and set **Compact Visualization** to **On**. The palette now offers **Encode Value** under **Boundary Elements**, and the specific encoding blocks are hidden. Encoding blocks that are already on the canvas are relabelled **Encode Value**.
+2. Drag **Encode Value** onto the canvas and connect a **Number** or **Array** to it.
+3. Choose the **Encoding Type**: **Basis Encoding**, **Amplitude Encoding**, **Angle Encoding**, **Custom Encoding** or **Matrix Encoding**.
+
+![Encode Value block with Basis Encoding]([[docsref:/assets/img/tutorials/encoding-encode-value.png]])
+
+Turning **Compact Visualization** off restores the specific labels. See [Experience Mode]([[docsref:/features/experience-mode]]).
+
+## Step 6: Validate
+
+Click **Model Transformation** to validate the model. Typical messages for encodings:
+
+| Message | Cause |
+| --- | --- |
+| `Node "<id>" has no classical data input connected.` | The encoding has no Number or Array connected. |
+| `Node "<id>" is missing an implementation for custom encoding.` | A **Custom Encoding** has no implementation. |
+| `Node "<id>" has no output connection (unused quantum register).` | The encoded state isn't used (warning). |
+| `Classical data node "<id>" has no output connection (unused variable).` | A data node isn't connected (warning). |
+
+![Validation error for an encoding without input]([[docsref:/assets/img/tutorials/encoding-validation-error.png]])
+
+A value that contains letters, such as `x`, is treated as a placeholder. A model with placeholders can't be transformed into OpenQASM3, only into a workflow; the target selection then shows **(not available, placeholder present)**.
+
+## Try it directly
+
+- [Basis Encoding (`?model=model_h`)](https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_h)
+- [Angle Encoding (`?model=model_i`)](https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_i)
+- [Amplitude Encoding (`?model=model_j`)](https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_j)
+- [Encode Value (`?model=model_k`)](https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_k)
+
+## Next steps
+
+- Continue with [Grover Search]([[docsref:/tutorials/grover-search]]) to build a complete algorithm.
+- See all boundary elements and data types in [Modeling Language]([[docsref:/getting-started/modeling-language]]).
+- Read how [Validation]([[docsref:/transformation-execution/validation]]) works.

@@ -1,0 +1,101 @@
+{
+  "metadata": {
+    "version": "1.0.0",
+    "name": "Python Hypotenuse",
+    "description": "Computes the hypotenuse of a right triangle in a Custom Classical Operator implemented in Python.",
+    "author": "",
+    "containsPlaceholder": false
+  },
+  "nodes": [
+    {
+      "id": "number-a",
+      "type": "dataTypeNode",
+      "position": { "x": 0, "y": 0 },
+      "data": {
+        "label": "Number",
+        "dataType": "number",
+        "value": "3",
+        "outputIdentifier": "a",
+        "inputs": [],
+        "outputs": [{ "identifier": "a", "size": "", "type": "classical" }],
+        "children": [],
+        "identifiers": [],
+        "inputTypes": [],
+        "outputTypes": ["number"],
+        "completionGuaranteed": true,
+        "compactOptions": [true, false],
+        "icon": "PaletteIcon_Number.png",
+        "description": "Integer value (whole number) or floating-point number (decimal)."
+      }
+    },
+    {
+      "id": "number-b",
+      "type": "dataTypeNode",
+      "position": { "x": 0, "y": 360 },
+      "data": {
+        "label": "Number",
+        "dataType": "number",
+        "value": "4",
+        "outputIdentifier": "b",
+        "inputs": [],
+        "outputs": [{ "identifier": "b", "size": "", "type": "classical" }],
+        "children": [],
+        "identifiers": [],
+        "inputTypes": [],
+        "outputTypes": ["number"],
+        "completionGuaranteed": true,
+        "compactOptions": [true, false],
+        "icon": "PaletteIcon_Number.png",
+        "description": "Integer value (whole number) or floating-point number (decimal)."
+      }
+    },
+    {
+      "id": "hypotenuse",
+      "type": "classicalAlgorithmNode",
+      "position": { "x": 650, "y": 150 },
+      "data": {
+        "label": "Hypotenuse",
+        "inputs": [
+          { "id": "number-a", "edgeId": "edge-a", "outputIdentifier": "a", "targetHandle": "classicalHandleOperationInput0hypotenuse" },
+          { "id": "number-b", "edgeId": "edge-b", "outputIdentifier": "b", "targetHandle": "classicalHandleOperationInput1hypotenuse" }
+        ],
+        "outputs": [{ "identifier": "c", "size": "", "type": "classical" }],
+        "children": [],
+        "identifiers": [],
+        "numberClassicalInputs": 2,
+        "numberClassicalOutputs": 1,
+        "inputTypes": ["number", "number"],
+        "outputTypes": ["any"],
+        "implementationMode": "file",
+        "implementation": "# @input a, b\n# @output c\nimport math\n\nc = math.hypot(a, b)\n",
+        "implementationLanguage": "python",
+        "fileName": "hypotenuse.py",
+        "completionGuaranteed": true,
+        "compactOptions": [true, false],
+        "icon": "PaletteIcon_CustomClassicalOperator.png",
+        "description": "Encapsulates a reusable classical computation defined by the user."
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-a",
+      "source": "number-a",
+      "sourceHandle": "classicalHandleDataTypeOutput0number-a",
+      "target": "hypotenuse",
+      "targetHandle": "classicalHandleOperationInput0hypotenuse",
+      "type": "classicalEdge",
+      "markerEnd": { "type": "arrowclosed", "width": 20, "height": 20, "color": "#F5A843" }
+    },
+    {
+      "id": "edge-b",
+      "source": "number-b",
+      "sourceHandle": "classicalHandleDataTypeOutput0number-b",
+      "target": "hypotenuse",
+      "targetHandle": "classicalHandleOperationInput1hypotenuse",
+      "type": "classicalEdge",
+      "markerEnd": { "type": "arrowclosed", "width": 20, "height": 20, "color": "#F5A843" }
+    }
+  ],
+  "viewport": { "x": 100, "y": 100, "zoom": 0.8 }
+}

@@ -43,11 +43,11 @@ Executing a model with custom operations requires the workflow services and the 
 2. Start Qonstruct and open the configuration window. Check that your IP address has been loaded correctly and that the Camunda endpoint contains the correct IP address.
 3. Load the [example model](#example-model) below, or your own model with a custom operation.
 4. Transform the model by clicking **Model Transformation**.
-5. Open **History** and click **Deploy Workflow**. Wait until the green confirmation message *Workflow is deployed on Camunda* appears.
+5. Open **History** and click **Deploy Workflow**. Wait until the green confirmation message *Workflow is deployed at Camunda* appears.
 6. Open Camunda and log in with the following credentials:
    - Username: `demo`
    - Password: `demo`
-7. Click **Start Process** and select `process_workflow_process_no_placeholder`. Enter your IP address again where required.
+7. Click **Start Process** and select `Process_workflow_process_no_placeholder`. Enter your IP address again where required.
 8. Click the home icon in the upper-right corner and select **Cockpit**. Then, open the process.
 9. Select the process instance and check the `result` variable. It should contain the final computed value. In the example model, the input is `2`, so `result` is `4`.
 

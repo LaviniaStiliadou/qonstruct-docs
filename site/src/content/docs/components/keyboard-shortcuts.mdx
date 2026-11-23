@@ -1,0 +1,129 @@
+---
+title: Keyboard Shortcuts
+description: Keyboard shortcuts, the context menu of nodes and edges, and mouse interactions on the Qonstruct canvas.
+toc: true
+---
+
+## Overview
+
+Qonstruct supports keyboard shortcuts for frequent editing steps, a context menu for nodes and edges, and several mouse interactions on the canvas that speed up modeling.
+
+To see the shortcuts in the modeler, click the **?** button in the top-right corner of the canvas. The dialog **Keyboard Shortcuts** opens.
+
+![The Keyboard Shortcuts dialog]([[docsref:/assets/img/components/shortcuts-dialog.png]])
+
+## Keyboard shortcuts
+
+On macOS, use **Cmd** instead of **Ctrl**. The shortcuts don't apply while the cursor is in a text field or while text is selected, so you can use **Ctrl + C**, **Ctrl + Z** and so on as usual when you edit properties.
+
+### Selection
+
+| Keys              | Action                                                         |
+| ----------------- | -------------------------------------------------------------- |
+| **Shift + Click** | Select multiple nodes.                                         |
+| **Shift + Drag**  | Draw a selection box on the canvas.                            |
+| **Ctrl + A**      | Select all nodes.                                              |
+| **Esc**           | Clear the selection. The Properties panel is cleared as well. |
+
+### Editing
+
+| Keys                     | Action                                                                                   |
+| ------------------------ | ---------------------------------------------------------------------------------------- |
+| **Ctrl + C**             | Copy the selected nodes.                                                                 |
+| **Ctrl + V**             | Paste the copied nodes. Each paste is placed with a further offset.                      |
+| **Ctrl + X**             | Cut the selected nodes.                                                                  |
+| **Ctrl + D**             | Duplicate the selected nodes.                                                            |
+| **Delete / Backspace**   | Delete the selected nodes or edges.                                                      |
+| **Enter**                | In the search field of the [palette]([[docsref:/components/palette]]), add the top search result to the canvas. |
+
+Copy and paste use an internal clipboard of the modeler. You can't paste nodes into another application or into another browser tab.
+
+### History
+
+| Keys                          | Action                 |
+| ----------------------------- | ---------------------- |
+| **Ctrl + Z**                  | Undo the last action.  |
+| **Ctrl + Y**, **Ctrl + Shift + Z** | Redo the last action. |
+
+### Movement
+
+| Keys                   | Action                                    |
+| ---------------------- | ----------------------------------------- |
+| **Arrow keys**         | Move the selected nodes.                  |
+| **Shift + Arrow keys** | Move the selected nodes in larger steps.  |
+
+## Context menu
+
+Right-click a node or an edge to open its context menu. The available entries depend on the element.
+
+![Context menu of a node]([[docsref:/assets/img/components/shortcuts-context-menu-node.png]])
+
+### Entries for all nodes
+
+| Entry                  | Effect                                                                                                                                                                                                                                   |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Duplicate**          | Creates a copy of the node next to the original. For a group, the group is copied with all its nodes and the edges between them.                                                                                                        |
+| **Show circuit level** | Only for blocks, such as operators and encodings. Replaces the block by a group of the gates it compiles to. Collapse the group to get the block back. See [OpenQASM Import and Export]([[docsref:/features/openqasm-import-and-export]]). |
+| **Delete**             | Deletes the node, all nodes nested in it, and the connected edges.                                                                                                                                                                       |
+
+For most blocks, **Show circuit level** needs the [Quantum Low-Code Backend]([[docsref:/integrations-services/quantum-low-code-backend]]) to compile the block. Grover blocks and state preparations with a known circuit, such as Bell or GHZ states, are expanded without the backend.
+
+### Adding and removing ports
+
+Some nodes have a variable number of inputs or outputs. Their context menu contains additional entries. Entries marked with ▸ open a submenu where you choose **Quantum** or **Classical**.
+
+| Node                                     | Entries                                                                                         |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| If-Then-Else, Repeat                     | **Add Input ▸**, **Remove Input ▸**                                                             |
+| Custom Quantum Operator                  | **Add Input ▸**, **Add Output ▸**, **Remove Input ▸**, **Remove Output ▸**                    |
+| Custom Classical Operator                | **Add Classical Input**, **Add Classical Output**, **Remove Classical Input**, **Remove Classical Output** |
+| Merger                                   | **Add Input**, **Remove Input** (at least 2 inputs)                                             |
+| Splitter                                 | **Add Output**, **Remove Output** (at least 2 outputs)                                          |
+
+Remove entries are only shown if a port can be removed. Removing a port also deletes the edges connected to it.
+
+### Entries for edges
+
+The context menu of an edge shows the ID of the edge and the entry **Delete**, which removes the connection.
+
+![Context menu of an edge]([[docsref:/assets/img/components/shortcuts-context-menu-edge.png]])
+
+## Canvas interactions
+
+| Interaction              | How                                                                                                                                                                                       |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Add a node               | Drag an element from the palette onto the canvas, or press **Enter** in the palette search.                                                                                              |
+| Load a template          | Drag a built-in template, such as QAOA or Grover, or one of your user templates from the palette onto the canvas. The template replaces the current model.                               |
+| Connect nodes            | Drag from an output port to an input port. Connections between incompatible ports, for example quantum to classical, are rejected with an error message.                                |
+| Move a node into a group | Drop a node onto a group. It becomes part of the group, and the group grows if needed.                                                                                                   |
+| Pan                      | Drag the empty canvas.                                                                                                                                                                    |
+| Zoom                     | Use the mouse wheel or the zoom buttons in the bottom-left corner.                                                                                                                        |
+
+### Splitting an edge
+
+To insert a node into an existing connection, drag it onto the edge:
+
+1. Drag a node close to an edge. The edge is highlighted.
+2. A green ✓ with **Drop to split** shows that the node fits. A red ✕ shows why it doesn't fit, for example **No open quantum Input** or **No open classical Output**.
+3. Release the node. The edge is split, and the node is connected between the two original nodes.
+
+This works when **Connect dropped nodes to edges** is on, which is the default. Groups can't be inserted into an edge.
+
+### Automatic connections
+
+Two settings on the **Editor** tab of the [Configuration]([[docsref:/customization/configuration]]) dialog, under **Automatic Connections**, connect nodes automatically when you drop them:
+
+| Setting                             | Default | Effect                                                                                                                                                                |
+| ----------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Connect dropped nodes to edges**  | On      | Splits an edge when you drop a node onto it, as described above.                                                                                                     |
+| **Connect nodes on the same line**  | Off     | When you drop a node on the same horizontal line as its neighbors, it is connected to the nearest node on the left and on the right, if they have matching open ports. |
+
+The settings apply to nodes that you move on the canvas and to new nodes dropped from the palette.
+
+### Lasso grouping
+
+1. Click the **Group selection** (lasso) button above the zoom controls in the bottom-left corner.
+2. Drag a selection area around the nodes. Nodes that are only partly inside the area are included.
+3. Release the mouse. The selected nodes are combined into a group, and the lasso mode ends.
+
+While the lasso mode is active, dragging the canvas draws a selection instead of panning. Click the button again (**Cancel grouping**) to leave the lasso mode. See [Grouping]([[docsref:/features/grouping]]) for working with groups.

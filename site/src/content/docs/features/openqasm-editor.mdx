@@ -26,7 +26,7 @@ Click **Refresh** in the QASM tab. The current model is sent to the backend, com
 1. Enter or paste OpenQASM 2 or OpenQASM 3 code into the editor.
 2. Click **Apply to Canvas**.
 
-The code is parsed in the browser, without a backend call, and the corresponding model is created on the canvas: a **Qubit Circuit** node for each declared qubit and a gate node for each gate, connected in the order of the code.
+The code is parsed in the browser and **replaces** the model on the canvas: a **Qubit Circuit** node for each declared qubit and a gate node for each gate, connected in the order of the code. Gate sequences that prepare a known state, such as a Bell or GHZ state, are wrapped in a group. Afterwards the new model is sent to the backend and recompiled, as with **Refresh**.
 
 ```openqasm
 OPENQASM 3.0;
@@ -41,14 +41,17 @@ cx q[0], q[1];
 
 | Statement                                                | Result                         |
 | -------------------------------------------------------- | ------------------------------ |
-| `qubit[n] name;` (OpenQASM 3), `qreg name[n];` (OpenQASM 2) | One qubit node per qubit     |
+| `qubit[n] name;`, `qubit name;` (OpenQASM 3), `qreg name[n];` (OpenQASM 2) | One qubit node per qubit; several registers are numbered consecutively |
 | `h`, `x`, `y`, `z`, `s`, `t`, `sdg`, `tdg`, `id`          | Single-qubit gates            |
 | `rx`, `ry`, `rz`, `p`, `u1`, `u2`, `u3`                  | Parameterized single-qubit gates |
 | `cx` (`cnot`), `cy`, `cz`, `ch`, `swap`                  | Two-qubit gates               |
 | `crx`, `cry`, `crz`, `cp`                                | Parameterized two-qubit gates |
 | `ccx`, `cswap`                                           | Toffoli and CSWAP             |
+| `ctrl @ g`, `ctrl(n) @ g`                                | CNOT, CY, CZ, CH or Toffoli where possible, otherwise an MCMT gate |
 
-Header lines (`OPENQASM`, `include`), classical registers (`creg`, `bit`), `measure` and `barrier` are skipped. Custom `gate` definitions, `if` statements and aliases (`let`) aren't converted.
+Header lines (`OPENQASM`, `include`), classical registers (`creg`, `bit`), `measure` and `barrier` are skipped, so no Measurement node is created; add it on the canvas. `let` lines don't create nodes, but aliases of single qubits (`let a = q[{0}];`) are resolved when gates use them. Custom `gate` definitions and `if` statements aren't converted.
+
+The **Open OpenQASM** file import uses a different converter with fewer gates but with measurement support. See [OpenQASM Import and Export]([[docsref:/features/openqasm-import-and-export]]) for a comparison.
 
 ## Explicit updates
 
@@ -56,9 +59,9 @@ Changes aren't transferred while you type. Both directions run only when you cli
 
 ## Opening an OpenQASM file
 
-To load an OpenQASM file from disk, open the **Open Diagram** menu in the toolbar, choose **Open OpenQASM** and select the file. The file is converted into a model on the canvas.
+To load an OpenQASM file from disk, open the **Open Diagram** menu in the toolbar, choose **Open OpenQASM** and select the file. The file is converted into a model that replaces the canvas. This import supports only the gates `x`, `y`, `z`, `h`, `cx`, `ccx` and `swap`, plus measurements (see [OpenQASM Import and Export]([[docsref:/features/openqasm-import-and-export#importing-an-openqasm-file]])).
 
 ## Related
 
-- [Math Mode](./math-mode) shows the state that the circuit produces.
+- [Math Mode]([[docsref:/features/math-mode]]) shows the state that the circuit produces.
 - The OpenQASM annotations (`@leqo.input`, `@leqo.output`, …) used in custom implementations are described in the backend documentation.

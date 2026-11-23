@@ -1,0 +1,16 @@
+const { openModeler, shot } = require('./lib.cjs')
+;(async () => {
+  const { browser, page } = await openModeler('')
+  const s = page.getByPlaceholder('Search nodes...')
+  await s.fill('Fredkin')
+  await page.waitForTimeout(700)
+  await shot(page, 'components/palette-search', { clip: {x:0,y:70,width:352,height:330} })
+  await s.fill('')
+  // experience mode panel -> math mode on
+  await page.getByText('Experience Mode', { exact: true }).click()
+  await page.waitForTimeout(700)
+  await page.screenshot({ path: 'audit-exp-panel.png' })
+  const rows = await page.$$eval('.experience-mode *', els => els.filter(e=>e.children.length===0).map(e => e.textContent.trim()).filter(Boolean))
+  console.log(JSON.stringify(rows))
+  await browser.close()
+})()

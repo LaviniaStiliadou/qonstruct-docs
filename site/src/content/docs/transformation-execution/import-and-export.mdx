@@ -1,0 +1,171 @@
+---
+title: Import and Export
+description: All ways to get models, circuits and results into and out of Qonstruct, including files, GitHub, Pattern Atlas, URL parameters and embedding events.
+toc: true
+---
+
+## Overview
+
+Qonstruct models live in the browser. To keep or share a model, you export it, and to continue working on it, you import it again. The following table lists every way in and out:
+
+| Direction | Where                                                              | Format                                   | Section                                                         |
+| --------- | ------------------------------------------------------------------ | ---------------------------------------- | --------------------------------------------------------------- |
+| In        | **Open Diagram ▾ → Open Diagram**                                   | Model JSON                               | [Open a model file]([[docsref:/transformation-execution/import-and-export#open-a-model-file]])                         |
+| In        | **Open Diagram ▾ → Open Pattern Solution**                          | Model JSON from the QC Atlas             | [Pattern solutions]([[docsref:/transformation-execution/import-and-export#pattern-solutions]])                         |
+| In        | **Open Diagram ▾ → Open OpenQASM**                                  | OpenQASM 2 or 3                          | [OpenQASM]([[docsref:/transformation-execution/import-and-export#openqasm]])                                           |
+| In        | QASM tab → **Apply to Canvas**                                      | OpenQASM 2 or 3                          | [OpenQASM]([[docsref:/transformation-execution/import-and-export#openqasm]])                                           |
+| In        | URL parameter `?model=`                                             | Built-in example model                   | [URL parameters]([[docsref:/transformation-execution/import-and-export#url-parameters]])                               |
+| In        | URL parameter `?load-url=`                                          | Model JSON from a URL                    | [URL parameters]([[docsref:/transformation-execution/import-and-export#url-parameters]])                               |
+| In        | Palette → **Templates**, **Template Library** → **Import**          | Template JSON                            | [Templates]([[docsref:/transformation-execution/import-and-export#templates]])                                         |
+| In        | `lcm-open` event                                                    | Model JSON from the host page            | [Embedding Qonstruct]([[docsref:/transformation-execution/import-and-export#embedding-qonstruct]])                     |
+| Out       | **Save Diagram ▾ → Save Diagram**                                   | Model JSON                               | [Save a model file]([[docsref:/transformation-execution/import-and-export#save-a-model-file]])                         |
+| Out       | **Save Diagram ▾ → Save as SVG**                                    | SVG image of the canvas                  | [Save as SVG]([[docsref:/transformation-execution/import-and-export#save-as-svg]])                                     |
+| Out       | **Save Diagram ▾ → Save as Template**, **Template Library** → **Export** | User template                       | [Templates]([[docsref:/transformation-execution/import-and-export#templates]])                                         |
+| Out       | **Upload to GitHub ▾ → Upload File**                                | Model JSON in a GitHub repository        | [Upload to GitHub]([[docsref:/transformation-execution/import-and-export#upload-to-github]])                           |
+| Out       | **Upload to GitHub ▾ → Upload Pattern Solution**                    | Model JSON registered as pattern solution | [Pattern solutions]([[docsref:/transformation-execution/import-and-export#pattern-solutions]])                        |
+| Out       | **History → Result File**, QASM tab, Math Mode exports              | OpenQASM 3, BPMN                         | [Transformation results]([[docsref:/transformation-execution/import-and-export#transformation-results]])               |
+| Out       | Math Mode **Export**                                                | LaTeX, ZIP, PDF                          | [Math Mode exports]([[docsref:/transformation-execution/import-and-export#math-mode-exports]])                         |
+| Out       | `lcm-save` event                                                    | Model JSON to the host page              | [Embedding Qonstruct]([[docsref:/transformation-execution/import-and-export#embedding-qonstruct]])                     |
+
+The **Open Diagram ▾**, **Save Diagram ▾** and **Upload to GitHub ▾** menus are in the **Start** group of the [Toolbar]([[docsref:/components/toolbar]]).
+
+## Opening and saving models
+
+### Open a model file
+
+![Open Diagram menu]([[docsref:/assets/img/transformation-execution/menu-open-diagram.png]])
+
+1. Click **Open Diagram ▾** and choose **Open Diagram**.
+2. Select a JSON file that was saved with **Save Diagram**.
+
+The model **replaces** the current canvas, including its viewport and Model Information. Qonstruct doesn't ask for confirmation, so save the current model first. A file that isn't valid JSON is rejected with **Invalid JSON file. Please ensure it is a valid flow file.**
+
+### Save a model file
+
+![Save Diagram menu]([[docsref:/assets/img/transformation-execution/menu-save-diagram.png]])
+
+Click **Save Diagram ▾** and choose **Save Diagram**. The browser downloads the model as a JSON file named `<model name>_flow-<timestamp>.json`; spaces in the name are replaced by underscores. The file contains:
+
+```json
+{
+  "metadata": {
+    "version": "1.0.0",
+    "name": "Hello Quantum",
+    "author": "",
+    "description": "...",
+    "containsPlaceholder": false,
+    "id": "flow-1795448947908",
+    "timestamp": "2026-11-23T15:22:35.251Z"
+  },
+  "nodes": [],
+  "edges": [],
+  "viewport": { "x": 0, "y": 0, "zoom": 1 }
+}
+```
+
+`nodes` and `edges` hold the blocks and connections with all their settings, including implementations such as Python code. The [Python Implementations]([[docsref:/transformation-execution/python-implementations#complete-example]]) page shows a complete model file.
+
+### Save as SVG
+
+**Save Diagram ▾ → Save as SVG** downloads an image of the visible canvas as `reactflow-diagram.svg`. The minimap and the canvas controls aren't included. The SVG is an image for documents and slides; it can't be opened in Qonstruct again.
+
+### Templates
+
+- **Save Diagram ▾ → Save as Template** stores the current model as a user template in the browser. It appears in the **Templates** category of the palette and in the **Template Library**. Its name and description come from the Model Information. No confirmation message is shown.
+- **Template Library** (toolbar) opens **Manage User Templates**. **Export** downloads a template as `template_<id>.json`, and **Import** loads one or more template files, for example on another computer.
+- Dragging a template from the palette onto the canvas replaces the current model with the template.
+
+User templates are stored in the local storage of the browser, so they are lost if the browser data is cleared. Export the templates you want to keep.
+
+## GitHub and Pattern Atlas
+
+### Upload to GitHub
+
+![Upload to GitHub menu]([[docsref:/assets/img/transformation-execution/menu-upload-github.png]])
+
+**Upload to GitHub ▾ → Upload File** commits the model to the root of a GitHub repository.
+
+- Prerequisites: the repository owner, name, branch and a token with write access, set in the **GitHub** tab of the [Configuration]([[docsref:/customization/configuration]]) or with `VITE_GITHUB_REPO_OWNER`, `VITE_GITHUB_REPO_NAME`, `VITE_GITHUB_REPO_BRANCH` and `VITE_GITHUB_TOKEN`.
+- The file is named `model-<timestamp>`, without a file extension, and committed with the message `Upload model-<timestamp> from quantum low-code modeler`.
+- The content is JSON with two properties: `metadata` and `flow`, where `flow` contains `nodes`, `edges` and `viewport`. To open such a file with **Open Diagram**, move `nodes`, `edges` and `viewport` from `flow` to the top level and save it as `.json`.
+- Messages: `Model with id model-<timestamp> uploaded successfully!`, `Upload failed. Credentials or repository fields incorrect.` or `Upload failed. Check console.`
+
+### Pattern solutions
+
+Models can be linked to patterns of the Pattern Atlas as low-code solutions (see [Pattern-based Modeling]([[docsref:/features/pattern-based-modeling]])):
+
+- **Open Diagram ▾ → Open Pattern Solution** opens **Select Existing Low-Code Solution**. It lists the patterns that have low-code solutions, grouped by category. Select a pattern and a solution and click **Open Solution**. The solution replaces the current model.
+- **Upload to GitHub ▾ → Upload Pattern Solution** opens **Select Pattern**. Select the pattern and, if it already has low-code solutions, the one to overwrite, then click **Select Pattern**. The model is written to the configured GitHub repository as `example-data/models/flow-<timestamp>.json` and registered in the SQL seed file of the QC Atlas content (`example-data/SQL/backup-files/2_pattern_solutions.sql`). The QC Atlas shows the new solution after its database has been seeded again from that repository.
+
+Both dialogs read the patterns from the Pattern Atlas at `http://localhost:1977` and the solutions from the QC Atlas at `http://localhost:6626`, so these services must run locally (see [Pattern Atlas]([[docsref:/integrations-services/pattern-atlas]])).
+
+## OpenQASM
+
+OpenQASM code can be turned into a model in two ways, with different parsers:
+
+- **Open Diagram ▾ → Open OpenQASM** imports a file. It supports the gates `x`, `y`, `z`, `h`, `cx`/`cnot`, `ccx` and `swap` and creates a **Measurement** block for measurements.
+- **Apply to Canvas** in the QASM tab converts the code in the editor. It supports about 30 gates, `ctrl @` modifiers and recognizes known states, but skips measurements.
+
+Both replace the current model. There is no direct OpenQASM download for a model; the OpenQASM code is generated by the backend. See [OpenQASM Import and Export]([[docsref:/features/openqasm-import-and-export]]) for the supported gates and all ways to get the generated code.
+
+## Transformation results
+
+The results of a [Model Transformation]([[docsref:/transformation-execution/model-transformation]]) are stored in the low-code backend, not downloaded:
+
+- **History → Execution → Result File → Open** opens the OpenQASM 3 program or the BPMN workflow in a new browser tab, and **Model File → Open** the request that was sent. Save the page with your browser to keep the file (see [Execution and History]([[docsref:/transformation-execution/execution-and-history#downloading-model-and-result-files]])).
+- The **QASM** tab of the [OpenQASM Editor]([[docsref:/features/openqasm-editor]]) shows the latest OpenQASM result. You can copy it from there.
+
+## Math Mode exports
+
+The **Export** menu of the [Math Mode]([[docsref:/features/math-mode#exporting]]) creates learning materials from the latest OpenQASM result:
+
+| Export                    | Output                                                                                                                                  |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| **Copy LaTeX**, **Copy Unicode** | The Dirac notation of the state, copied to the clipboard.                                                                         |
+| **Download main.tex**     | A LaTeX document with the formulas and tables, saved as `dirac_notation.tex`.                                                           |
+| **dirac_export.zip**      | `main.tex`, an image of the circuit (`circuit.png`), the normalized OpenQASM code (`circuit.qasm`) and the model (`model.json`).        |
+| **Download PDF**          | `learning-materials.pdf`, compiled from the LaTeX document by an external LaTeX service.                                                |
+| **Export all**            | `dirac_export_alle_gruppen.zip` with one folder per circuit or group and one `model.json`.                                               |
+
+**Download PDF** sends the LaTeX document, the circuit image and the OpenQASM code to an external LaTeX compilation service on the internet. Don't use it for confidential models.
+
+## URL parameters
+
+Qonstruct reads two URL parameters when it starts.
+
+| Parameter          | Example                                                    | Effect                                                                                                                       |
+| ------------------ | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `?model=<id>`      | `?model=model_b`                                           | Loads a built-in example model, for example `model_a` (Empty model), `model_b` (Hello Quantum), `model_e` (Bell State Phi Plus) or `model_y` (Custom Quantum Operator). The parameter is then removed from the address bar. Unknown IDs are ignored. |
+| `?load-url=<url>`  | `?load-url=https://example.org/models/bell.json`           | Downloads a model JSON file from the URL and replaces the canvas with it. Messages: `Model loaded successfully from URL` or `Error loading model from URL: Failed to fetch model: <status>`. |
+
+For `?load-url=`, the server that hosts the file must allow cross-origin requests (CORS) from the Qonstruct address, and the file must have the format of a **Save Diagram** file. Encode the URL if it contains `?` or `&`, for example with `encodeURIComponent`.
+
+## Embedding Qonstruct
+
+Applications that embed Qonstruct, such as [QHAna]([[docsref:/integrations-services/qhana]]), can take over saving and opening. Qonstruct dispatches two cancelable DOM events on `document`:
+
+| Event      | Dispatched by                                    | `event.detail`                                         | If the host calls `preventDefault()`                                     |
+| ---------- | ------------------------------------------------ | ------------------------------------------------------ | ------------------------------------------------------------------------ |
+| `lcm-save` | **Save Diagram**                                 | The model, in the format of a **Save Diagram** file     | The JSON file isn't downloaded. The host stores the model itself.         |
+| `lcm-open` | **Open Diagram** and **Open OpenQASM**           | `{ restoreFlow }`, a function that loads a model        | The file picker doesn't open. The host calls `restoreFlow(model)` with a model in the **Save Diagram** format. |
+
+```javascript
+// In the page or frame that hosts Qonstruct
+document.addEventListener("lcm-save", (event) => {
+  event.preventDefault();               // no download
+  storeModel(event.detail);             // your own storage
+});
+
+document.addEventListener("lcm-open", (event) => {
+  event.preventDefault();               // no file picker
+  loadModel().then((model) => event.detail.restoreFlow(model));
+});
+```
+
+The listeners must be registered on the same `document` that Qonstruct runs in. In addition, the endpoints of the connected services can be set from the host page with functions on `globalThis`, for example `setLowcodeBackendEndpoint(url)`, `setQunicornEndpoint(url)`, `setCamundaEndpoint(url)` and `setGithubToken(token)` (see [Configuration]([[docsref:/customization/configuration]])).
+
+## Related
+
+- [OpenQASM Import and Export]([[docsref:/features/openqasm-import-and-export]])
+- [Execution and History]([[docsref:/transformation-execution/execution-and-history]])
+- [Toolbar]([[docsref:/components/toolbar]])

@@ -1,0 +1,94 @@
+---
+title: AI Model Generation
+description: Generate a low-code model from a natural-language description with the Qonstruct generation service.
+toc: true
+---
+
+## Overview
+
+AI model generation creates a complete low-code model from a description in natural language. You describe the quantum program you want, the generation service builds a model from it in the background, and you load the result onto the canvas from the **History** dialog. If the service needs more information, such as the number of qubits or a rotation angle, it asks you for the missing values before it continues.
+
+Unlike [AI-based Algorithm Selection]([[docsref:/features/ai-based-algorithm-selection]]), which only suggests algorithms and loads predefined models, model generation builds a new model for your specific request.
+
+## Prerequisites
+
+- The **generation service** must be running. In the `docker-compose.yml` of the modeler it consists of the services `api` (port 3000) and `worker`, together with their own `postgres` and `redis` services. The modeler expects the service at `http://localhost:3000`, so the browser has to run on the same machine as the service or reach it through port forwarding.
+- The generation service uses a Mistral model. Set `MISTRAL_TOKEN` in the `.env` file that the `api` and `worker` services read. The token is used by the service, not by the browser.
+
+Start the generation service. Its database and Redis services are started automatically:
+
+```bash
+docker compose up -d api worker
+```
+
+See [Local Development]([[docsref:/development/local-development]]) for the full setup.
+
+## Generating a model
+
+1. Click **Model Generation** in the **AI Features** group of the toolbar. The dialog **Generate Model with AI** opens.
+2. Describe the model you want to generate in the text field. Name the algorithm or the task, the inputs and what should happen with the result, for example "Create a circuit that prepares a Bell state on two qubits and measures both qubits."
+3. Choose the **Generation Mode**:
+
+   | Mode              | Result                                                         |
+   | ----------------- | -------------------------------------------------------------- |
+   | **Compact**       | A model built from high-level blocks (default).                |
+   | **Circuit-Level** | A model on the level of individual gates.                      |
+
+4. Click **Submit Prompt**.
+
+![The Generate Model with AI dialog]([[docsref:/assets/img/features/ai-model-generation-prompt.png]])
+
+The prompt is sent to the generation service, and a notification confirms that the generation has started. The dialog closes, and the job appears at the top of the **Generation** tab in the **History** dialog. Generation runs in the background, so you can keep working on the canvas.
+
+The service rejects prompts that are insulting, malicious, or not about creating a quantum algorithm, circuit, workflow or program. In this case an error notification shows the reason, and the job gets the status **Prompt rejected**.
+
+## Following the job in the History
+
+Click **History** in the **Transformation & Execution** group of the toolbar and open the **Generation** tab. Click the refresh button to update the list. See [Execution and History]([[docsref:/transformation-execution/execution-and-history]]) for the **Execution** tab of the same dialog.
+
+| Column             | Content                                                                                 |
+| ------------------ | --------------------------------------------------------------------------------------- |
+| **ID**             | The ID of the generation job.                                                          |
+| **Prompt**         | Your description.                                                                       |
+| **Status**         | The state of the job, for example **User input required** or **Prompt rejected**.     |
+| **Semantic Score** | The semantic score that the service computed for the result, in percent, or `N/A`.     |
+| **Action**         | The actions available for the job.                                                      |
+
+Depending on the state of the job, these actions are available:
+
+| Action                  | Effect                                                                                                                                     |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Add Required Values** | Opens a dialog for the values the service needs to continue. Shown when the status is **User input required**.                           |
+| **Load Model**          | Loads the generated model onto the canvas. Shown when the job has a result. The model replaces the current canvas content.               |
+| **Report**              | Opens the **Generation Pipeline Report**, a PDF with the validation results and the semantic score of every step. Use **Download PDF** to save it. |
+
+## Adding required values
+
+Some prompts don't contain all the information needed to build a valid model. The service then pauses the job and sets its status to **User input required**.
+
+1. In the **Generation** tab, click **Add Required Values** for the job.
+2. The dialog **Add Required Values** lists each missing value with a question and its type. Enter or select a value for each of them.
+3. Click **Generate Model**. The service resumes the generation.
+
+The input control depends on the type of the value:
+
+| Type                                  | Input                                                                                  |
+| ------------------------------------- | -------------------------------------------------------------------------------------- |
+| Bit, constant value                   | `0` or `1`                                                                             |
+| Boolean                               | True or False                                                                          |
+| State preparation                     | A state, for example a Bell state, Uniform Superposition, GHZ or W                    |
+| Oracle type                           | Balanced or Constant                                                                   |
+| QAOA problem                          | MaxCut, Max-2-SAT or GraphColoring                                                     |
+| Angle                                 | A number, for example `90` or `1.5708`                                                 |
+| Size, number of qubits, repetitions   | A positive integer                                                                     |
+| Number                                | A number. For a number of clusters, a positive integer                                 |
+| Array, target states                  | A comma-separated list, for example `0,3,5,9`                                          |
+| Condition                             | A condition, for example `bit_0 == 1`                                                  |
+| File, string                          | Text                                                                                   |
+
+The dialog checks your input before you can submit it, for example that Bell states have size 2 and that GHZ and W states have at least 3 qubits.
+
+## Limitations
+
+- The address of the generation service is fixed to `http://localhost:3000` and can't be changed in the [Configuration]([[docsref:/customization/configuration]]) dialog. The **Mistral Token** field in the Configuration dialog doesn't affect model generation.
+- Generated models can contain errors. [Validate]([[docsref:/transformation-execution/validation]]) a generated model before you transform it.

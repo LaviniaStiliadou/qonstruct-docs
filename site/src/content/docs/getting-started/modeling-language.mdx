@@ -15,6 +15,8 @@ Each port is either **classical** or **quantum**, and its edges are drawn in mat
 | Classical | Orange | Classical values such as bits, numbers, arrays or files |
 | Quantum   | Blue   | Quantum registers (one or more qubits)                  |
 
+Quantum ports are drawn as square boxes, classical ports as rounded boxes. Optional ports that aren't connected have a dashed grey handle.
+
 The modeling elements are grouped in the palette into these categories:
 
 | Category                       | Purpose                                                                    |
@@ -28,13 +30,15 @@ The modeling elements are grouped in the palette into these categories:
 | Machine Learning (ML) Elements | Classical and quantum ML algorithms executed as QHAna plugins.             |
 | Templates                      | Complete, configurable models, including your own saved templates.        |
 
-Every element has a **completion guarantee**. It means the backend has a suitable implementation for the element. When **Completion Guaranteed** is set to *Yes* in the [Experience Mode](./experience-mode), the palette only shows elements with this guarantee.
+Most elements have a **completion guarantee**. It means the backend has a suitable implementation for the element. When **Completion Guaranteed** is set to *Yes* in the [Experience Mode]([[docsref:/features/experience-mode]]) (the default), the palette only shows elements with this guarantee. Elements without it are marked on this page.
+
+Some elements exist only with or without **Compact Visualization**: in compact mode the palette offers **Encode Value** instead of the separate encodings. The [Experience Level]([[docsref:/features/experience-mode#experience-level]]) changes some node titles, for example **Readout the Result** instead of **Measurement** for Explorers; this page uses the Pioneer titles.
 
 ### How to read this page
 
 For each element, this page lists:
 
-- **Properties:** the settings you edit on the node or in the **Properties** panel. *Required* properties must be set for the model to be valid. *Optional* properties have a default or can be left empty.
+- **Properties:** the settings you edit on the node or in the [Properties Panel]([[docsref:/components/properties-provider]]). *Required* properties must be set for the model to be valid. *Optional* properties have a default or can be left empty.
 - **Rules:** the constraints the model validation checks. Most violations are reported as errors. Hints that don't stop the model, such as an unused output, are reported as warnings.
 
 The model is validated when you click **Model Transformation** in the toolbar. The **Validation** dialog lists all errors and warnings, and you can only continue to the transformation when there are no errors.
@@ -49,7 +53,7 @@ Every node has these properties. They are shown in the **Information** tab of th
 | Label             | –        | Name of the element, shown on the node.                                                                                                             |
 | Output Identifier | Optional | Name of an output, used to refer to the value, for example in conditions. It can't start with a number and must be unique in the model.          |
 | Output Size       | Optional | Size of an output. It must be a positive integer. If no size is given, it is determined from the model or by the backend.                         |
-| Implementation    | Optional | A custom OpenQASM implementation that replaces the built-in implementation of the element. For some elements it is required, as noted below.     |
+| Implementation    | Optional | A custom implementation (an OpenQASM or Python file, or code typed into the panel) that replaces the built-in implementation of the element. For some elements it is required, as noted below. A node with an implementation shows a small badge. |
 
 ## General rules
 
@@ -61,12 +65,26 @@ These rules apply to every model, independent of the element type.
 - An edge must start at an output port and end at an input port. Source elements, such as data types and qubits, have no input ports and can't be the target of an edge.
 - An edge must end at a port that exists on the target node. Some nodes, such as the Merger or QFT, only have as many ports as their settings define.
 - A classical output can only connect to a classical input, and a quantum output to a quantum input.
-- Each input port accepts at most one edge.
+- Each input port accepts at most one edge. Only the Merger accepts several edges on its inputs.
 - The model must not contain cycles. Repetition is modeled with the **Repeat** element instead.
+- Nodes in different groups can't be connected directly, only through the border of their groups.
+- A **Qubit Circuit** can't be connected to a Splitter, because a single qubit can't be split.
+
+The editor checks these rules when you draw an edge and rejects a forbidden connection with a red message, for example:
+
+| Message | Cause |
+| ------- | ----- |
+| **Cannot connect classical output to quantum input** (or the other way round) | The kinds of the ports don't match. |
+| **Cycles are not allowed, since the quantum output of an operation cannot be fed back as the input to a previous operation.** | The edge would create a cycle. |
+| **Type mismatch: number -> array, connection rejected** | The data type of the output doesn't fit the input. |
+| **Cannot connect: type "bit" does not match locked type "number"** | Another input of the node already fixed the data type. |
+| **A qubit cannot be split into smaller units** | A Qubit Circuit was connected to a Splitter. |
+
+Angle, Amplitude and Matrix Encoding and Schmidt Decomposition only accept an **Array** as input; other connections are rejected without a message.
 
 ### Quantum data flow
 
-- **No-cloning:** a quantum output can't be connected to more than one node, because quantum states can't be copied. To use a register in two places, split it or apply the operations one after another.
+- **No-cloning:** a quantum output can't be connected to more than one node, because quantum states can't be copied. The editor doesn't let you draw a second edge from a quantum output. To use a register in two places, split it or apply the operations one after another. Classical outputs can be connected to any number of inputs.
 - Multi-qubit gates require registers of equal size on all of their quantum inputs.
 - **Register sizes are traced through the model.** A Splitter produces single qubits, a Merger produces a register with the sum of its input sizes, and gates pass the size of their input through. Wherever the size of a register is known, it is checked against the element that uses it, for example the measurement indices.
 - At least one gate should have a path to a Measurement. Otherwise, executing the model gives no meaningful result (warning).
@@ -83,13 +101,13 @@ Boundary elements convert classical information into quantum states and back.
 
 ### Encode Value
 
-Encodes a classical value into a quantum state. It has one classical input (the value) and one quantum output (the encoded register).
+Encodes a classical value into a quantum state. It has one classical input (the value) and one quantum output (the encoded register). It is only available with **Compact Visualization**; without it, the palette offers the separate encoding elements below.
 
 **Properties**
 
 | Property       | Required                    | Description                                                                                                       |
 | -------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Encoding Type  | Required                    | Basis, Angle, Amplitude, Matrix, Custom Encoding or Schmidt Decomposition.                                        |
+| Encoding Type  | Required                    | Basis, Angle, Amplitude, Matrix, Custom Encoding or Schmidt Decomposition. Selected on the node or in the Properties panel. With Completion Guaranteed, the panel offers only Angle, Basis and Custom Encoding. |
 | Bound          | Depends on the encoding     | Permitted approximation error between 0 and 1. A smaller value requires a more accurate encoding. Exact preparation (error 0) isn't always possible. |
 | Implementation | Required for Custom Encoding | The implementation that maps the classical input to the quantum state.                                          |
 
@@ -104,7 +122,7 @@ Encodes a classical value into a quantum state. It has one classical input (the 
 
 ### Basis Encoding
 
-Encodes classical bits into computational basis states.
+Encodes classical bits into computational basis states. The **▸ Circuit** button on the node shows the gates that encode the connected number, if it is a whole number of at least 1 (see [Circuit level]([[docsref:/features/math-mode#circuit-level]])).
 
 | Property          | Required | Description                                                                                                                                  |
 | ----------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -156,7 +174,7 @@ Encodes classical data with a user-defined encoding.
 
 ### Schmidt Decomposition
 
-Encodes a normalized classical vector using the Schmidt decomposition. It has no completion guarantee.
+Encodes a normalized classical vector using the Schmidt decomposition. It has no completion guarantee. Explorers see it as **State Split**.
 
 | Property | Required | Description                      |
 | -------- | -------- | -------------------------------- |
@@ -170,8 +188,8 @@ Initializes a register in a predefined quantum state. It has no inputs and one q
 
 | Property       | Required                  | Description                                                                         |
 | -------------- | ------------------------- | ----------------------------------------------------------------------------------- |
-| Quantum State  | Required                  | Bell State φ+, φ-, ψ+ or ψ-, GHZ, W-State, Uniform Superposition or Custom State.   |
-| Size           | Required                  | Number of qubits of the prepared register, an integer from 1 to 64.                |
+| Quantum State Name | Required              | Bell State φ+, φ-, ψ+ or ψ-, GHZ, W-State, Uniform Superposition or Custom State.   |
+| Size           | Required                  | Number of qubits of the prepared register, an integer from 1 to 64. For Bell states it is fixed to 2. |
 | Implementation | Required for Custom State | Custom implementation for preparing the state.                                      |
 
 **Rules**
@@ -181,9 +199,11 @@ Initializes a register in a predefined quantum state. It has no inputs and one q
 - GHZ and W-State require at least 3 qubits.
 - A custom state requires an implementation.
 
+The **▸ Circuit** button shows the gates that prepare a Bell, GHZ, W or uniform superposition state (see [Circuit level]([[docsref:/features/math-mode#circuit-level]])).
+
 ### Measurement
 
-Measures a quantum register. It has one quantum input and two outputs: the classical measurement result and the post-measurement quantum state.
+Measures a quantum register. It has one quantum input and two outputs: the classical measurement result and the post-measurement quantum state. Explorers see it as **Readout the Result**. **Indices** is set on the node, **Basis** and **Register Name** in the Properties panel.
 
 | Property       | Required | Description                                                                                                      |
 | -------------- | -------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -202,7 +222,7 @@ Measures a quantum register. It has one quantum input and two outputs: the class
 
 ### Qubit Circuit
 
-A single qubit used as the starting point of a circuit. It has no inputs and one quantum output.
+A single qubit used as the starting point of a circuit. It has no inputs and one quantum output. It starts in the state \|0⟩ and shows its [qubit index badge]([[docsref:/components/canvas#qubit-index-badge]]), for example **q0**.
 
 | Property          | Required | Description                     |
 | ----------------- | -------- | ------------------------------- |
@@ -212,7 +232,7 @@ A single qubit used as the starting point of a circuit. It has no inputs and one
 
 ### Single-qubit gates
 
-**X, Y, Z, H, S, SDG, T and TDG.** These gates have one quantum input and one quantum output.
+**I, X, Y, Z, H, S, SDG, T and TDG.** These gates have one quantum input and one quantum output. Gates have no fields on the node; parameters are set in the Properties panel.
 
 | Property       | Required | Description                         |
 | -------------- | -------- | ----------------------------------- |
@@ -225,14 +245,24 @@ A single qubit used as the starting point of a circuit. It has no inputs and one
 
 ### Rotation gates
 
-**RX(θ), RY(θ) and RZ(θ)** rotate a qubit around the X, Y or Z axis.
+**RX(θ), RY(θ) and RZ(θ)** rotate a qubit around the X, Y or Z axis. **P(λ)** shifts the phase of the \|1⟩ state by λ.
 
 | Property       | Required | Description                                                                                                         |
 | -------------- | -------- | ------------------------------------------------------------------------------------------------------------------- |
-| Parameter      | Required | The rotation angle, a number or an expression such as `pi/2`.                                                      |
-| Parameter Type | Required | Degree or Radian. When you switch the type, the current value is converted once.                                    |
+| Parameter      | Required | The angle. The field in the Properties panel accepts numbers only, default `0`. Models created from OpenQASM can also contain expressions such as `pi/2`. |
+| Parameter Type | Required | Degree (default) or Radian. When you switch the type, the current value is converted once.                         |
 
 **Rules:** the parameter must be a number or a numeric expression with π.
+
+### Universal gates
+
+**U1(λ), U2(φ,λ) and U3(θ,φ,λ)** are general single-qubit gates with one, two or three angles.
+
+| Property | Required | Description |
+| -------- | -------- | ----------- |
+| Parameters (radian, e.g. pi/2) | Required | One field per angle, in radians. The default is `0` for every angle. |
+
+**Rules:** the gate needs exactly as many angles as its name says, each a number or a numeric expression with π.
 
 ### Two-qubit gates
 
@@ -253,8 +283,8 @@ A single qubit used as the starting point of a circuit. It has no inputs and one
 
 | Property       | Required | Description                                                      |
 | -------------- | -------- | ---------------------------------------------------------------- |
-| Parameter      | Required | The rotation angle, a number or an expression such as `pi/2`.   |
-| Parameter Type | Required | Degree or Radian.                                                |
+| Parameter      | Required | The rotation angle, a number (default `0`).                      |
+| Parameter Type | Required | Degree (default) or Radian.                                      |
 
 **Rules:** as for the two-qubit gates, and the parameter must be numeric.
 
@@ -264,9 +294,8 @@ A controlled U gate: applies the unitary U to the target if the control has the 
 
 | Property                  | Required | Description                                                         |
 | ------------------------- | -------- | ------------------------------------------------------------------- |
-| Control Value             | Required | The value of the control that activates U.                          |
-| Matrix / Parameters       | Required | The matrix of U, or its parameters θ, φ, λ and γ.                  |
-| Parameter Type            | Required | Degree or Radian.                                                   |
+| Control Value             | Required | `0` or `1`, the value of the control that activates U. Default `0`. |
+| Matrix                    | Required | The matrix of U.                                                    |
 | Implementation            | Optional | Custom implementation of the controlled U operation.                |
 
 **Rules:** as for the two-qubit gates.
@@ -290,31 +319,25 @@ A multi-controlled, multi-target gate. The base gate is applied to the targets w
 
 | Property           | Required | Description                                                                   |
 | ------------------ | -------- | ----------------------------------------------------------------------------- |
-| Base Gate          | Required | `x`, `y`, `z`, `h`, `rx`, `ry`, `rz`, `s`, `sdg`, `t` or `tdg`.                |
-| Number of Controls | Required | Integer from 1 to 16.                                                        |
-| Number of Targets  | Required | Integer from 1 to 16.                                                        |
-| Parameter          | Required for `rx`, `ry`, `rz` | Rotation angle of the base gate.                          |
+| U (base gate)      | Required | X, Y, Z, H, RX(θ), RY(θ), RZ(θ), S, SDG, T or TDG. Default X.                 |
+| Number of Controls | Required | Integer from 1 to 16. Default 1.                                              |
+| Number of Targets  | Required | Integer from 1 to 16. Default 1.                                              |
+| Angle (θ)          | Required for RX, RY, RZ | Rotation angle of the base gate.                                   |
 | Implementation     | Optional | Custom implementation of the gate.                                           |
+
+The node has one input and one output per control and target, labeled **Control 1**, **Target 1** and so on. All fields are set on the node.
 
 **Rules:** an input must be connected for every control and every target.
 
 ### QFT and Inverse QFT
 
-The Quantum Fourier Transform and its inverse.
-
-| Property | Required | Description                                                  |
-| -------- | -------- | ------------------------------------------------------------ |
-| Qubits   | Required | Number of qubits, an integer from 1 to 64 (default 1).       |
+The Quantum Fourier Transform and its inverse (alternative names: Quantum Fourier Transform, IQFT). In the editor, the node has one quantum input and one quantum output and no settings; it acts on the register connected to its input.
 
 **Rules:** every input must be connected, and every output should be used.
 
 ### Splitter
 
-Splits a quantum register into single qubits.
-
-| Property | Required | Description                                      |
-| -------- | -------- | ------------------------------------------------ |
-| Outputs  | Required | Number of outputs, an integer from 1 to 64.      |
+Splits a quantum register into single qubits. It starts with 2 outputs. To change their number, right-click the node and choose **Add Output** or **Remove Output** (at least 2).
 
 **Rules**
 
@@ -323,11 +346,7 @@ Splits a quantum register into single qubits.
 
 ### Merger
 
-Merges several qubits or registers into one register.
-
-| Property | Required | Description                                     |
-| -------- | -------- | ----------------------------------------------- |
-| Inputs   | Required | Number of inputs, an integer from 2 to 64.      |
+Merges several qubits or registers into one register. It starts with 2 inputs. To change their number, right-click the node and choose **Add Input** or **Remove Input** (at least 2).
 
 **Rules:** the size of the merged register is the sum of the input sizes, if they are known.
 
@@ -339,8 +358,8 @@ Data types are source elements: they have no inputs and one output.
 
 | Element | Value                                          | Example                        |
 | ------- | ---------------------------------------------- | ------------------------------ |
-| bit     | `0` or `1`                                     | `1`                            |
-| boolean | `true` or `false`                              | `true`                         |
+| bit     | `0` or `1` (dropdown, default `0`)             | `1`                            |
+| boolean | `true` or `false` (dropdown, default `true`)   | `true`                         |
 | Number  | A finite integer or decimal number             | `3.14`                         |
 | Array   | Comma-separated values, optionally nested      | `0.1,0.2` or `[0,1],[1,2]`     |
 | File    | A file name, an http(s) URL or a `data:` URL   | `https://example.org/data.csv` |
@@ -354,6 +373,10 @@ Data types are source elements: they have no inputs and one output.
 | Output Identifier | Optional | Name under which the value is used, for example in conditions.                              |
 | Size              | Optional | Size in bits. If no size is given, it is machine-dependent and resolved by the backend.      |
 
+**Placeholders:** a value that contains letters, for example `n` or `x1`, is treated as a placeholder that is provided at runtime. A model with placeholders can only be transformed into a workflow, not into OpenQASM.
+
+**String** and **File** nodes also make a model a workflow model: OpenQASM3 isn't available as a compilation target if the model contains one of them.
+
 **Rules**
 
 - The value must match the data type, for example a bit can only be 0 or 1.
@@ -366,7 +389,7 @@ Data types are source elements: they have no inputs and one output.
 
 ### Qubit Array
 
-A quantum register used as a source of qubits.
+A quantum register used as a source of qubits. Pioneers see it as **Quantum Register**. It shows its [qubit index badge]([[docsref:/components/canvas#qubit-index-badge]]), for example **q0–2**.
 
 | Property          | Required | Description                                       |
 | ----------------- | -------- | ------------------------------------------------- |
@@ -379,13 +402,13 @@ A quantum register used as a source of qubits.
 
 #### Deutsch-Jozsa
 
-Decides whether a hidden boolean function is constant or balanced.
+Decides whether a hidden boolean function is constant or balanced. It has no inputs and one quantum output. Explorers see it as **Function Checker (Balanced/Constant)**.
 
 | Property         | Required                 | Description                                              |
 | ---------------- | ------------------------ | -------------------------------------------------------- |
-| Number of Qubits | Required                 | Number of input qubits, an integer from 1 to 32.         |
-| Behavior Type    | Required                 | Balanced or Constant.                                    |
-| Balanced Mask    | Required if balanced     | The bit mask that defines the balanced function.         |
+| Number of Qubits | Required                 | Number of input qubits, an integer from 1 to 32. Default 3. Explorers see **Input Size (Bits)**. |
+| Oracle Type      | Required                 | Balanced (default) or Constant. Explorers see **Behavior Type**. |
+| Balanced Mask    | Required if balanced     | The bit mask that defines the balanced function. Default 5. |
 | Constant Value   | Required if constant     | `0` or `1`.                                              |
 | Implementation   | Optional                 | Custom implementation of the algorithm.                  |
 
@@ -397,12 +420,12 @@ Decides whether a hidden boolean function is constant or balanced.
 
 #### Grover Oracle
 
-An oracle defined by its marked states.
+An oracle defined by its marked states. It has one quantum input and one quantum output. On the canvas it is titled **Universal Oracle** (Pioneer) or **Mark the Target(s)** (Explorer).
 
 | Property        | Required | Description                                                      |
 | --------------- | -------- | ---------------------------------------------------------------- |
-| Oracle Mode     | Required | Phase (phase kickback) or Boolean (target qubit flip).           |
-| Marked Elements | Required | Comma-separated integers, for example `0, 3, 7`.                 |
+| Oracle Mode     | Required | **Phase (Phase Kickback)** (default) or **Boolean (Target Qubit Flip)**. |
+| Marked States   | Required | Comma-separated integers, for example `0, 3, 7`. A letter marks a placeholder. Each state may only be given once. |
 | Implementation  | Optional | Custom implementation of the oracle.                             |
 
 **Rules**
@@ -413,7 +436,7 @@ An oracle defined by its marked states.
 
 #### Grover Diffuser
 
-Performs inversion about the mean for amplitude amplification.
+Performs inversion about the mean for amplitude amplification. It has one quantum input and one quantum output and no settings. Explorers see it as **Emphasize Marked Target(s)**.
 
 | Property       | Required | Description                            |
 | -------------- | -------- | -------------------------------------- |
@@ -423,13 +446,13 @@ Performs inversion about the mean for amplitude amplification.
 
 #### Grover's Search Algorithm
 
-A complete Grover search with an integrated oracle and diffuser.
+A complete Grover search with an integrated oracle and diffuser. It has no inputs and one quantum output. Explorers see it as **Search Element(s)**.
 
 | Property           | Required | Description                                                                         |
 | ------------------ | -------- | ----------------------------------------------------------------------------------- |
-| Number of Qubits   | Required | Size of the search register, an integer from 1 to 32. It defines the search space of 2ⁿ elements. |
-| Elements to Search | Required | Comma-separated integers.                                                          |
-| Iterations         | Optional | Number of Grover iterations. If empty, the optimal number is calculated.           |
+| Number of Qubits   | Required | Size of the search register, an integer from 1 to 32. It defines the search space of 2ⁿ elements. Explorers see **Number of Elements**. |
+| Marked States      | Required | Comma-separated integers, at most 2ⁿ − 1. Explorers see **Element(s) to Search**. |
+| Iterations (Oracle + Diffusion) | Optional | Number of Grover iterations. If empty (**Auto**), the optimal number is calculated. |
 | Implementation     | Optional | Custom implementation of the algorithm.                                            |
 
 **Rules**
@@ -438,6 +461,8 @@ A complete Grover search with an integrated oracle and diffuser.
 - The number of iterations must be greater than zero.
 - The number of qubits defines the size of the output register.
 - The output must be connected.
+
+The **▸ Expand** button opens the block as a subprocess of Prepare State, Grover Oracle and Grover Diffuser blocks (see [Circuit level]([[docsref:/features/math-mode#circuit-level]])).
 
 #### QAOA Ansatz
 
@@ -459,19 +484,32 @@ Generates a parameterized QAOA circuit for an optimization problem. Its classica
 
 ### Arithmetic and logic
 
-Quantum operators work on quantum registers and produce a quantum register. Classical operators work on classical values.
+Quantum operators work on quantum registers. Classical operators work on classical values. The operator is chosen on the node or in the Properties panel.
 
 | Property       | Required | Description                                                    |
 | -------------- | -------- | -------------------------------------------------------------- |
-| Operator       | Required | The operation, see the table below.                            |
+| Operator       | Required | The operation, see the tables below.                           |
 | Implementation | Optional | Custom implementation of the operation (quantum operators).    |
 
-| Element             | Operators                        | Inputs            | Classical output |
-| ------------------- | -------------------------------- | ----------------- | ---------------- |
-| Arithmetic Operator | `+`, `-`, `*`, `/`, `**`         | 2                 | Number           |
-| Bitwise Operator    | AND, OR, XOR, INVERT (`~`)       | 2, INVERT takes 1 | bit              |
-| Comparison Operator | `<`, `>`, `<=`, `>=`, `==`, `!=` | 2                 | boolean          |
-| Min & Max Operator  | Min, Max                         | 1 (a collection)  | Number           |
+**Quantum operators** (inputs **Input 1** and **Input 2**):
+
+| Element                     | Operators                        | Inputs            | Output           |
+| --------------------------- | -------------------------------- | ----------------- | ---------------- |
+| Quantum Arithmetic Operator | `+`; with Completion Guaranteed off also `-`, `*`, `/`, `**` | 2 | Quantum register |
+| Quantum Bitwise Operator    | INVERT (`~`); with Completion Guaranteed off also AND, OR, XOR | 2, INVERT takes 1 | Quantum register |
+| Quantum Comparison Operator | `<`, `>`, `<=`, `>=`, `==`, `!=` | 2                 | Classical (boolean) |
+| Quantum Min & Max Operator  | Min, Max                         | 1                 | Classical        |
+
+**Classical operators:**
+
+| Element                       | Operators                        | Inputs            | Output           |
+| ----------------------------- | -------------------------------- | ----------------- | ---------------- |
+| Classical Arithmetic Operator | `+`, `-`, `*`, `/`, `**`         | 2                 | Type of the inputs |
+| Classical Bitwise Operator    | AND, OR, XOR, INVERT (`~`)       | 2 bits            | bit              |
+| Classical Comparison Operator | `<`, `>`, `<=`, `>=`, `==`, `!=` | 2                 | boolean          |
+| Classical Min & Max Operator  | Min, Max                         | 1 array           | Number           |
+
+The type of a classical input is shown on the node and turns red if the two inputs have different types.
 
 **Rules**
 
@@ -483,11 +521,11 @@ Quantum operators work on quantum registers and produce a quantum register. Clas
 
 ## Control Structure Elements
 
-Control structures are containers. You place other elements inside them.
+Control structures are containers. You place other elements inside them. They have no completion guarantee, so they are only in the palette when **Completion Guaranteed** is **No**. To add or remove inputs, right-click the container and choose **Add Input** or **Remove Input** with **Quantum** or **Classical** (at least 1).
 
 ### If-Then-Else
 
-Executes the *Then* or the *Else* branch depending on a classical condition.
+Executes the *Then* or the *Else* branch depending on a classical condition. The container consists of an **If** block with the condition, a **Then** and an **Else** region, and an **End If** block that merges the outputs of both branches.
 
 | Property  | Required | Description                                                                      |
 | --------- | -------- | -------------------------------------------------------------------------------- |
@@ -502,12 +540,11 @@ Executes the *Then* or the *Else* branch depending on a classical condition.
 
 ### Repeat
 
-Repeats its content.
+Repeats its content. The container consists of a **Repeat Start** block with the condition and a **Repeat End** block. It starts with one quantum and one classical input.
 
 | Property  | Required | Description                                                       |
 | --------- | -------- | ----------------------------------------------------------------- |
 | Condition | Required | The condition that controls the repetition, e.g. `a < 20`.        |
-| Number    | Required | Number of classical inputs.                                       |
 
 **Rules**
 
@@ -518,7 +555,9 @@ Repeats its content.
 
 ### Custom Quantum Operator and Custom Classical Operator
 
-User-defined operators with any number of classical and quantum inputs and outputs. They also cover custom elements defined by a domain profile.
+User-defined operators with any number of classical and quantum inputs and outputs. They also cover custom elements defined by a domain profile. Click the title of the node to rename it.
+
+A new operator has no ports. Right-click it to add or remove ports: **Add Input** / **Add Output** with **Quantum** or **Classical** (Custom Quantum Operator), or **Add Classical Input** / **Add Classical Output** (Custom Classical Operator). Each output has an identifier and a size.
 
 | Property                   | Required | Description                                                                 |
 | -------------------------- | -------- | --------------------------------------------------------------------------- |
@@ -527,29 +566,33 @@ User-defined operators with any number of classical and quantum inputs and outpu
 | Implementation Mode        | Required | **Implementation file** or **API connector**.                               |
 | Implementation             | Required in file mode | The code executed by the operator: `.qasm` or `.py` for quantum operators, `.py` for classical operators. Upload a file or type it in. |
 | Requirements               | Optional | Python dependencies, uploaded as a `requirements.txt` file or typed in.     |
-| API URL                    | Required in API mode | The http(s) URL of the service.                                 |
-| API Method                 | Required in API mode | GET, POST, PUT, PATCH or DELETE.                                |
-| API Inputs                 | Optional | Each with a name, a data type, and its location in the request: body, query, path or header. |
-| API Outputs                | Required in API mode | Each with a name, a data type, and its path in the JSON response, for example `data.result`. |
+| URL                        | Required in API mode | The http(s) URL of the service.                                 |
+| Method                     | Required in API mode | GET, POST, PUT, PATCH or DELETE. Default POST.                  |
+| Headers                    | Optional | Name and value of each HTTP header. Default `Accept` and `Content-Type` set to `application/json`. |
+| Payload                    | Optional | One key per classical input: the value connected to the input is sent under this key in the JSON body. The generated payload script can be edited. |
+| Outputs                    | Required in API mode | Each with a name, a data type (number, array, bit, boolean, string or file), and either a **Response path** in the JSON response, for example `result.counts`, or a **Script**. Output 1 belongs to the first classical output of the operator, and so on. |
 
 **Rules**
 
 - Every requirement line must be a valid pip requirement such as `numpy==1.26.4`. Comments, options such as `-r` or `--index-url`, and URL or git references are allowed.
 - The API URL must be a valid http(s) URL, and the method must be one of the five supported.
 - Every input and output needs a name that is a valid identifier, and names must be unique.
-- An API connector needs at least one output.
-- A GET request can't send inputs in the body.
+- The number of API outputs must match the number of classical outputs of the operator.
+- A GET request sends no payload, so connected inputs aren't sent (warning).
+- A block with a Python implementation can only be transformed into a workflow (see [Python Implementations]([[docsref:/transformation-execution/python-implementations]])).
 - Quantum outputs should all be connected.
 
 ## Machine Learning (ML) Elements
 
-ML elements are executed as QHAna plugins. Their inputs are connected data types, usually **File** (a dataset given as a URL) and **Number** (for example the number of clusters or epochs).
+ML elements are executed as QHAna plugins. Their inputs are connected data types, usually **File** (a dataset given as a URL) and **Number** (for example the number of clusters or epochs). Optional inputs have a dashed handle. Quantum ML elements are drawn blue and angular, classical ones orange and rounded.
+
+Only **Quantum Clustering** and **Classical Clustering** have a completion guarantee. The other ML elements are only in the palette when **Completion Guaranteed** is **No**. A model with an ML element can only be transformed into a workflow.
 
 ### Quantum ML elements
 
 | Element                        | Properties                              | Inputs (required unless marked optional)                                                     | Output           |
 | ------------------------------ | --------------------------------------- | -------------------------------------------------------------------------------------------- | ---------------- |
-| Quantum Clustering             | **Quantum Variant** (required)          | Input data (CSV)                                                                             | Clusters         |
+| Quantum Clustering             | **Quantum Variant** (required): Destructive Interference, Positive Correlation, Negative Rotation (default) or State Preparation | Input data (CSV)                                     | Clusters         |
 | Quantum Neural Network         | –                                       | Training data, training labels, test data, test labels, epochs (optional)                   | Predicted labels |
 | Quantum K-Nearest Neighbours   | –                                       | Training data, training labels, test data, *k*                                              | Predicted labels |
 | Quantum Parzen Windows         | –                                       | Training data, training labels, variant, window size, test data, test labels (optional)     | Predicted labels |
@@ -582,15 +625,15 @@ All ML elements also accept an optional custom **Implementation**.
 
 ## Templates
 
-Templates are complete models that you drag onto the canvas and then configure. Their nodes have the properties described above. The following templates are included:
+Templates are complete models that you drag onto the canvas and then configure. Dropping a template **replaces the current model**. Their nodes have the properties described above. The following templates are included:
 
 | Template                       | Description                                                                     |
 | ------------------------------ | ------------------------------------------------------------------------------- |
-| Grover's Algorithm             | Searches an unstructured set faster than a classical search.                   |
+| Grover's Algorithm             | Searches an unstructured set faster than a classical search. No completion guarantee. |
 | Hadamard Test (Real Part)      | Estimates the real part of an expectation value.                                |
 | Hadamard Test (Imaginary Part) | Estimates the imaginary part of an expectation value.                           |
 | SWAP Test                      | Compares two quantum states and estimates their overlap.                        |
-| QAOA                           | Solves optimization problems with a quantum circuit and a classical optimizer. |
+| QAOA                           | Solves optimization problems with a quantum circuit and a classical optimizer. No completion guarantee. |
 | Quantum K-Means                | Clusters data points into *k* groups using a quantum-enhanced k-means.         |
 
-You can also save your own models as templates. See [Custom Templates](./custom-templates).
+You can also save your own models as templates. See [Custom Templates]([[docsref:/customization/create-new-nodes]]).

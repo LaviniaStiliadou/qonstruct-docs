@@ -1,0 +1,133 @@
+---
+title: Hybrid Workflows with Python
+description: Add a classical Python step to a quantum model with a Custom Classical Operator, transform the model into a BPMN workflow and deploy it with Winery, the OpenTOSCA Container and Camunda.
+toc: true
+---
+
+## Overview
+
+Most quantum applications are hybrid: classical steps prepare the data, evaluate measurement results or optimize parameters. In Qonstruct, a classical step is a **Custom Classical Operator** (or **Custom Quantum Operator**) whose implementation is Python code. Because Python code can't run inside a quantum circuit, a model with Python is transformed into a **workflow** in BPMN instead of OpenQASM.
+
+In this tutorial you add a classical Python step to the one-qubit circuit from [Your First Quantum Model]([[docsref:/tutorials/your-first-quantum-model]]): it computes how many `1` results to expect for a given number of shots. The value comes from a **Number** data node, so you also see how data flows into Python code.
+
+You learn how to:
+
+- add a Custom Classical Operator and give it ports,
+- attach Python code with `@input` and `@output` annotations,
+- transform the model with the target **Workflow**,
+- deploy and start the workflow from the **History**.
+
+**Estimated time:** 30 minutes, plus the time to start the services.
+
+## Prerequisites
+
+Modeling (steps 1 to 5) works in any Qonstruct instance. Transformation and deployment need these services, which the hosted demo instance doesn't provide:
+
+| Step | Services |
+| --- | --- |
+| Transform (step 6) | The [low-code backend]([[docsref:/integrations-services/quantum-low-code-backend]]) (`VITE_LOW_CODE_BACKEND`). |
+| Deploy and run (steps 7 and 8) | [Camunda 7]([[docsref:/integrations-services/camunda-engine]]) (`VITE_CAMUNDA7_ENDPOINT`), Winery (`VITE_WINERY_ENDPOINT`) and the OpenTOSCA Container (`VITE_OPENTOSCA_ENDPOINT`), see [OpenTOSCA Ecosystem]([[docsref:/integrations-services/opentosca-ecosystem]]). |
+| Services reach Camunda | **Host IP:** in the **Low-Code Endpoints** tab of the [Configuration]([[docsref:/customization/configuration]]), or `VITE_HOST_IP`: an address of your machine that the containers can reach, not `localhost`. |
+
+Endpoints that you change in the **Configuration** dialog apply until the page is reloaded. [Local Development]([[docsref:/development/local-development]]) describes how to start the services.
+
+## Step 1: Model the quantum part
+
+Build the circuit from [Your First Quantum Model]([[docsref:/tutorials/your-first-quantum-model]]), or open [Hello Quantum (`?model=model_b`)](https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_b):
+
+1. **Qubit Circuit** → **H** → **Measurement**.
+2. In the measurement, enter `0` in **Indices**.
+
+In the workflow, the backend turns this circuit into tasks that compile and execute it.
+
+## Step 2: Add a Custom Classical Operator
+
+1. Open **Custom Operators** in the palette and drag a **Custom Classical Operator** onto the canvas.
+2. A new custom operator has no ports. Right-click it and choose **Add Classical Input**, then right-click again and choose **Add Classical Output**.
+
+   ![Context menu of a Custom Classical Operator]([[docsref:/assets/img/tutorials/hybrid-context-menu.png]])
+
+3. Click the label **Custom Classical Operator** in the block header and rename it, for example to `Expected Ones`. Press **Enter** to save.
+
+## Step 3: Provide the input data
+
+1. Drag a **Number** node from **Data Types** onto the canvas and enter `1024` as its **Value**.
+2. In the **Output** box of the Number node, enter `shots` as **Identifier**. In the workflow, the value is stored in a process variable with this name.
+3. Connect the output of the Number node to the input of the operator. The input now shows the name `shots` and the type `number`.
+
+![Quantum circuit and a Python operator with its input data]([[docsref:/assets/img/tutorials/hybrid-model.png]])
+
+A classical output can feed several inputs, so you can use the same value in more than one classical step.
+
+## Step 4: Write the Python code
+
+The backend embeds your code into a generated service. You declare which variables are inputs and outputs with comment annotations:
+
+```python
+# @input shots
+# @output expected_ones
+
+# after an H gate, the qubit is measured as 1 with probability 1/2
+expected_ones = int(shots) / 2
+```
+
+- `# @input shots` declares a required input. The variable `shots` is set before your code runs. Because the identifier of the connected Number node is also `shots`, the backend matches them by name. If the names differ, the operator port at the same position provides the input: the first port provides the first declared input.
+- `# @output expected_ones` declares an output. After your code has run, the value of `expected_ones` is written back to the workflow as a process variable.
+- A required input that is provided neither by a connected data node nor by the output of another Python operator is added as a field to the start form of the workflow, and you enter its value when you start the process.
+
+The annotations also tell Qonstruct that the code is Python. All annotation forms, default values, data types and requirements are described in [Python Implementations]([[docsref:/transformation-execution/python-implementations]]).
+
+## Step 5: Attach the code to the operator
+
+1. Click the operator. The [Properties Panel]([[docsref:/components/properties-provider]]) shows the **Implementation** section.
+2. Keep **Implementation file** selected.
+3. Either click **Upload Python File** and choose a `.py` file, or paste the code into **Implementation Content**.
+4. Optionally, list third-party packages in **Requirements** (or upload a `requirements.txt` with **Upload Requirements File**), one per line in pip syntax. Validation reports lines that aren't valid requirements.
+
+![Implementation section with the Python code]([[docsref:/assets/img/tutorials/hybrid-implementation.png]])
+
+The code is stored in the model, so **Save Diagram** saves it with the model. Instead of Python code, an operator can also call an existing web service; choose **API connector** for that (see [Custom Operations]([[docsref:/customization/custom-operations]])).
+
+## Step 6: Transform the model into a workflow
+
+1. Click **Model Transformation** and check the **Validation** dialog. Fix all errors, then click **Continue**.
+2. In **Send Request To Low-Code Backend**, the **Compilation Target** is **Workflow**. **OpenQASM3** is disabled with the note **(not available, Python implementation present)**, and the dialog explains why:
+
+   ![Send Request dialog with Workflow as target]([[docsref:/assets/img/tutorials/hybrid-send-request.png]])
+
+3. Click **Send**. The message `Workflow request for model flow-<timestamp> submitted.` appears, and later `Result for model <id> is available.`
+
+The backend generates a BPMN workflow in which the quantum part and your Python code are separate tasks. For the Python code, it also generates a small service that runs the code as a Camunda external task. See [Model Transformation]([[docsref:/transformation-execution/model-transformation]]).
+
+## Step 7: Deploy the workflow
+
+1. Click **History** in the toolbar and open the **Execution** tab. Each transformation is listed with its **Model File** and **Result File**; **Open** shows the model or the generated BPMN in a new tab.
+
+   ![History dialog, Execution tab]([[docsref:/assets/img/tutorials/hybrid-history.png]])
+
+2. For a workflow result, the **Execute** column shows **Deploy Workflow**. Click it.
+
+Qonstruct then creates a service template for the Python service in Winery, deploys the service to the OpenTOSCA Container (message `Deploying service <name>.csar to the OpenTOSCA Container`) and deploys the workflow to Camunda as `process-workflow`. When this has succeeded, the message **Workflow is deployed at Camunda** appears with a link to the Camunda Tasklist. Starting the service containers can take several minutes.
+
+If a service can't be deployed, the message `Service deployment failed: <message>` appears. The workflow is deployed anyway, but its Python task has no service to run it.
+
+## Step 8: Run the workflow
+
+1. Open the Camunda Tasklist with the link in the message.
+2. Click **Start process**, select the generated process and fill in the start form.
+3. The service picks up the Python task, runs your code and writes `expected_ones` back as a process variable. The process continues with the next task.
+
+The exact steps, the start form fields and where to find the outputs are described in [Python Implementations]([[docsref:/transformation-execution/python-implementations]]) and [Execution and History]([[docsref:/transformation-execution/execution-and-history]]).
+
+## Try it directly
+
+The examples don't include a model with Python code. Two models are good starting points:
+
+- [Hello Quantum (`?model=model_b`)](https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_b): the quantum part of this tutorial. Add the operator, the data and the code from steps 2 to 5.
+- [Custom Quantum Operator (`?model=model_y`)](https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_y): a custom operator with an OpenQASM implementation. Select it to see the **Implementation** section; replacing the code with Python code switches the model to the **Workflow** target.
+
+## Next steps
+
+- Read all details about annotations, data types and the generated service in [Python Implementations]([[docsref:/transformation-execution/python-implementations]]).
+- Call web services instead of running code: [Custom Operations]([[docsref:/customization/custom-operations]]).
+- Learn about the services involved: [Camunda Engine]([[docsref:/integrations-services/camunda-engine]]) and [OpenTOSCA Ecosystem]([[docsref:/integrations-services/opentosca-ecosystem]]).

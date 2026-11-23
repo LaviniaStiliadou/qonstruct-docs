@@ -8,16 +8,41 @@
     - title: Architecture
     - title: Glossary
 
+- title: Tutorials
+  icon: lightning-charge-fill
+  icon_color: yellow
+  pages:
+    - title: Your First Quantum Model
+    - title: Entanglement
+    - title: Encoding Classical Data
+    - title: Grover Search
+    - title: Hybrid Workflows with Python
+
 - title: Features
   icon: palette2
   icon_color: teal
   pages:
     - title: Math Mode
     - title: OpenQASM Editor
+    - title: OpenQASM Import and Export
     - title: Domain Profiles
     - title: AI-based Algorithm Selection
+    - title: AI Model Generation
     - title: Grouping
     - title: Experience Mode
+    - title: Pattern-based Modeling
+    - title: Collaboration
+    - title: Test Flows
+
+- title: Transformation & Execution
+  icon: magic
+  icon_color: purple
+  pages:
+    - title: Validation
+    - title: Model Transformation
+    - title: Python Implementations
+    - title: Execution and History
+    - title: Import and Export
 
 - title: Components
   icon: menu-button-wide-fill
@@ -27,6 +52,7 @@
     - title: Palette
     - title: Canvas
     - title: Properties Provider
+    - title: Keyboard Shortcuts
 
 - title: Customization
   icon: sliders
@@ -55,6 +81,13 @@
     - title: QHAna
     - title: OpenTOSCA Ecosystem
     - title: NISQ Analyzer
+
+- title: Help
+  icon: ui-radios
+  icon_color: green
+  pages:
+    - title: FAQ
+    - title: Troubleshooting
 
 - title: About
   icon: globe2

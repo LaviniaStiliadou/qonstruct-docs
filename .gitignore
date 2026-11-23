@@ -42,3 +42,4 @@ Thumbs.db
 /site/node_modules
 /site/.astro
 /site/public
+/scripts/screenshots/node_modules/

@@ -172,8 +172,8 @@ const { layout, title } = Astro.props
                   id="qonstruct-search"
                   class="form-control"
                   type="search"
-                  placeholder="Search..."
-                  aria-label="Search this page"
+                  placeholder="Search docs..."
+                  aria-label="Search the documentation"
                   autocomplete="off"
                   aria-controls="qonstruct-search-results"
                   aria-expanded="false"
@@ -279,804 +279,155 @@ const { layout, title } = Astro.props
 </header>
 
 
-<script>
-  const searchForm =
-    document.querySelector<HTMLFormElement>(
-      '#qonstruct-search-form'
-    )
+<script is:inline define:vars={{ basePath: import.meta.env.BASE_URL }}>
+  // Site-wide full-text search powered by Pagefind (https://pagefind.app/). Plain JS and inlined, so that Vite does not
+  // rewrite the runtime `import()` of the search index.
+  // The search index is generated after the Astro build (see the `docs-build` script in `package.json`), so search
+  // results are only available in a production build, not in the dev server.
 
-  const searchInput =
-    document.querySelector<HTMLInputElement>(
-      '#qonstruct-search'
-    )
+  const searchForm = document.querySelector('#qonstruct-search-form')
+  const searchInput = document.querySelector('#qonstruct-search')
+  const resultsContainer = document.querySelector('#qonstruct-search-results')
 
-  const resultsContainer =
-    document.querySelector<HTMLDivElement>(
-      '#qonstruct-search-results'
-    )
+  const maxResults = 8
 
-
-  if (
-    searchForm &&
-    searchInput &&
-    resultsContainer
-  ) {
-
-    let currentResults: HTMLElement[] = []
-
+  if (searchForm && searchInput && resultsContainer) {
+    let pagefind
     let selectedIndex = 0
+    let searchCounter = 0
 
+    const loadPagefind = () => {
+      pagefind ??= import(`${basePath}pagefind/pagefind.js`).catch(() => undefined)
 
-    /*
-     * Escape HTML.
-     */
-    const escapeHtml = (text: string) => {
+      return pagefind
+    }
 
-      const div =
-        document.createElement('div')
-
+    const escapeHtml = (text) => {
+      const div = document.createElement('div')
       div.textContent = text
 
       return div.innerHTML
     }
 
+    const getResultLinks = () => [...resultsContainer.querySelectorAll('.qonstruct-search-result')]
 
-    /*
-     * Escape special RegExp characters.
-     */
-    const escapeRegExp = (value: string) => {
-
-      return value.replace(
-        /[.*+?^${}()|[\]\\]/g,
-        '\\$&'
-      )
-
+    const updateSelectedResult = () => {
+      getResultLinks().forEach((link, index) => {
+        link.classList.toggle('active', index === selectedIndex)
+        link.setAttribute('aria-selected', String(index === selectedIndex))
+      })
     }
 
-
-    /*
-     * Remove all existing highlights.
-     */
-    const clearHighlights = () => {
-
-      document
-        .querySelectorAll(
-          'mark.qonstruct-search-highlight'
-        )
-        .forEach((mark) => {
-
-          const parent =
-            mark.parentNode
-
-          if (!parent) {
-            return
-          }
-
-          parent.replaceChild(
-            document.createTextNode(
-              mark.textContent || ''
-            ),
-            mark
-          )
-
-          parent.normalize()
-
-        })
-
+    const openResults = () => {
+      resultsContainer.hidden = false
+      searchInput.setAttribute('aria-expanded', 'true')
     }
 
+    const closeResults = () => {
+      resultsContainer.hidden = true
+      searchInput.setAttribute('aria-expanded', 'false')
+    }
 
-    /*
-     * Find all searchable text nodes
-     * on the current page.
-     */
-    const getSearchableTextNodes = () => {
+    const showMessage = (message) => {
+      resultsContainer.innerHTML = `<div class="qonstruct-no-results">${escapeHtml(message)}</div>`
+      openResults()
+    }
 
-      const walker =
-        document.createTreeWalker(
-          document.body,
-          NodeFilter.SHOW_TEXT,
-          {
-            acceptNode: (node) => {
+    const runSearch = async (query) => {
+      const currentSearch = ++searchCounter
 
-              const parent =
-                node.parentElement
-
-              if (!parent) {
-                return NodeFilter.FILTER_REJECT
-              }
-
-
-              /*
-               * Don't search inside the header.
-               */
-              if (
-                parent.closest('header')
-              ) {
-                return NodeFilter.FILTER_REJECT
-              }
-
-
-              const tagName =
-                parent.tagName.toLowerCase()
-
-
-              /*
-               * Ignore elements that should
-               * not be searched.
-               */
-              if (
-                tagName === 'script' ||
-                tagName === 'style' ||
-                tagName === 'input' ||
-                tagName === 'textarea' ||
-                tagName === 'select' ||
-                tagName === 'button'
-              ) {
-                return NodeFilter.FILTER_REJECT
-              }
-
-
-              if (
-                !node.nodeValue?.trim()
-              ) {
-                return NodeFilter.FILTER_REJECT
-              }
-
-
-              return NodeFilter.FILTER_ACCEPT
-
-            }
-          }
-        )
-
-
-      const nodes: Text[] = []
-
-      let node
-
-      while (
-        (node = walker.nextNode())
-      ) {
-
-        nodes.push(
-          node as Text
-        )
-
+      if (query.trim().length < 2) {
+        closeResults()
+        return
       }
 
-      return nodes
-    }
+      const index = await loadPagefind()
 
+      if (!index) {
+        showMessage('Search is only available in the production build.')
+        return
+      }
 
-    /*
-     * Perform search.
-     */
-    const search = (term: string) => {
+      const search = await index.search(query)
+      const results = await Promise.all(search.results.slice(0, maxResults).map((result) => result.data()))
 
-      clearHighlights()
+      // Ignore outdated searches if the user kept typing.
+      if (currentSearch !== searchCounter) {
+        return
+      }
+
+      if (results.length === 0) {
+        showMessage(`No results for "${query}".`)
+        return
+      }
 
       resultsContainer.innerHTML = ''
-
-      currentResults = []
-
       selectedIndex = 0
 
-
-      /*
-       * Empty search.
-       */
-      if (!term.trim()) {
-
-        resultsContainer.hidden = true
-
-        searchInput.setAttribute(
-          'aria-expanded',
-          'false'
-        )
-
-        return
-      }
-
-
-      const escapedTerm =
-        escapeRegExp(
-          term.trim()
-        )
-
-
-      const regex =
-        new RegExp(
-          escapedTerm,
-          'gi'
-        )
-
-
-      const textNodes =
-        getSearchableTextNodes()
-
-
-      const matches: {
-        node: Text
-        index: number
-        text: string
-      }[] = []
-
-
-      /*
-       * Find all matches.
-       */
-      textNodes.forEach((node) => {
-
-        const text =
-          node.nodeValue || ''
-
-        regex.lastIndex = 0
-
-        let match
-
-        while (
-          (match = regex.exec(text))
-            !== null
-        ) {
-
-          matches.push({
-            node,
-            index: match.index,
-            text
-          })
-
-
-          /*
-           * Prevent infinite loops.
-           */
-          if (
-            match[0].length === 0
-          ) {
-
-            regex.lastIndex++
-
-          }
-
-        }
-
-      })
-
-
-      /*
-       * No results.
-       */
-      if (
-        matches.length === 0
-      ) {
-
-        resultsContainer.innerHTML = `
-          <div class="qonstruct-no-results">
-            No results found
-          </div>
+      results.forEach((result, index) => {
+        const link = document.createElement('a')
+        link.className = 'qonstruct-search-result'
+        link.href = result.url
+        link.setAttribute('role', 'option')
+        // The excerpt is generated by Pagefind and only contains escaped text and `<mark>` elements.
+        link.innerHTML = `
+          <span class="qonstruct-search-result-number">${index + 1}</span>
+          <span class="qonstruct-search-result-content">
+            <strong class="d-block">${escapeHtml(result.meta.title ?? result.url)}</strong>
+            <span class="text-body-secondary">${result.excerpt}</span>
+          </span>
         `
-
-        resultsContainer.hidden = false
-
-        searchInput.setAttribute(
-          'aria-expanded',
-          'true'
-        )
-
-        return
-      }
-
-
-      /*
-       * Highlight matches.
-       */
-      const processedNodes =
-        new Set<Text>()
-
-
-      matches.forEach((match) => {
-
-        if (
-          processedNodes.has(
-            match.node
-          )
-        ) {
-
-          return
-
-        }
-
-
-        processedNodes.add(
-          match.node
-        )
-
-
-        const text =
-          match.node.nodeValue || ''
-
-
-        regex.lastIndex = 0
-
-
-        const fragment =
-          document.createDocumentFragment()
-
-
-        let lastIndex = 0
-
-        let localMatch
-
-
-        while (
-          (localMatch =
-            regex.exec(text)) !== null
-        ) {
-
-          const before =
-            text.slice(
-              lastIndex,
-              localMatch.index
-            )
-
-
-          if (before) {
-
-            fragment.appendChild(
-              document.createTextNode(
-                before
-              )
-            )
-
-          }
-
-
-          const mark =
-            document.createElement(
-              'mark'
-            )
-
-
-          mark.className =
-            'qonstruct-search-highlight'
-
-
-          mark.textContent =
-            localMatch[0]
-
-
-          fragment.appendChild(
-            mark
-          )
-
-
-          lastIndex =
-            localMatch.index +
-            localMatch[0].length
-
-
-          if (
-            localMatch[0].length === 0
-          ) {
-
-            regex.lastIndex++
-
-          }
-
-        }
-
-
-        const after =
-          text.slice(lastIndex)
-
-
-        if (after) {
-
-          fragment.appendChild(
-            document.createTextNode(
-              after
-            )
-          )
-
-        }
-
-
-        match.node.parentNode?.replaceChild(
-          fragment,
-          match.node
-        )
-
+        resultsContainer.appendChild(link)
       })
 
-
-      /*
-       * Get all highlighted results.
-       */
-      currentResults =
-        Array.from(
-          document.querySelectorAll<HTMLElement>(
-            'mark.qonstruct-search-highlight'
-          )
-        )
-
-
-      /*
-       * Build result list.
-       */
-      currentResults.forEach(
-        (result, index) => {
-
-          const text =
-            result.textContent || ''
-
-
-          const parentText =
-            result.parentElement?.textContent || ''
-
-
-          const resultIndex =
-            parentText
-              .toLowerCase()
-              .indexOf(
-                text.toLowerCase()
-              )
-
-
-          let preview =
-            parentText
-
-
-          if (
-            resultIndex >= 0
-          ) {
-
-            const start =
-              Math.max(
-                0,
-                resultIndex - 60
-              )
-
-
-            const end =
-              Math.min(
-                parentText.length,
-                resultIndex +
-                text.length +
-                100
-              )
-
-
-            preview =
-              (start > 0
-                ? '... '
-                : '') +
-              parentText.slice(
-                start,
-                end
-              ) +
-              (end < parentText.length
-                ? ' ...'
-                : '')
-
-          }
-
-
-          const resultButton =
-            document.createElement(
-              'button'
-            )
-
-
-          resultButton.type =
-            'button'
-
-
-          resultButton.className =
-            'qonstruct-search-result'
-
-
-          resultButton.setAttribute(
-            'role',
-            'option'
-          )
-
-
-          resultButton.innerHTML = `
-            <span class="qonstruct-search-result-number">
-              ${index + 1}
-            </span>
-
-            <span class="qonstruct-search-result-content">
-              ${escapeHtml(preview)}
-            </span>
-          `
-
-
-          resultButton.addEventListener(
-            'click',
-            () => {
-
-              selectedIndex =
-                index
-
-              scrollToResult(
-                index
-              )
-
-              closeResults()
-
-            }
-          )
-
-
-          resultsContainer.appendChild(
-            resultButton
-          )
-
-        }
-      )
-
-
-      resultsContainer.hidden = false
-
-      searchInput.setAttribute(
-        'aria-expanded',
-        'true'
-      )
-
-
+      openResults()
       updateSelectedResult()
-
     }
 
+    searchInput.addEventListener('focus', () => {
+      loadPagefind()
+    })
 
-    /*
-     * Scroll to a search result.
-     */
-    const scrollToResult =
-      (index: number) => {
+    searchInput.addEventListener('input', () => {
+      runSearch(searchInput.value)
+    })
 
-        const result =
-          currentResults[index]
+    searchInput.addEventListener('keydown', (event) => {
+      const links = getResultLinks()
 
-
-        if (!result) {
-          return
-        }
-
-
-        currentResults.forEach(
-          (item) => {
-
-            item.classList.remove(
-              'qonstruct-search-highlight-active'
-            )
-
-          }
-        )
-
-
-        result.classList.add(
-          'qonstruct-search-highlight-active'
-        )
-
-
-        result.scrollIntoView({
-          behavior: 'smooth',
-          block: 'center'
-        })
-
-
-        updateSelectedResult()
-
-      }
-
-
-    /*
-     * Update selected result.
-     */
-    const updateSelectedResult =
-      () => {
-
-        const buttons =
-          resultsContainer.querySelectorAll(
-            '.qonstruct-search-result'
-          )
-
-
-        buttons.forEach(
-          (button, index) => {
-
-            button.classList.toggle(
-              'active',
-              index === selectedIndex
-            )
-
-          }
-        )
-
-      }
-
-
-    /*
-     * Close result dropdown.
-     */
-    const closeResults = () => {
-
-      resultsContainer.hidden = true
-
-      searchInput.setAttribute(
-        'aria-expanded',
-        'false'
-      )
-
-    }
-
-
-    /*
-     * Enter selects the current result.
-     */
-    searchForm.addEventListener(
-      'submit',
-      (event) => {
-
+      if (event.key === 'ArrowDown' && links.length > 0) {
         event.preventDefault()
-
-
-        if (
-          currentResults.length === 0
-        ) {
-
-          return
-
-        }
-
-
-        scrollToResult(
-          selectedIndex
-        )
-
-
+        selectedIndex = (selectedIndex + 1) % links.length
+        updateSelectedResult()
+      } else if (event.key === 'ArrowUp' && links.length > 0) {
+        event.preventDefault()
+        selectedIndex = (selectedIndex - 1 + links.length) % links.length
+        updateSelectedResult()
+      } else if (event.key === 'Escape') {
         closeResults()
-
       }
-    )
+    })
 
+    searchForm.addEventListener('submit', (event) => {
+      event.preventDefault()
 
-    /*
-     * Search while typing.
-     */
-    searchInput.addEventListener(
-      'input',
-      () => {
+      const link = getResultLinks()[selectedIndex]
 
-        search(
-          searchInput.value
-        )
-
+      if (link) {
+        window.location.href = link.href
       }
-    )
+    })
 
-
-    /*
-     * Keyboard controls.
-     */
-    searchInput.addEventListener(
-      'keydown',
-      (event) => {
-
-        /*
-         * Next result.
-         */
-        if (
-          event.key === 'ArrowDown' &&
-          currentResults.length > 0
-        ) {
-
-          event.preventDefault()
-
-
-          selectedIndex =
-            Math.min(
-              selectedIndex + 1,
-              currentResults.length - 1
-            )
-
-
-          scrollToResult(
-            selectedIndex
-          )
-
-          return
-
-        }
-
-
-        /*
-         * Previous result.
-         */
-        if (
-          event.key === 'ArrowUp' &&
-          currentResults.length > 0
-        ) {
-
-          event.preventDefault()
-
-
-          selectedIndex =
-            Math.max(
-              selectedIndex - 1,
-              0
-            )
-
-
-          scrollToResult(
-            selectedIndex
-          )
-
-          return
-
-        }
-
-
-        /*
-         * Escape clears search.
-         */
-        if (
-          event.key === 'Escape'
-        ) {
-
-          searchInput.value = ''
-
-          clearHighlights()
-
-          closeResults()
-
-          currentResults = []
-
-          selectedIndex = 0
-
-          searchInput.blur()
-
-        }
-
+    document.addEventListener('click', (event) => {
+      if (!searchForm.parentElement?.contains(event.target)) {
+        closeResults()
       }
-    )
-
-
-    /*
-     * Close results when clicking
-     * outside the search.
-     */
-    document.addEventListener(
-      'click',
-      (event) => {
-
-        const target =
-          event.target as Node
-
-
-        if (
-          !searchForm.contains(
-            target
-          ) &&
-          !resultsContainer.contains(
-            target
-          )
-        ) {
-
-          closeResults()
-
-        }
-
-      }
-    )
-
+    })
   }
 </script>
 
 
-<style>
+<style is:global>
 
   /*
    * Search navigation item.
@@ -1162,6 +513,7 @@ const { layout, title } = Astro.props
    * Individual result.
    */
   .qonstruct-search-result {
+    text-decoration: none;
     display: flex;
 
     align-items: flex-start;

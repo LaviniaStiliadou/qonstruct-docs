@@ -1,0 +1,25 @@
+const { openModeler, shot } = require('./lib.cjs')
+const fs = require('fs')
+const F = require('path').join(__dirname, 'fixtures') + '/'
+const modal = p => p.locator('.modal-main').last()
+async function openJson(page, name, buffer) {
+  await page.locator('button[title="Open Diagram"]').click(); await page.waitForTimeout(400)
+  const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.getByText('Open Diagram', { exact: true }).last().click()])
+  await fc.setFiles({ name, mimeType: 'application/json', buffer })
+  await page.waitForTimeout(1500)
+}
+;(async () => {
+  const { browser, page } = await openModeler('?model=model_a')
+  page.on('dialog', d => { console.log('DIALOG', d.message()); d.dismiss() })
+  const json = fs.readFileSync(F + 'hypotenuse.json')
+  await openJson(page, 'hypotenuse.json', json)
+  await page.screenshot({ path: 'tx-a-canvas.png' })
+  await page.locator('.react-flow__node[data-id="hypotenuse"]').click({ position: { x: 40, y: 15 } }); await page.waitForTimeout(800)
+  await page.screenshot({ path: 'tx-a-panel.png' })
+  await page.locator('button[title^="Transformation of the model"]').click(); await page.waitForTimeout(2500)
+  await page.screenshot({ path: 'tx-a-validation.png' })
+  await shot(page, 'transformation-execution/validation-python-model', { locator: modal(page) })
+  await page.getByRole('button', { name: 'Continue' }).click(); await page.waitForTimeout(800)
+  await shot(page, 'transformation-execution/send-request-python', { locator: modal(page) })
+  await browser.close()
+})()

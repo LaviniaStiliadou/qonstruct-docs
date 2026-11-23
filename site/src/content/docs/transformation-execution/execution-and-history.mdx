@@ -1,0 +1,106 @@
+---
+title: Execution and History
+description: Find transformed models in the History, download their files, execute OpenQASM circuits with Qunicorn, and deploy workflows to Camunda.
+toc: true
+---
+
+## Overview
+
+After a [Model Transformation]([[docsref:/transformation-execution/model-transformation]]), the result is stored in the low-code backend. The **History** dialog lists these results and is the starting point for running them:
+
+| Result               | Action in the History | Executed by                                                        |
+| -------------------- | --------------------- | ------------------------------------------------------------------ |
+| OpenQASM 3 circuit   | **Execute Circuit**   | [Qunicorn]([[docsref:/integrations-services/qunicorn]]) on a simulator or a quantum device |
+| BPMN workflow        | **Deploy Workflow**   | The [Camunda Engine]([[docsref:/integrations-services/camunda-engine]]), with services deployed by the OpenTOSCA Container |
+
+## The History dialog
+
+Click **History** in the **Transformation & Execution** group of the toolbar (tooltip **Execute the transformed models**). The dialog has two tabs:
+
+- **Generation**: jobs of the [AI Model Generation]([[docsref:/features/ai-model-generation]]), with **Load Model**, **Add Required Values** and **Report**. This tab is selected when the dialog opens.
+- **Execution**: the results of model transformations. This page describes this tab.
+
+![Execution tab of the History dialog without entries]([[docsref:/assets/img/transformation-execution/history-execution-tab.png]])
+
+The history isn't stored in the browser. Each time you open the dialog, it is loaded from the backends: the transformation results from `<low-code backend>/results`, the generation jobs from the generation service. Click the ↻ button at the top right to reload it, for example while a transformation is still running. **No history available** means that the backend has no results or couldn't be reached.
+
+### Columns of the Execution tab
+
+| Column            | Content                                                                                                                                      |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Name**          | The model name from the Model Information.                                                                                                   |
+| **Description**   | The model description, shortened; hover over it to see the full text.                                                                        |
+| **Model File**    | **Open** opens the request that was sent to the backend (the model as JSON, including `compilation_target`) in a new browser tab.             |
+| **Created**       | Date and time of the transformation request.                                                                                                 |
+| **Result Status** | The status reported by the backend, for example `in progress`, `completed` or `failed`.                                                      |
+| **Result File**   | **Open** opens the result in a new browser tab: the OpenQASM 3 program or the BPMN 2.0 XML.                                                  |
+| **Execute**       | **Execute Circuit** or **Deploy Workflow**, depending on the compilation target. The button shows **Loading...** while the model file is fetched to read the target. A failed transformation shows `—`. |
+
+### Downloading model and result files
+
+The History has no download buttons. To save a file, click **Open** in the **Model File** or **Result File** column and save the page that opens with your browser (for example with Ctrl+S). Name OpenQASM results `.qasm` and workflow results `.bpmn`. More ways to get the OpenQASM code are described in [OpenQASM Import and Export]([[docsref:/features/openqasm-import-and-export]]).
+
+## Executing a circuit with Qunicorn
+
+### Prerequisites
+
+- A [Qunicorn]([[docsref:/integrations-services/qunicorn]]) instance at the address in `VITE_QUNICORN` (default `http://localhost:8080`), which you can change in the **Low-Code Endpoints** tab of the [Configuration]([[docsref:/customization/configuration]]).
+- For real quantum devices, an access token of the provider.
+
+### Steps
+
+1. In **History → Execution**, click **Execute Circuit** next to an OpenQASM result. The History closes, the OpenQASM program is downloaded from the backend, and the **Qunicorn Deployment** dialog opens. The title shows the current step, for example **Qunicorn Deployment (1/3)**.
+2. **Step 1: Deploy.** The dialog explains that the OpenQASM program is deployed to Qunicorn, the unification layer for IBM, AWS and other providers. Click **Deploy**. Qunicorn stores the program as an OpenQASM 3 deployment.
+3. **Step 2: Create a job.** Choose where to run the circuit:
+
+   | Field               | Description                                                                                   | Default         |
+   | ------------------- | --------------------------------------------------------------------------------------------- | --------------- |
+   | **Quantum Device**  | Name of the device or simulator at the provider. Type the name; there is no list of devices.  | `aer_simulator` |
+   | **Provider**        | **IBM**, **AWS**, **RIGETTI** or **QMWARE**.                                                    | **IBM**         |
+   | **Number of Shots** | How often the circuit is executed.                                                            | `1024`          |
+   | **Access Token**    | Token of the provider account. Leave it empty for the simulator.                              | empty           |
+
+   Click **Create**. The button only works when a device and a provider are set.
+4. **Step 3: Execute.** The dialog shows `The job is executed on <device> with <shots> shots.` Click **Execute**. Qonstruct checks the job every 10 seconds, up to 20 times, and shows a progress bar.
+5. When the job has finished, a bar chart shows the result: the measured registers on the x-axis (**Register**, as decimal value with the bit string in parentheses) and their probabilities in percent on the y-axis (**Probabilities**).
+6. Click **Rerun** to create and execute a new job with the same settings, or **Cancel** to close the dialog. Closing resets the dialog, including the access token and the number of shots.
+
+### Statuses and messages
+
+| Message                                                                                    | Meaning                                                                                       |
+| ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| `Job encountered an error.`                                                                 | Qunicorn reported the job state `ERROR`.                                                       |
+| `Job did not finish in time.`                                                               | The job hasn't finished after 20 checks (about 200 seconds). It may still be running in Qunicorn. |
+| `⚠️ Execution on aer_simulator is only possible till 29 qubits. Please specify another device.` | The circuit declares 30 or more qubits. **Create** and **Execute** are disabled until you enter another device. |
+| `Error executing model: <message>`                                                          | The model file or the OpenQASM result couldn't be downloaded from the backend.                  |
+
+### Programs without measurements
+
+Qunicorn returns the counts of measured bits. A program without a measurement therefore produces no meaningful result. [Validation]([[docsref:/transformation-execution/validation]]) warns about this before the transformation: `No gate node in the model has a path to a measurement node. Executing this flow will not produce meaningful results.` Add a **Measurement** block after the gates and transform the model again.
+
+## Deploying and starting a workflow
+
+1. In **History → Execution**, click **Deploy Workflow** next to a workflow result.
+2. Qonstruct downloads the BPMN workflow and deploys everything it needs:
+   - QRMs, if present, are uploaded to the GitHub repository from the configuration (`qrms_uploads/<id>/`).
+   - Generated services, for example for [Python implementations]([[docsref:/transformation-execution/python-implementations]]), are created in Winery, deployed to the OpenTOSCA Container and bound to their service tasks.
+   - The workflow is deployed to Camunda as the deployment `process-workflow`.
+3. Follow the messages: `Deployment of workflow started`, `Deploying service <name>.csar to the OpenTOSCA Container` for each service, and finally **Workflow is deployed at Camunda** with a link to the Camunda Tasklist.
+4. In the Tasklist, click **Start process**, select the process (`Process_workflow_process_no_placeholder`, or `Process_workflow_process_contains_placeholder` for models with placeholders), fill in the start form and start it.
+5. Follow the process in the Camunda Cockpit and open the **Analyze Results** user task to see the results.
+
+Error messages during deployment:
+
+| Message                                                    | Meaning                                                                                                     |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `Service deployment failed: <message>`                      | A service couldn't be uploaded to or instantiated in the OpenTOSCA Container. The workflow is deployed without it. |
+| `Error while executing post to deploy workflow:`            | Camunda couldn't be reached at the configured address (`VITE_CAMUNDA7_ENDPOINT`, default `http://localhost:8090/engine-rest`). |
+| `Error executing model: <message>`                          | The model file or the workflow couldn't be downloaded from the backend.                                     |
+
+The prerequisites and each deployment step are described in detail in [Python Implementations]([[docsref:/transformation-execution/python-implementations#step-4-deploy-the-workflow]]).
+
+## Related
+
+- [Qunicorn]([[docsref:/integrations-services/qunicorn]]) explains the execution service.
+- [Camunda Engine]([[docsref:/integrations-services/camunda-engine]]) explains the workflow engine.
+- [Import and Export]([[docsref:/transformation-execution/import-and-export]]) lists all ways to get models and results out of Qonstruct.

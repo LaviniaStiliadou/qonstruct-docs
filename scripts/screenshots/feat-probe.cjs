@@ -1,0 +1,10 @@
+const { openModeler } = require('./lib.cjs')
+;(async () => {
+  const { browser, page } = await openModeler('?model=model_b')
+  await page.screenshot({ path: 'feat-probe.png' })
+  const titles = await page.$$eval('[title]', els => els.map(e => e.tagName + ':' + e.getAttribute('title')).slice(0, 80))
+  console.log(titles.join('\n'))
+  const aria = await page.$$eval('[aria-label]', els => els.map(e => e.getAttribute('aria-label')))
+  console.log(aria.join(' | '))
+  await browser.close()
+})()

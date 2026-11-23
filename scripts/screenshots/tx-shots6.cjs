@@ -1,0 +1,21 @@
+const fs = require('fs')
+const { open, modal, openFile, shot, F } = require('./tx-common.cjs')
+const FE = 'features/'
+;(async () => {
+  let { browser, page } = await open('?model=model_b')
+  await page.locator('#optimizeWidth').check(); await page.locator('#optimizeDepth').check(); await page.waitForTimeout(300)
+  await page.locator('#width').fill('5'); await page.locator('#depth').fill('20'); await page.locator('#version').click(); await page.waitForTimeout(300)
+  const h = await page.getByText('Optimization', { exact: true }).boundingBox()
+  await shot(page, 'transformation-execution/model-information-optimization', { clip: { x: 1598, y: h.y - 15, width: 300, height: 250 } })
+  await openFile(page, 'Open OpenQASM', 'ghz.qasm', 'text/plain', fs.readFileSync(F + 'ghz.qasm'))
+  await page.locator('button[title="fit view"]').click(); await page.waitForTimeout(800)
+  await shot(page, FE + 'openqasm-file-import-result', { clip: { x: 355, y: 140, width: 1210, height: 700 } })
+  // QASM editor
+  await page.getByText('Experience Mode', { exact: true }).first().click(); await page.waitForTimeout(600)
+  const row = page.locator('tr', { hasText: 'QASM Editor' })
+  await row.getByRole('button').first().click(); await page.waitForTimeout(500)
+  await page.getByText('Experience Mode', { exact: true }).first().click(); await page.waitForTimeout(600)
+  await page.screenshot({ path: 'tx-e-1.png' })
+  console.log(await page.$$eval('button', bs => bs.map(b => b.innerText.trim()).filter(t => t && t.length < 40)))
+  await browser.close()
+})()

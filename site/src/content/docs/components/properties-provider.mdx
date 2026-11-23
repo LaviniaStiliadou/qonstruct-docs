@@ -1,9 +1,8 @@
 ---
-
 title: Properties Panel
 description: Configure modeling elements and model properties through the Qonstruct properties panel.
 toc: true
----------
+---
 
 ## Overview
 
@@ -12,36 +11,82 @@ The **Properties Panel** allows you to configure the currently selected element 
 The content of the panel depends on what is selected on the canvas:
 
 * When a **modeling element** is selected, the panel displays the properties available for that element.
-* When the **empty canvas** is selected, the panel displays the properties of the overall model.
+* When **nothing** is selected, the panel displays the **Model Information**, the properties of the overall model.
 
 This allows users to configure both individual modeling elements and model-level settings directly within the editor.
 
+The panel is on the right side of the modeler. Collapse it with the **→** button on its left edge and reopen it with **←**. To change its width, drag its left edge (between 280 and 900 pixels).
+
+## Tabs
+
+If **Math Mode** or **QASM Editor** is switched on in the [Experience Mode]([[docsref:/features/experience-mode]]) panel, the panel shows tabs at the top:
+
+| Tab | Shown when | Content |
+| --- | ---------- | ------- |
+| **Properties** | Always | The element or model properties described on this page. |
+| **Math Mode ⟩** | Math Mode is on | See [Math Mode]([[docsref:/features/math-mode]]). |
+| **QASM** | QASM Editor is on | See [OpenQASM Editor]([[docsref:/features/openqasm-editor]]). |
+| **QASM ⇆ Math** | Both are on | The OpenQASM editor and the Math Mode side by side. |
+
+Selecting a node on the canvas always switches back to the **Properties** tab.
+
 ## Element properties
 
-When you select a modeling element on the canvas, the Properties Panel displays the properties associated with that element.
+When you select a modeling element on the canvas, the panel shows the **Properties Panel** heading with a back arrow. The arrow deselects the element and returns to the model properties.
 
-The available properties depend on the selected modeling element. For example, selecting an `Encode Value` element provides access to its encoding-related properties, while selecting a `Measurement` element displays properties related to the measurement configuration.
+The panel has two inner tabs:
 
-In addition to the property fields, the panel provides an **explanation of each property**. This helps users understand what a property controls and how it affects the selected element.
+| Tab | Content |
+| --- | ------- |
+| **Information** | The **Node ID** (read-only, with a **Copy** button, useful to find the node in a validation message), an **Explanation** of the element, and descriptions of its inputs and outputs. |
+| **Properties** | A read-only description of every property of the element, grouped into **Required** and **Optional**. |
 
-The general process is:
+Below the tabs, the panel shows the editable fields of the element. Most values, such as the size of a register or the marked states of an oracle, are edited directly on the node. The panel adds the settings that don't fit on the node:
 
-1. Select a modeling element on the canvas.
-2. The Properties Panel displays the element's available properties.
-3. Select or edit a property.
-4. Use the provided explanation to understand the purpose of the property.
+| Selected element | Fields in the panel |
+| ---------------- | ------------------- |
+| Encode Value | **Encoding Type** and **Bound** |
+| Rotation and phase gates (RX, RY, RZ, P, CRX, CRY, CRZ) | **Parameter** (a number) and **Parameter Type** (Degree or Radian). Switching the type converts the value. |
+| U1, U2, U3 | **Parameters (radian, e.g. pi/2)**, one field per angle |
+| CU | **Control Value** (0 or 1) and **Matrix** |
+| Measurement | **Basis** (letters X, Y and Z, for example `XYZ`), **Register Name** and an implementation upload |
+| Quantum and classical operators | The operator, and for quantum operators an implementation upload |
+| Splitter, Merger | Implementation upload |
+| If-Then-Else, Repeat | **Condition** |
+| Custom Quantum Operator, Custom Classical Operator | The **Implementation** section (see below) |
 
-For an overview of the available modeling elements and their properties, see the [Modeling Language](../modeling-language) documentation.
+For an overview of the available modeling elements and their properties, see the [Modeling Language]([[docsref:/getting-started/modeling-language]]) documentation.
+
+### Implementation upload
+
+Where an implementation can be given, the panel offers **Upload QASM File or Python File** (quantum elements) or **Upload Python File** (classical elements). The content of the uploaded file appears in the **Implementation Content** field, where you can also type or edit the code directly. The language is detected from the file extension or from the code.
+
+### Implementation of custom operators
+
+For the **Custom Quantum Operator** and the **Custom Classical Operator**, the **Implementation** section first asks how the operator is implemented:
+
+- **Implementation file:** upload or type the code as described above. With **Upload Requirements File** or the **Requirements** field you list the Python dependencies, for example `numpy==1.26.4`.
+- **API connector:** the operator calls an external HTTP service. Set the **Method**, the **Headers**, the **URL**, the **Payload** (one key per classical input) and the **Outputs**, which are extracted from the response by a **Response path** or a **Script**. **Show Camunda connector** previews the generated connector.
+
+See [Python Implementations]([[docsref:/transformation-execution/python-implementations]]).
 
 ## Model properties
 
-When you click on an **empty area of the canvas**, no individual modeling element is selected. In this case, the Properties Panel switches to the properties of the overall model.
+When you click on an **empty area of the canvas**, no individual modeling element is selected. In this case, the panel switches to the **Model Information**.
 
-Model properties configure aspects that apply to the model as a whole rather than to a specific element.
+Model properties configure aspects that apply to the model as a whole rather than to a specific element:
+
+| Field | Description |
+| ----- | ----------- |
+| **Version** | Version of the model. |
+| **Name** | Name of the model. It is used for the file name when you save the model, and as the template name when you save it as a template. |
+| **Author** | Author of the model. |
+| **Description** | Description of the model. |
+| **Enable Width Optimization** / **Width** | Passes a target circuit width (number of qubits, an integer of at least 1) to the backend for optimization. Unchecking the box removes the value. |
+| **Enable Depth Optimization** / **Depth** | Passes a target circuit depth (an integer of at least 1) to the backend for optimization. Unchecking the box removes the value. |
 
 The process is therefore:
 
 1. Click on an empty area of the canvas.
 2. The Properties Panel displays the model properties.
 3. Configure the required model-level settings.
-

@@ -15,22 +15,27 @@ Models that contain domain blocks are executed on [Camunda 8]([[docsref:/integra
 1. Open the **Experience Mode** panel in the top-left corner of the canvas.
 2. Select a profile under **Domain Profile**.
 
-The palette then shows the domain blocks of the profile instead of the standard elements. Select **None** to return to the standard palette. See [Experience Mode](./experience-mode#domain-profile).
+The palette then shows the domain blocks of the profile instead of the standard elements. Select **None** to return to the standard palette. See [Experience Mode]([[docsref:/features/experience-mode#domain-profile]]).
 
 ## Managing domain profiles
 
-Open **Manage Domain Profiles** in the toolbar. The dialog has two tabs:
+Click **Profile Manager** in the toolbar (tooltip **Manage Domain Profiles**) to open the **Domain Profile** dialog. It has two tabs:
 
-- **Saved Profiles** lists all profiles. For each profile you can **Edit**, **Duplicate**, **Export**, or **Delete** it.
-- **Create Profile** (or **Edit Profile** for an existing one) lets you name the profile and define its domain blocks.
+- **Saved Profiles** lists all profiles. For each profile you can **Edit**, **Duplicate** (creates a copy named `<name> (Copy)`), **Export**, or **Delete** it, and change the order by dragging the handle. Deleting and reordering take effect when you click **Save Changes**. If you delete the active profile, the first remaining profile becomes active.
+- **Create Profile** (or **Edit Profile** for an existing one) lets you name the profile and define its domain blocks and enums.
+
+Profiles are stored in your browser and are kept after a reload. To use them in another browser, export and import them.
 
 To create a profile:
 
-1. Open the **Create Profile** tab and enter a name.
-2. Click **Add Domain Block** for every block of the domain and configure it (see [Domain blocks](#domain-blocks)). Blocks can be reordered by dragging.
-3. Click **Save Profile**.
+1. Open the **Create Profile** tab and enter a **Domain Profile Name**.
+2. Click **+ Add Domain Block** for every block of the domain and configure it (see [Domain blocks](#domain-blocks)).
+3. Optionally, click **+ Add Domain Enum** to define enumerations that properties can use as their type (see [Domain enums](#domain-enums)).
+4. Click **Save Profile**.
 
-If a profile with the same name already exists, Qonstruct offers to save it under a versioned name instead.
+The new profile is added at the top of the list and becomes the active profile. If a profile with the same name already exists, Qonstruct offers to save it under a versioned name instead, for example `My Profile v2`.
+
+While you edit, the dialog lists errors and warnings, for example a block name that is used twice, a port without a type, or constraints that contradict each other. **Save Profile** is disabled while there are errors; warnings don't block saving.
 
 Profiles can also be shared as JSON files with **Export Profile** and **Import Profile**.
 
@@ -41,27 +46,41 @@ Every domain block is configured with the following fields:
 | Field           | Description                                                                                                    |
 | --------------- | -------------------------------------------------------------------------------------------------------------- |
 | **Name**        | The name of the block in the palette and on the canvas.                                                        |
-| **Icon**        | The icon of the block.                                                                                         |
-| **Category**    | The palette category the block appears in, for example a data type, **Quantum Operators**, or **Classical Operators**. |
-| **Inputs**      | The input ports of the block, each with a name, a type, and whether it is optional.                            |
+| **Icon**        | The icon shown in the upper left of the block. Upload an image, or remove it to use the default icon.        |
+| **Category**    | The palette category the block appears in: **Data Types**, **Quantum Operator**, or **Classical Operator**.   |
+| **Inputs**      | The input ports of the block, each with a name, a type, and whether it is optional. Only operators have inputs. |
 | **Outputs**     | The output ports of the block, each with a name, a type, and whether it is optional.                           |
-| **Properties**  | Values the user sets on the block, each with a name, a type, and whether it is required.                       |
+| **Properties**  | Values the user sets on the block, each with a name, a type (int, String, number, boolean, bit, Array, File, or one of your enums), and whether it is required. |
 | **Constraints** | Conditions on a property, consisting of the property, a comparison (`==`, `!=`, `<`, `>`, `<=`, `>=`), and a value. |
-| **Mapping**     | The standard elements the block is mapped to. A mapping can combine several elements, shown as `A + B`, and a block can have several mappings. |
+| **Mapping**     | The standard elements the block is mapped to, chosen from a searchable list of the palette elements and the groups Number, Array, QUBO, QAOA, VQE and QAE. A mapping can combine several elements, shown as `A + B`, and a block can have several mappings. |
 
-Only blocks in the **Quantum Operators** category can mix quantum and classical ports. All other blocks use classical ports. Input and output names of a block must be unique.
+Only blocks in the **Quantum Operator** category can mix quantum and classical ports. All other blocks use classical ports. Input and output names of a block must be unique.
+
+On the canvas, a domain block shows one field per property. Required fields must be filled in, and constraints are checked while you type, for example **Must be a whole number** or **This field is required**. The explanation of a domain block in the [Properties Panel]([[docsref:/components/properties-provider]]) can be edited.
+
+## Domain enums
+
+A domain enum is a list of allowed values, for example the supported database types of a domain. Once defined, it can be used as the type of a property. On the block, such a property is shown as a dropdown.
+
+Each enum needs a unique name that isn't already a type, and at least one value. Duplicate or empty values are errors.
 
 ## Loading profiles from a repository
 
-Qonstruct can load domain profiles directly from a shared repository. To enable this, set the following environment variable to the raw base URL of a publicly accessible repository:
+Qonstruct can load domain profiles directly from a shared repository:
+
+1. In the **Create Profile** tab, click **Load from Repository**.
+2. Enter the **Repository URL**, the raw base URL of a publicly accessible repository. A `github.com/<owner>/<repo>` URL is converted automatically, using the `main` branch if no branch is given.
+3. Click **Load Domains**, then choose a **Domain** and a **Revision**. The newest revision is marked **(latest)**.
+4. Click **Load**. The profile is loaded into the editor with the name `<name> v<version>`.
+5. Click **Save Profile** to keep it.
+
+To pre-fill the repository URL, set the following environment variable:
 
 ```env
 VITE_DOMAIN_PROFILES_URL=https://raw.githubusercontent.com/<owner>/<repo>/main
 ```
 
-Once configured, the **Domain Profile** dialog provides a **Load from Repository** option. Select a domain and revision to load the corresponding profile into Qonstruct.
-
-If `VITE_DOMAIN_PROFILES_URL` isn't configured, repository-based domain profiles are disabled and the option is hidden.
+There is no default repository. If the URL is wrong or the repository isn't public, a message explains the problem, for example **Could not find index.json at the specified repository URL**.
 
 ### Repository structure
 

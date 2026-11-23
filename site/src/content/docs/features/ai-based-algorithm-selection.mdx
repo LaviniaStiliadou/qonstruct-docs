@@ -1,9 +1,95 @@
 ---
 title: AI-based Algorithm Selection
-description: Let Qonstruct suggest suitable quantum algorithms for your problem.
+description: Describe your problem in natural language and let Qonstruct suggest quantum algorithms and matching low-code models.
 toc: true
 ---
 
-{/* TODO: This page still needs content. */}
+## Overview
 
-Documentation for this feature is coming soon.
+The AI-based algorithm selection helps you find a starting point for your model. You describe the problem you want to solve in natural language, and Qonstruct asks a language model which quantum algorithms fit the problem. For the suggested algorithms that have a predefined low-code model, you can load that model onto the canvas with one click and continue from there.
+
+The feature is a four-step wizard that you open with **Algorithm Detection** in the **AI Features** group of the toolbar.
+
+## Prerequisites
+
+- An **OpenAI token**. Set it with the environment variable `VITE_OPENAI_TOKEN` before you start the modeler, or enter it in the **OpenAI Token** field on the **Low-Code Endpoints** tab of the [Configuration]([[docsref:/customization/configuration]]) dialog. Values entered in the dialog are kept only until you reload the page.
+- Requests to the provider may incur usage costs on the account that belongs to the token.
+
+Without a token, the wizard can't contact the provider. You can still continue with offline processing, which shows a default list of algorithms (see [Offline processing](#offline-processing)).
+
+## Privacy
+
+The text you enter as problem description is sent directly from your browser to the configured AI provider (OpenAI) together with a fixed instruction. Don't enter confidential information that you don't want to share with that provider. The model on your canvas is not sent.
+
+## Using the wizard
+
+### Step 1: Determine Algorithm
+
+Click **Algorithm Detection** in the toolbar. The dialog **Determine Algorithm (1/4)** explains the procedure. Click **Next**.
+
+![Step 1 of the AI algorithm detection wizard]([[docsref:/assets/img/features/ai-based-algorithm-selection-step1.png]])
+
+### Step 2: Describe your problem
+
+In **Describe Your Problem**, enter a description of the problem you want to solve with a quantum computer. Describe the task itself, for example what you want to search, optimize, compare or classify, and which data you have.
+
+![Entering a problem description]([[docsref:/assets/img/features/ai-based-algorithm-selection-step2.png]])
+
+Click **Find Algorithms**. Qonstruct sends the description to the provider and asks for the applicable quantum algorithms, the most suitable one first. Click **Back** to return to step 1.
+
+### Step 3: Choose an algorithm
+
+The dialog **Determine Algorithm (3/4)** lists the detected algorithms in the table **Quantum Algorithms**. Each row offers two actions:
+
+| Action                 | Effect                                                                                                    |
+| ---------------------- | --------------------------------------------------------------------------------------------------------- |
+| **Select**             | Loads the predefined low-code model of the algorithm onto the canvas and closes the wizard.              |
+| **View Pattern Graph** | Opens step 4 with the pattern graph of the algorithm and related patterns.                               |
+
+**Select** replaces the current model on the canvas. Save your model first if you want to keep it.
+
+### Step 4: Pattern graph
+
+The dialog **Pattern Graph of &lt;algorithm&gt; (4/4)** shows the pattern graph of the algorithm, where available, and a table of related patterns from the quantum computing pattern collection, each with a link to its description. Click **Back** to return to the list.
+
+## What the wizard detects
+
+The language model first checks whether the problem matches one of these algorithms and building blocks, and then adds further matches:
+
+- Quantum Approximate Optimization Algorithm (QAOA)
+- Variational Quantum Eigensolver (VQE)
+- Grover's Algorithm
+- Quantum Phase Estimation (QPE)
+- Quantum Fourier Transform (QFT)
+- SWAP Test and Hadamard Test
+- Quantum Classification and Quantum Clustering
+- Basis, Matrix, Amplitude and Angle Encoding
+- Initialization
+- Dynamic Circuits
+
+## From algorithm to low-code model
+
+A predefined low-code model is available for the following algorithms. The QAOA, SWAP test, Hadamard test and Grover models are the same as the corresponding entries in the **Templates** category of the [palette]([[docsref:/components/palette]]):
+
+| Algorithm                                         | Loaded model                                |
+| ------------------------------------------------- | ------------------------------------------- |
+| Quantum Approximate Optimization Algorithm (QAOA) | QAOA template                               |
+| SWAP Test                                         | SWAP test template                          |
+| Hadamard Test                                     | Hadamard test template (imaginary part)     |
+| Grover's Algorithm                                | Grover template                             |
+| Uniform Superposition                             | Uniform superposition model                 |
+| Initialization                                    | Initialization model                        |
+
+The loaded model is a regular model. Adapt its parameters in the [Properties panel]([[docsref:/components/properties-provider]]), extend it with further nodes, and then [validate]([[docsref:/transformation-execution/validation]]) and [transform]([[docsref:/transformation-execution/model-transformation]]) it as usual.
+
+For other detected algorithms, such as VQE or QPE, there is currently no predefined model. Use the suggestion as orientation and build the model from the elements of the palette, or try [AI Model Generation]([[docsref:/features/ai-model-generation]]).
+
+## Offline processing
+
+If the request fails, for example because no OpenAI token is configured, step 2 shows the error message and asks whether you want to continue with offline processing. The button then changes to **Use Offline Processing**. It opens step 3 with a default list: QAOA, SWAP Test, Hadamard Test, Grover's Algorithm, Uniform Superposition and Initialization. If you edit the description, the error is cleared and **Find Algorithms** is available again.
+
+## Limitations
+
+- The suggestions come from a general-purpose language model and can be incomplete or wrong. Check them before you rely on them.
+- Only the algorithms listed in [From algorithm to low-code model](#from-algorithm-to-low-code-model) can be loaded as a model.
+- Pattern graph images are available for QAOA, Grover's Algorithm and Initialization in the default list.

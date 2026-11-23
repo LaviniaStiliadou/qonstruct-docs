@@ -1,0 +1,10 @@
+const { openModeler } = require('./lib.cjs')
+;(async () => {
+  const { browser, page } = await openModeler('?model=model_n')
+  await page.screenshot({ path: 'audit-probe1.png' })
+  const btns = await page.$$eval('button', els => els.map(e => (e.textContent||'').trim() + '|' + (e.title||'')).filter(t=>t.length>1).slice(0,80))
+  console.log(JSON.stringify(btns))
+  const inputs = await page.$$eval('input', els => els.map(e => e.placeholder))
+  console.log(JSON.stringify(inputs))
+  await browser.close()
+})()

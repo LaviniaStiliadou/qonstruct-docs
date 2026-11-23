@@ -1,12 +1,12 @@
 ---
 title: Math Mode
-description: How the Math Mode links the visual circuit to its mathematical state description, and how to export it.
+description: How the Math Mode links the visual circuit to its mathematical state description, how to edit circuits and open blocks on circuit level, and how to export the results.
 toc: true
 ---
 
 ## Overview
 
-The Math Mode links the visual circuit to its underlying mathematical description. It shows the state that the modeled circuit produces, how each gate changes it, and the resulting measurement probabilities.
+The Math Mode links the visual circuit to its underlying mathematical description. It shows the state that the modeled circuit produces, how each gate changes it, the resulting measurement probabilities and the Bloch sphere of every qubit. You can also build or change a circuit step by step in the Math Mode, and open low-code blocks on circuit level to see the gates they consist of.
 
 ## Enabling the Math Mode
 
@@ -15,48 +15,147 @@ The Math Mode is off by default. To turn it on:
 1. Open the **Experience Mode** panel in the top-left corner of the canvas.
 2. Set **Math Mode** to *On*.
 
-The **Math Mode** tab then appears in the panel on the right, next to **Properties** and **QASM**.
+The **Math Mode ⟩** tab then appears in the panel on the right, next to **Properties**. If the **QASM Editor** is on as well, the tabs **QASM** and **QASM ⇆ Math** (both side by side) are added.
 
 ![Enabling the Math Mode in the Experience Mode panel](https://raw.githubusercontent.com/LaviniaStiliadou/qonstruct-docs/main/images/experience_mode.png)
 
+### Prerequisites
+
+The Math Mode simulates the circuit in your browser. To turn the low-code model on the canvas into a circuit, it needs the compiled OpenQASM code from the [low-code backend]([[docsref:/integrations-services/quantum-low-code-backend]]) (`VITE_LOW_CODE_BACKEND`). Circuits that you build in the [circuit editor](#editing-a-circuit) are simulated without the backend.
+
 ## Refreshing the representations
 
-The Math Mode doesn't update while you edit. Click **Refresh** to send the current model to the backend and recalculate all representations.
+When you open the **Math Mode ⟩** tab with a model on the canvas, the model is compiled and analyzed. Afterwards, the Math Mode doesn't update while you edit. Click **↺ Refresh** to send the current model to the backend again and recalculate all representations. While it runs, the button shows **Analyzing...**.
+
+If the canvas contains several separate circuits, the note **N separate circuits found** appears, and each circuit (or group) gets its own collapsible section with its own representations.
 
 ## Representations
 
+Each circuit section shows the number of qubits and terms and the resulting state `|ψ⟩` in Dirac notation. The buttons below the heading open further views:
+
 | View         | Shows                                                                                                                          |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| **Dirac**    | The resulting quantum state of the circuit in Dirac notation.                                                                  |
-| **Steps**    | The intermediate states. For every gate, the resulting state vector is shown as its own derivation step, with the applied operation. |
-| **Histogram**| The measurement probabilities of the resulting state.                                                                          |
-| **Bloch**    | The state of a single qubit as an interactive 3D Bloch sphere that you can rotate with the mouse. For circuits with several qubits, select the qubit to display. |
-| **Properties** | Whether the current state is entangled.                                                                                      |
+| **Properties** | The state dimension, whether the state is normalized, whether it is **Entangled**, and its **Persistence** (how many qubits must be measured to make the state separable; computed for GHZ-like and W states). |
+| **Basics**   | Short explanations: what a qubit is, why the state has 2ⁿ entries, how to read a matrix and the Bloch sphere, the scalar product, and unitarity. |
+| **Steps**    | The intermediate states. For every gate, the resulting state vector is shown as its own derivation step, with the applied operation. Steps that belong to the same building block, such as an oracle or a basis encoding, are grouped. |
+| **Edit**     | The [circuit editor](#editing-a-circuit). |
+| **Histogram**| The measurement probabilities of the resulting state. With several qubits, choose **All** or single qubits under **qubits:**; for a subset of qubits the partial measurement and the collapsed states are shown. |
+| **Bloch**    | One interactive 3D Bloch sphere per qubit (see [Bloch sphere](#bloch-sphere)). |
+| **↑ Export** | The export menu (see [Exporting](#exporting)). |
+
+If a measurement in the model always returns the same result, a green box shows which qubits hold the result and its value.
+
+![The Steps view of the Math Mode]([[docsref:/assets/img/features/math-mode-steps.png]])
 
 ## Linking steps and circuit elements
 
-Every step in the **Steps** view is linked to the circuit element it comes from. When you select a step, the canvas highlights all nodes that contributed to the state up to and including this step, so you see the complete derivation path rather than only the gate of that step.
+Every step in the **Steps** view is linked to the circuit element it comes from. When you select a step, the canvas highlights all nodes that contributed to the state up to and including this step, so you see the complete derivation path rather than only the gate of that step. In addition, the block of the step is opened on [circuit level](#circuit-level), down to its gates.
 
 - The highlighting is temporary and disappears automatically.
 - If a highlighted node is inside a group, only that node is highlighted, not the group.
+- If the QASM Editor is on, the matching line of the OpenQASM code is highlighted too. Conversely, clicking a line in the QASM editor highlights its step in the Math Mode.
+
+## Bloch sphere
+
+The **Bloch** view draws one sphere for every qubit, labeled **q0**, **q1** and so on. Each sphere shows the state of that single qubit. If a qubit is entangled with others, its arrow is shorter, and for a maximally entangled qubit it shrinks to the centre.
+
+Below each sphere you see the angles θ and φ, the state written as `cos(θ/2)|0⟩ + e^(iφ)·sin(θ/2)|1⟩`, and the **Entanglement Persistence** from 0 (not entangled) to 1 (maximally entangled). Drag a sphere to rotate the view, and Shift + drag to rotate it around the Z axis.
+
+![Bloch spheres in the Math Mode]([[docsref:/assets/img/features/math-mode-bloch-sphere.png]])
+
+## Grover info box
+
+If a single block on the canvas, such as **Grover's Search Algorithm**, compiles to a Grover search, the **Steps** view shows the collapsible box **About Grover's algorithm**. It explains superposition, oracle and diffusion, and lists:
+
+- the size of the search space N = 2ⁿ and the number of marked states M,
+- the marked states, found by simulating the oracle,
+- the optimal number of iterations (π/4)·√(N/M) and the number of iterations the circuit contains.
+
+If the circuit doesn't use the optimal number of iterations, a note explains that too many iterations reduce the success probability again. A Grover search built from separate gate nodes isn't recognized.
+
+## Editing a circuit
+
+The circuit editor (**EDIT CIRCUIT**) lets you build or change a circuit gate by gate and watch the state change. Open it in one of these ways:
+
+- Click **Edit** in a circuit section to change the circuit of the current model.
+- Click **+ Start a new circuit** to build a new circuit.
+- On an empty canvas, the editor opens automatically.
+
+![The circuit editor of the Math Mode with a Bell state]([[docsref:/assets/img/features/math-mode-circuit-editor.png]])
+
+In the editor:
+
+1. Choose **Edit current model** or **Start new**.
+2. Set the number of **Qubits** with **−** and **+** (up to 8).
+3. Click the **Initial state** buttons to start a qubit in |1⟩ instead of |0⟩. A qubit that starts in |1⟩ is prepared with an X gate on the canvas.
+4. Under **Add step**, choose a gate and click **+ Add**. For each step you can switch the gate, choose its control and target qubits, enter angles (in radians such as `pi/2`, or in degrees such as `90°`), show its **Matrix**, move it up or down, and remove it. Each step shows the resulting state.
+5. Check the **Result** and the recognized states, for example **Bell state Φ⁺ on q0, q1**.
+6. Click the apply button. Its label depends on the situation: **↙ Apply to OpenQASM & canvas**, **↙ Replace circuit with new one**, or **↙ Create on canvas**.
+
+Applying writes the circuit as OpenQASM and rebuilds the nodes of that circuit on the canvas; other circuits on the canvas stay unchanged. Recognized states, such as Bell, GHZ, W, uniform superposition or basis encodings, become groups that you can collapse into the compact low-code block. **Reset** discards your edits.
+
+The editor offers the gates I, H, X, Y, Z, S, S†, T, T†, RX, RY, RZ, P, U1, U2, U3, CNOT, CY, CZ, CH, SWAP, CRX, CRY, CRZ, CP, Toffoli and CSWAP.
+
+## Circuit level
+
+Most low-code blocks, such as an encoding, a Grover oracle or the QFT, stand for a sequence of gates. You can open a block on **circuit level** to see these gates on the canvas:
+
+- **Right-click the block → Show circuit level.** The entry is offered for blocks that compile to gates: encodings and **Prepare State**, QFT and Inverse QFT, Deutsch-Jozsa, Grover Oracle, Grover Diffuser, Grover's Search Algorithm, QAOA, the quantum operators and the Custom Quantum Operator. The model is compiled by the backend first, and the message **Compiling the model to get the circuit of this block…** appears.
+- **▸ Expand** on a **Grover's Search Algorithm** block opens it as a subprocess **Grover Search Algorithm**: a **Prepare State** (uniform superposition) followed by one **Grover Oracle** and one **Grover Diffuser** per iteration. This works without the backend.
+- **▸ Circuit** on a **Prepare State** block (Bell, GHZ, W state or uniform superposition) or a **Basis Encoding** block shows the gates that prepare the state. This works without the backend.
+- Clicking a step in the Math Mode opens its block in the same way.
+
+![A Grover's Search Algorithm block with the Expand button]([[docsref:/assets/img/features/math-mode-grover-block.png]])
+
+![The block opened as a subprocess with two iterations]([[docsref:/assets/img/features/math-mode-grover-subprocess.png]])
+
+The block is replaced by a group named after it, for example **Bell state Φ⁺** or **QFT · circuit level**. Splitters and Mergers are added where a register has to be split into single qubits. You can open nested blocks further, for example the Prepare State inside the Grover subprocess:
+
+![The uniform superposition opened down to its gates]([[docsref:/assets/img/features/math-mode-circuit-level.png]])
+
+If a block can't be shown as gates, a message explains why, for example **This block contains a measurement and cannot be shown as gates.** or **Compile the model first: the circuit of this block comes from the compiled OpenQASM.**
+
+### Editing on circuit level and collapsing back
+
+The gates inside the group are ordinary nodes: you can move, connect, delete and configure them. To return to the block, click the collapse button (▾) in the group header:
+
+- A circuit-level group is collapsed back into the original block, with its settings and connections. **Changes to the gates are not written back into the block.** If you changed the gates, Qonstruct asks whether to discard them.
+- A Grover subprocess is collapsed into the **Grover's Search Algorithm** block. Nodes you added inside the subprocess are removed after a confirmation.
+- A recognized state group, such as a Bell state, is collapsed into the compact low-code model (Prepare State, or Number → Basis Encoding).
+
+Every step can be undone with **Ctrl + Z**.
+
+### Qubit index badge
+
+Every qubit node shows a badge such as **q0**, or **q0–2** for a register. It is the index the qubit gets in the compiled OpenQASM program, so you can match the qubits on the canvas with the qubits in the Math Mode, the Bloch spheres and the OpenQASM code.
 
 ## AI explanation
 
-The **Explain** button generates a natural-language explanation of how the state evolves. It is based on the initial state, the applied operations and the individual state changes, and is shown below the derivation steps.
+The **✦ Explain** button in the **Steps** view generates a natural-language explanation of how the state evolves. It is based on the initial state, the applied operations and the individual state changes, and is shown below the derivation steps as **AI Explanation**.
 
-The explanation uses the Mistral API. Set the API token as `VITE_MISTRAL_TOKEN` in the `.env` file before starting the modeler (see [Configuration](./configuration)). The Explain button reads the token from the environment, not from the configuration dialog.
+The explanation uses the Mistral API: the steps and the settings of the Prepare State and data type nodes are sent from your browser to `api.mistral.ai`. Set the API token as `VITE_MISTRAL_TOKEN` in the `.env` file before starting the modeler (see [Configuration]([[docsref:/customization/configuration]])). The Explain button reads the token from the environment, not from the configuration dialog.
 
 ## Exporting
 
-The **Export** and **Export all** buttons provide these formats:
+The **↑ Export** menu of each circuit section and the **↓ Export all** button provide these formats:
+
+![The export menu of the Math Mode]([[docsref:/assets/img/features/math-mode-export-menu.png]])
 
 | Export                     | Content                                                                                                                         |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Copy as LaTeX or Unicode   | Copies the Dirac notation as LaTeX source or as Unicode text.                                                                   |
-| `main.tex`                 | A complete LaTeX document that compiles in Overleaf without changes: package imports, derivation steps, matrix definitions and a table of measurement probabilities. It already includes the separately exported `circuit.png`. |
-| `dirac_export.zip`         | The mathematical representations together with the normalized `circuit.qasm` and a JSON representation of the circuit.         |
+| **Copy LaTeX** / **Copy Unicode** | Copies the Dirac notation as LaTeX source or as Unicode text.                                                            |
+| **Download main.tex**      | A LaTeX document with the formulas and tables, saved as `dirac_notation.tex`. It contains no circuit image.                     |
+| **dirac_export.zip**       | `main.tex`, an image of the circuit (`circuit.png`), the normalized `circuit.qasm` and the complete model as `model.json`. The LaTeX document compiles in Overleaf without changes. |
+| **Download PDF**           | Compiles `main.tex` and `circuit.png` into `learning-materials.pdf`. This takes about 5 to 10 seconds. |
+| **↓ Export all**           | `dirac_export_alle_gruppen.zip` with `model.json` and one folder per circuit or group, each with `main.tex`, `circuit.png` and `circuit.qasm`. |
+
+The LaTeX document is structured as learning material: a glossary of the terms used, a model overview, the circuit image, the OpenQASM code, the basics, the state, its properties, the Bloch sphere (for single-qubit circuits), the intermediate steps, the measurement probabilities and the matrices of all gates used. If you ran **✦ Explain** before exporting, the AI explanation is included too.
+
+> **Note:** **Download PDF** sends the LaTeX document, including the OpenQASM code and the circuit image, to the external LaTeX compilation service `latex.ytotech.com`. Use the ZIP export and compile it yourself if your model must not leave your computer.
 
 ## Limitations
 
-- The Math Mode calculates state vectors, so it is intended for small circuits. The number of amplitudes doubles with every qubit.
+- The Math Mode calculates state vectors, so it is intended for small circuits. The number of amplitudes doubles with every qubit. The simulation supports at most 16 qubits, and the circuit editor at most 8. The full-register matrix of a step is shown for up to 3 qubits.
+- Measurements are ignored by the simulation: the Math Mode shows the state before the measurement.
+- Gates that the simulator doesn't know are skipped with a warning.
 - The representations reflect the model at the time of the last **Refresh**.

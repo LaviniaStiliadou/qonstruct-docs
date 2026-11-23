@@ -11,7 +11,15 @@ Qonstruct is configured in two places:
 - **Environment variables** in the `.env` file set the defaults when the modeler starts.
 - The **Configuration** dialog (gear icon in the toolbar) changes most settings while the modeler is running.
 
-Changes in the dialog apply to the current browser session. Only the automatic connection settings are kept after a reload; all other settings fall back to the values from `.env`.
+Changes in the dialog apply to the current browser session. Only the two automatic connection settings are kept after a reload; all other settings fall back to the values from `.env` or to their defaults. Your user templates and domain profiles are stored in the browser as well and are also kept.
+
+| Kept after a reload (stored in the browser) | Reset on every reload |
+| ------------------------------------------- | --------------------- |
+| **Connect dropped nodes to edges**, **Connect nodes on the same line** | Endpoints, tokens and GitHub settings |
+| User templates | Experience Level, Compact Visualization, Completion Guaranteed |
+| Domain profiles | Math Mode, QASM Editor, Collaboration Mode, selected domain profile |
+
+The stored data is kept in the `localStorage` of your browser under the key `user-app-storage`. Clearing the site data of your browser removes it.
 
 ## Environment variables
 
@@ -23,22 +31,31 @@ Create a `.env` file in the root of the repository. Vite reads it at startup, so
 | --------------------------- | ----------------------------------------- | ------------------------------------------------------------------------- |
 | `VITE_LOW_CODE_BACKEND`     | `http://localhost:8000`                   | LEQO backend: compiling models into OpenQASM, Math Mode, QASM editor.     |
 | `VITE_QUNICORN`             | `http://localhost:8080`                   | Qunicorn: executing the compiled circuits.                                |
-| `VITE_NISQ_ANALYZER`        | `http://localhost:8098/nisq-analyzer`     | NISQ Analyzer: selecting implementations and quantum devices.             |
+| `VITE_NISQ_ANALYZER`        | `http://localhost:8098/nisq-analyzer`     | NISQ Analyzer endpoint. It can be set, but the modeler currently sends no requests to it. |
 | `VITE_CAMUNDA7_ENDPOINT`    | `http://localhost:8090/engine-rest`       | Camunda 7: deploying and running generated workflows.                     |
+| `VITE_WINERY_ENDPOINT`      | `http://localhost:8093/winery`            | Winery: creating the service templates of a workflow. Not configurable in the dialog. |
+| `VITE_OPENTOSCA_ENDPOINT`   | `http://localhost:1337/csars`             | OpenTOSCA Container: deploying the services of a workflow. Not configurable in the dialog. |
+| `VITE_HOST_IP`              | none                                      | IP address of the host. Replaces `localhost` in the Winery and Camunda endpoints that are passed to the OpenTOSCA Container and the deployed services. |
 | `VITE_PATTERN_ATLAS_UI`     | `http://localhost:1978`                   | Pattern Atlas UI: browsing patterns.                                      |
 | `VITE_PATTERN_ATLAS_API`    | `http://localhost:1977/patternatlas/patternLanguages/af7780d5-1f97-4536-8da7-4194b093ab1d` | Pattern Atlas API: the pattern language used for pattern selection. |
 | `VITE_QC_ATLAS`             | `http://localhost:6626`                   | QC Atlas: pattern implementations.                                        |
-| `VITE_DOMAIN_PROFILES_URL`  | none                                      | Repository from which domain profiles are loaded.                         |
+| `VITE_DOMAIN_PROFILES_URL`  | none                                      | Pre-filled URL of the repository from which domain profiles are loaded.  |
 
 > **Note:** The modeler reads the Camunda endpoint from `VITE_CAMUNDA7_ENDPOINT`. A `VITE_CAMUNDA_ENDPOINT` entry in `.env` has no effect.
+
+> **Note:** The **Open Pattern Solution** and **Upload Pattern Solution** dialogs currently use the default local addresses of the Pattern Atlas API (`http://localhost:1977/...`) and the QC Atlas (`http://localhost:6626`), independent of these settings.
+
+Some addresses are fixed and can't be configured: the generation service for [AI Model Generation]([[docsref:/features/ai-model-generation]]) at `http://localhost:3000`, and the collaboration server at `ws://127.0.0.1:1234`.
 
 ### Tokens
 
 | Variable              | Used for                                                                                     |
 | --------------------- | -------------------------------------------------------------------------------------------- |
-| `VITE_OPENAI_TOKEN`   | AI features that detect or generate a model from a natural language description.           |
+| `VITE_OPENAI_TOKEN`   | **Algorithm Detection**: detecting a suitable algorithm from a natural language description. |
 | `VITE_MISTRAL_TOKEN`  | The **Explain** button of the Math Mode. It is only read from `.env`.                        |
-| `VITE_GITHUB_TOKEN`   | **Upload to GitHub** in the toolbar.                                                         |
+| `VITE_GITHUB_TOKEN`   | **Upload to GitHub** (**Upload File** and **Upload Pattern Solution**) and the upload of QRMs when a workflow is deployed. |
+
+**Model Generation** doesn't use these tokens. The generation service reads its own token (`MISTRAL_TOKEN`) from its `.env`.
 
 ### GitHub upload
 
@@ -52,7 +69,7 @@ Create a `.env` file in the root of the repository. Vite reads it at startup, so
 
 | Variable                    | Effect                                                                                  |
 | --------------------------- | --------------------------------------------------------------------------------------- |
-| `VITE_ENABLE_NODE_TESTING`  | `true` shows the **Generate Test Flows** button, which generates erroneous test models. |
+| `VITE_ENABLE_NODE_TESTING`  | `true` shows the **Generate Test Flows** button, which generates erroneous test models (see [Test Flows]([[docsref:/features/test-flows]])). |
 
 ### Example
 
@@ -61,6 +78,9 @@ VITE_LOW_CODE_BACKEND=http://localhost:8000
 VITE_QUNICORN=http://localhost:8080
 VITE_NISQ_ANALYZER=http://localhost:8098/nisq-analyzer
 VITE_CAMUNDA7_ENDPOINT=http://localhost:8090/engine-rest
+VITE_WINERY_ENDPOINT=http://localhost:8093/winery
+VITE_OPENTOSCA_ENDPOINT=http://localhost:1337/csars
+VITE_HOST_IP=
 VITE_PATTERN_ATLAS_UI=http://localhost:1978
 VITE_PATTERN_ATLAS_API=http://localhost:1977/patternatlas/patternLanguages/af7780d5-1f97-4536-8da7-4194b093ab1d
 VITE_QC_ATLAS=http://localhost:6626
@@ -78,32 +98,42 @@ VITE_ENABLE_NODE_TESTING=false
 
 ## The Configuration dialog
 
-Click the gear icon (**Configuration**) in the toolbar. The dialog has four tabs. Click **Save** to apply the changes.
+Click the gear icon (**Configuration**) in the toolbar. The dialog has four tabs: **Editor**, **GitHub**, **Low-Code Endpoints** and **Pattern Endpoints**. It opens on the tab you used last and always shows the values currently in use. Click **Save** to apply the changes, or **Cancel** to discard them.
 
 ### Editor
 
 | Setting                              | Effect                                                                                       |
 | ------------------------------------ | -------------------------------------------------------------------------------------------- |
-| Collaboration Mode, User Name        | Turns on real-time collaboration and sets the name shown to other users.                     |
+| Collaboration Mode, User Name        | Turns on real-time collaboration and sets the name shown to other users (see [Collaboration]([[docsref:/features/collaboration]])). |
 | Connect dropped nodes to edges       | Dropping a node onto an existing edge inserts it into that connection. On by default.         |
 | Connect nodes on the same line       | Automatically connects nodes placed on the same horizontal line. Off by default.              |
-| Compact Visualization                | Same as in the [Experience Mode](./experience-mode).                                         |
-| Completion Guaranteed                | Same as in the Experience Mode.                                                              |
-| Experience Level                     | Explorer or Pioneer, same as in the Experience Mode.                                         |
+| Compact Visualization                | Same as in the [Experience Mode]([[docsref:/features/experience-mode]]). Default: off.                           |
+| Completion Guaranteed                | Same as in the Experience Mode. Default: Yes.                                                |
+| Experience Level                     | Explorer or Pioneer, same as in the Experience Mode. Default: Explorer.                      |
 
 The two automatic connection settings are stored in the browser and kept after a reload.
 
 ### GitHub
 
-**Repository Owner**, **Repository Name**, **Branch** and **Token** for **Upload to GitHub**. They override the `VITE_GITHUB_*` variables.
+**Repository Owner**, **Repository Name**, **Branch** and **Token** for **Upload to GitHub**. They override the `VITE_GITHUB_*` variables. The token field is masked.
 
 ### Low-Code Endpoints
 
-The endpoints of **Camunda 7**, the **NISQ Analyzer**, **Qunicorn** and the **Low-Code Backend**, plus the **OpenAI** and **Mistral** tokens.
+| Field | Default |
+| ----- | ------- |
+| **Camunda 7 Endpoint** | `VITE_CAMUNDA7_ENDPOINT`, else `http://localhost:8090/engine-rest` |
+| **Host IP** (OpenTOSCA) | `VITE_HOST_IP`, else empty |
+| **NISQ Analyzer Endpoint** | `VITE_NISQ_ANALYZER`, else `http://localhost:8098/nisq-analyzer` |
+| **Qunicorn Endpoint** | `VITE_QUNICORN`, else `http://localhost:8080` |
+| **Low-Code Backend Endpoint** | `VITE_LOW_CODE_BACKEND`, else `http://localhost:8000` |
+| **OpenAI Token** | `VITE_OPENAI_TOKEN` |
+| **Mistral Token** | `VITE_MISTRAL_TOKEN` |
+
+> **Note:** The **Explain** button of the Math Mode ignores the **Mistral Token** entered here and only uses `VITE_MISTRAL_TOKEN`.
 
 ### Pattern Endpoints
 
-The endpoints of the **Pattern Atlas UI**, the **Pattern Atlas API** and the **QC Atlas**.
+The endpoints of the **Pattern Atlas UI**, the **Pattern Atlas API** and the **QC Atlas**, with the defaults from the `VITE_PATTERN_ATLAS_UI`, `VITE_PATTERN_ATLAS_API` and `VITE_QC_ATLAS` variables.
 
 ## Domain profile repository
 
@@ -114,7 +144,7 @@ index.json              { "domains": [{ "name", "directory", "versions", "latest
 <directory>/<version>.json   one file per profile version
 ```
 
-Set the base URL with `VITE_DOMAIN_PROFILES_URL` or enter it when you load profiles in **Manage Domain Profiles**. GitHub repository URLs are converted to raw content URLs automatically, using the `main` branch if no branch is given. There is no default repository.
+Set the base URL with `VITE_DOMAIN_PROFILES_URL` or enter it when you load profiles in the **Domain Profile** dialog (see [Domain Profiles]([[docsref:/features/domain-profiles#loading-profiles-from-a-repository]])). GitHub repository URLs are converted to raw content URLs automatically, using the `main` branch if no branch is given. There is no default repository.
 
 ## Running the services with Docker
 
@@ -128,6 +158,8 @@ Set the base URL with `VITE_DOMAIN_PROFILES_URL` or enter it when you load profi
 | `camunda-engine`  | 8090   | Camunda 7 workflow engine                       |
 | `backend`         | 1234   | Collaboration server for Collaboration Mode     |
 | `api`, `worker`   | 3000   | Generation service with its database and Redis  |
+| `keycloak`        | 8180   | Authentication for Qunicorn                     |
+| `container`, `winery`, `engine-plan`, `engine-ia-*`, `dind` | 1337, 8093, ... | OpenTOSCA Container and Winery for deploying the services of workflows |
 
 Start everything with:
 
@@ -136,5 +168,7 @@ docker compose up
 ```
 
 The modeler is then available at `http://localhost:4242`. The `web` and `api` services read the `.env` file.
+
+The `leqo-backend` service is built from a clone of the low-code backend next to the modeler repository (`../leqo-backend`). For the OpenTOSCA services, set `PUBLIC_HOSTNAME` in `.env` to the IP address of your host, not `localhost`.
 
 > **Note:** The collaboration server address is fixed to `ws://127.0.0.1:1234` in `src/yjs.tsx` and can't be configured with a variable.

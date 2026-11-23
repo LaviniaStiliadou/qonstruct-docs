@@ -1,0 +1,115 @@
+---
+title: FAQ
+description: Short answers to common questions about using Qonstruct.
+toc: true
+---
+
+## Overview
+
+This page answers common questions about Qonstruct. If something doesn't work as expected, see [Troubleshooting]([[docsref:/help/troubleshooting]]).
+
+## Modeling
+
+### Why are some blocks missing from the palette?
+
+By default, **Completion Guaranteed** is set to **Yes** in the Experience Mode panel. The palette then only shows blocks for which the backend has a suitable implementation. The classical operators, the If-Then-Else and Repeat containers, most machine learning blocks, Schmidt Decomposition and the Grover's Algorithm and QAOA templates are hidden. Set **Completion Guaranteed** to **No** to see them. See [Experience Mode]([[docsref:/features/experience-mode#completion-guaranteed]]).
+
+**Compact Visualization** also changes the palette: in compact mode, the separate encodings are replaced by a single **Encode Value** block. The experience level (Explorer or Pioneer) doesn't hide any block. If a domain profile is selected, the palette shows only the blocks of that profile.
+
+### Why did nodes disappear from my canvas when I changed a setting?
+
+Switching **Completion Guaranteed** to **Yes** hides nodes without a completion guarantee, and switching **Compact Visualization** hides nodes that only exist in the other mode. The nodes reappear when you switch the setting back. See [Experience Mode]([[docsref:/features/experience-mode]]).
+
+### Why can't I connect two ports?
+
+The editor rejects connections that break the rules of the modeling language and shows the reason as a red message, for example a classical output connected to a quantum input, a cycle, or a type mismatch. A quantum output can only be connected once, because quantum states can't be copied. See [Modeling Language]([[docsref:/getting-started/modeling-language#connections]]).
+
+### Why did dropping a template replace my model?
+
+Templates are complete models. Dropping a built-in or user template from the palette replaces the model on the canvas instead of adding a node. Save your model before you drop a template. See [Custom Templates]([[docsref:/customization/create-new-nodes]]).
+
+### How do I see the gates behind a block?
+
+Right-click the block and choose **Show circuit level**, or use **▸ Expand** on a Grover block and **▸ Circuit** on a Prepare State or Basis Encoding block. Collapse the group to get the block back. Changes to the gates are not written back into the block. See [Math Mode]([[docsref:/features/math-mode#circuit-level]]).
+
+## OpenQASM
+
+### Why is OpenQASM3 greyed out in the transformation dialog?
+
+A model can only be transformed into OpenQASM if everything in it can run as a quantum circuit. OpenQASM3 is greyed out, with the reason in brackets, if the model contains:
+
+- a placeholder, that is a data value with letters, such as `n`,
+- a Machine Learning, File or String node, or
+- a block with a Python implementation.
+
+The model is then transformed into a **Workflow**. See [Model Transformation]([[docsref:/transformation-execution/model-transformation]]).
+
+### Where do I get the OpenQASM code of my model?
+
+There is no download button for a `.qasm` file. Transform the model with **Model Transformation** and the target **OpenQASM3**. Then you can:
+
+- open the result from **History → Execution → Result File → Open**,
+- switch on the **QASM Editor** in the Experience Mode panel and copy the code from the **QASM** tab, or
+- export `circuit.qasm` with the ZIP export of the [Math Mode]([[docsref:/features/math-mode#exporting]]).
+
+See [OpenQASM Import and Export]([[docsref:/features/openqasm-import-and-export]]).
+
+### Why are gates missing after I imported an OpenQASM file?
+
+**Open Diagram ▾ → Open OpenQASM** only imports the gates `x`, `y`, `z`, `h`, `cx`, `ccx` and `swap` and measurements. Other gates, such as rotations, `s`, `t` or `cz`, are skipped without a message. Paste the code into the **QASM** tab and use **↙ Apply to Canvas** instead, which supports many more gates. See [OpenQASM Import and Export]([[docsref:/features/openqasm-import-and-export]]).
+
+## Settings and data
+
+### Are my settings saved?
+
+Only partly. Qonstruct stores your **user templates**, your **domain profiles** and the two automatic connection settings in your browser. Everything else, including the endpoints and tokens from the Configuration dialog, the experience level and the Math Mode and QASM Editor switches, is reset when you reload the page. Set permanent values as environment variables in `.env`. See [Configuration]([[docsref:/customization/configuration]]).
+
+### Is my model saved automatically?
+
+No. Use **Save Diagram ▾ → Save Diagram** to download the model as a JSON file, and **Open Diagram ▾ → Open Diagram** to open it again. See [Import and Export]([[docsref:/transformation-execution/import-and-export]]).
+
+### How do I share a model?
+
+- Send the JSON file from **Save Diagram**.
+- Upload it with **Upload to GitHub ▾ → Upload File** to the repository from the configuration.
+- Save it as a template and export it from the **Template Library**.
+- Open a model from a public URL with the URL parameter `?load-url=<url>`. The server must allow cross-origin requests.
+
+See [Import and Export]([[docsref:/transformation-execution/import-and-export]]).
+
+### Can several people edit a model together?
+
+Yes, with **Collaboration Mode**. All users who connect to the same collaboration server share one canvas and see each other's cursors. Every browser connects to the collaboration server at `ws://127.0.0.1:1234`, so the server must be reachable at this address from each computer, for example through port forwarding. The shared model isn't stored by the server; save it as a file. See [Collaboration]([[docsref:/features/collaboration]]).
+
+### Which data is sent to external services?
+
+Most features talk to services that you run yourself, such as the low-code backend, Qunicorn or Camunda. Some features send data to third-party services:
+
+| Feature | Service | Data sent |
+| ------- | ------- | --------- |
+| **Algorithm Detection** | OpenAI (`gpt-5-nano`), called from your browser | The problem description you enter. |
+| **✦ Explain** in the Math Mode | Mistral AI, called from your browser | The intermediate steps of the circuit and the settings of the Prepare State and data type nodes. |
+| **Download PDF** in the Math Mode | LaTeX compilation service `latex.ytotech.com` | The LaTeX document with the OpenQASM code, the circuit image and the explanations. |
+| **Model Generation** | The generation service at `http://localhost:3000`, which uses an LLM provider with its own token | The prompt and the values you add. |
+| **Execute Circuit** | The quantum provider selected in Qunicorn (for example IBM) | The circuit and the access token, through Qunicorn. |
+| **Upload to GitHub** | GitHub | The model, with the token from the configuration. |
+
+Tokens set as `VITE_` environment variables are part of the JavaScript that the browser loads, so anyone who can open your modeler can read them. See [Configuration]([[docsref:/customization/configuration]]).
+
+## Execution
+
+### Do I need the backend services?
+
+You can model, save, open and export models, use the palette and templates, and build circuits in the Math Mode editor without any service. Transforming a model and using the Math Mode for models on the canvas need the [low-code backend]([[docsref:/integrations-services/quantum-low-code-backend]]). Executing circuits needs [Qunicorn]([[docsref:/integrations-services/qunicorn]]), and deploying workflows needs the [Camunda engine]([[docsref:/integrations-services/camunda-engine]]) and, for generated services, the [OpenTOSCA ecosystem]([[docsref:/integrations-services/opentosca-ecosystem]]).
+
+### Where is the result of a transformation?
+
+The result isn't shown directly. When the message **Result for model ... is available.** appears, open **History → Execution**. There you can open the result file and run it with **Execute Circuit** or **Deploy Workflow**. See [Execution and History]([[docsref:/transformation-execution/execution-and-history]]).
+
+### Can I run Python code in a model?
+
+Yes. Add a **Custom Classical Operator** (or Custom Quantum Operator) and upload or type the Python code in its **Implementation** section. The model can then only be transformed into a workflow, in which the code runs as a service task. See [Python Implementations]([[docsref:/transformation-execution/python-implementations]]).
+
+### Why does the Math Mode show the state before the measurement?
+
+The Math Mode simulates the state vector and ignores measurements, so you see the state just before measuring. Use the **Histogram** view for the measurement probabilities. See [Math Mode]([[docsref:/features/math-mode]]).

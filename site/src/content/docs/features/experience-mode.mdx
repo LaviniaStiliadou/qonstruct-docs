@@ -8,6 +8,8 @@ toc: true
 
 The Experience Mode adapts Qonstruct to your experience with quantum computing. It controls which elements the palette shows, how nodes are displayed, and which additional tools are available.
 
+> **Note:** The settings of the Experience Mode apply to the current browser session. After a reload, they return to their defaults (Explorer, Compact Visualization off, Completion Guaranteed **Yes**, all tools off).
+
 Open the **Experience Mode** panel by clicking its header in the top-left corner of the canvas. Click the header again to collapse it.
 
 ![The Experience Mode panel](https://raw.githubusercontent.com/LaviniaStiliadou/qonstruct-docs/main/images/experience_mode.png)
@@ -16,8 +18,8 @@ Open the **Experience Mode** panel by clicking its header in the top-left corner
 
 | Setting                   | Values                     | Effect                                                                                              |
 | ------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------- |
-| **Domain Profile**        | None or a loaded profile   | Replaces the palette with the elements of a domain profile.                                          |
-| **Experience Level**      | Explorer, Pioneer          | Adapts icons and node display to beginners or advanced users.                                      |
+| **Domain Profile**        | None or a saved profile    | Replaces the palette with the elements of a domain profile.                                          |
+| **Experience Level**      | Explorer, Pioneer          | Adapts icons, node titles and labels to beginners or advanced users.                               |
 | **Compact Visualization** | On, Off                    | Compresses nodes and switches the palette to the compact element set.                               |
 | **Completion Guaranteed** | Yes, No                    | Shows only elements for which the backend has an implementation.                                   |
 | **Math Mode**             | On, Off                    | Shows the **Math Mode** tab in the right panel.                                                     |
@@ -26,8 +28,24 @@ Open the **Experience Mode** panel by clicking its header in the top-left corner
 
 ### Experience Level
 
-- **Explorer** is meant for users who are new to quantum computing. The palette uses illustrated icons, and nodes show more explanation, for example a beginner view of gates and qubits.
-- **Pioneer** is meant for users with an advanced understanding. The palette uses the standard circuit symbols, and nodes show their full configuration.
+- **Explorer** is meant for users who are new to quantum computing. The palette and the gate nodes use illustrated pictures, and several nodes have plain-language titles.
+- **Pioneer** is meant for users with an advanced understanding. The palette and the gate nodes use the standard circuit symbols and technical titles.
+
+Examples of the different titles:
+
+| Pioneer | Explorer |
+| ------- | -------- |
+| Measurement | Readout the Result |
+| Quantum Register | Qubit Array |
+| Universal Oracle | Mark the Target(s) |
+| Grover Diffuser | Emphasize Marked Target(s) |
+| Grover's Algorithm | Search Element(s) |
+| Deutsch-Jozsa Algorithm | Function Checker (Balanced/Constant) |
+| Schmidt Decomposition | State Split |
+
+Some field labels change too, for example **Number of Qubits** becomes **Number of Elements** on the Grover block. The experience level doesn't hide elements or disable features.
+
+In [Collaboration Mode]([[docsref:/features/collaboration]]), when users with both levels work on the same model, these nodes show both titles, for example **P: Measurement / E: Readout the Result**.
 
 When you change the level, Compact Visualization is set to the recommended value:
 
@@ -42,21 +60,34 @@ You can still change Compact Visualization afterwards.
 
 Compact Visualization reduces the space nodes take on the canvas. It also selects which variant of an element the palette offers. For example, in compact mode the palette shows a single **Encode Value** element, in which you choose the encoding type. Without compact mode, it shows a separate element for each encoding, such as **Basis Encoding** or **Amplitude Encoding**.
 
+Switching it also changes the model on the canvas: when you turn it on, existing encoding nodes are shown as **Encode Value**, and when you turn it off, they get their specific names back. Nodes that only exist in the other mode are hidden together with their connections.
+
 ### Completion Guaranteed
 
-With **Yes**, the palette only shows elements for which the backend has a suitable implementation, so every model you build can be compiled. With **No**, the palette also shows elements without this guarantee, such as the classical operators, the Ancilla or Schmidt Decomposition. Some category descriptions change accordingly.
+With **Yes** (the default), the palette only shows elements for which the backend has a suitable implementation, so every model you build can be compiled. With **No**, the palette also shows elements without this guarantee:
+
+- **Schmidt Decomposition**
+- the **Quantum Comparison Operator** and the **Quantum Min & Max Operator**
+- all four **Classical Operators**
+- the **Control Structure Elements** **If-Then-Else** and **Repeat**
+- all **Machine Learning** elements except **Quantum Clustering** and **Classical Clustering**
+- the **Grover's Algorithm** and **QAOA** templates
+
+With **Yes**, some choices inside elements are limited too: the Quantum Arithmetic Operator only offers `+`, the Quantum Bitwise Operator only INVERT, and the **Encoding Type** field of Encode Value in the properties panel doesn't offer Amplitude Encoding, Matrix Encoding and Schmidt Decomposition. Some category descriptions change accordingly.
+
+When you switch to **Yes**, nodes on the canvas without the guarantee are hidden together with their connections. They reappear when you switch back to **No**.
 
 ### Domain Profile
 
-A domain profile is a palette tailored to an application domain, with its own elements and their mapping to standard elements. Select **None** to use the standard palette. Profiles are managed with **Manage Domain Profiles** in the toolbar and can be loaded from a profile repository (see [Configuration](./configuration)).
+A domain profile is a palette tailored to an application domain, with its own elements and their mapping to standard elements. Select **None** to use the standard palette. Profiles are managed with **Profile Manager** in the toolbar and can be loaded from a profile repository (see [Domain Profiles]([[docsref:/features/domain-profiles]])).
 
 ### Math Mode and QASM Editor
 
 These switches show additional tabs in the right panel:
 
-- [Math Mode](./math-mode): the Dirac notation, derivation steps, histogram and Bloch sphere of the circuit.
-- [OpenQASM Editor](./openqasm-editor): the OpenQASM code of the model, and conversion of OpenQASM code into a model.
+- [Math Mode]([[docsref:/features/math-mode]]): the Dirac notation, derivation steps, histogram and Bloch sphere of the circuit.
+- [OpenQASM Editor]([[docsref:/features/openqasm-editor]]): the OpenQASM code of the model, and conversion of OpenQASM code into a model.
 
 ### Collaboration Mode
 
-Collaboration Mode synchronizes the model between several users in real time. Enter the name under which other users see your cursor and changes. The field is only editable while Collaboration Mode is on. Collaboration requires the collaboration backend (see [Configuration](./configuration)).
+Collaboration Mode synchronizes the model between several users in real time. Enter the name under which other users see your cursor and changes. The field is only editable while Collaboration Mode is on. When you switch it on, your canvas is replaced by the shared model. Collaboration requires the collaboration backend (see [Collaboration]([[docsref:/features/collaboration]])).

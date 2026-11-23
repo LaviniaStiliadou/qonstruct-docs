@@ -7,6 +7,11 @@ import { getConfig } from './config'
 // The docs directory path relative to the root of the project.
 export const docsDirectory = getConfig().docsDir
 
+// The base path of the site (e.g. `/qonstruct-docs/`), derived from the `baseURL` in `config.yml`.
+// Note: `import.meta.env.BASE_URL` can't be used here because it isn't set when this is called from the remark plugins
+// that process the Markdown content.
+export const basePath = new URL(getConfig().baseURL).pathname.replace(/\/?$/, '/')
+
 // A list of all the docs paths that were generated during a build.
 const generatedVersionedDocsPaths: string[] = []
 
@@ -18,7 +23,7 @@ export function getVersionedDocsPath(docsPath: string): string {
     generatedVersionedDocsPaths.push(sanitizedDocsPath)
   }
 
-  return `${import.meta.env.BASE_URL}docs/${docs_version}/${sanitizedDocsPath}`
+  return `${basePath}docs/${docs_version}/${sanitizedDocsPath}`
 }
 
 // Validate that all the generated versioned docs paths point to an existing page or asset.

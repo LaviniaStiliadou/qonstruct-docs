@@ -1,0 +1,67 @@
+const { shot } = require('./lib.cjs')
+const { open, add, moveNode, jsConnect, handles, SEARCH } = require('./tut-common.cjs')
+const MEAS = 'Measures a quantum state and returns its classical information and collapsed quantum state.'
+async function setExp(page, fn) {
+  await page.getByText('Experience Mode', { exact: true }).click(); await page.waitForTimeout(500)
+  await fn(); await page.waitForTimeout(500)
+  await page.getByText('Experience Mode', { exact: true }).click(); await page.waitForTimeout(500)
+}
+;(async () => {
+  if (0) {
+    const { browser, page } = await open('?model=model_m')
+    await shot(page, 'tutorials/grover-building-blocks', { clip: { x: 395, y: 365, width: 1130, height: 335 } })
+    await browser.close()
+  }
+  if (0) {
+    const { browser, page } = await open('?model=model_l')
+    await shot(page, 'tutorials/grover-circuit-level', { clip: { x: 355, y: 380, width: 1210, height: 320 } })
+    await browser.close()
+  }
+  {
+    const { browser, page } = await open('?model=model_a')
+    const g = await add(page, "Grover", 'Complete Grover search with integrated Oracle and Diffuser.', 500, 400)
+    await moveNode(page, g, 450, 300)
+    const m = await add(page, 'Measurement', MEAS, 1000, 300)
+    const node = page.locator(`.react-flow__node[data-id="${g}"]`)
+    await node.locator('input[placeholder="e.g. 3"]').fill('3')
+    await node.locator('input[placeholder="e.g. 0, 3, 7"]').fill('5')
+    await page.waitForTimeout(400)
+    const hs = await handles(page)
+    console.log(hs.filter(x => x.includes(g)))
+    await jsConnect(page, hs.find(x => x.includes(g) && /Output/.test(x)), hs.find(x => x.includes(m) && /Input/.test(x)))
+    await page.locator(`.react-flow__node[data-id="${m}"] input[placeholder="e.g. 1,2,3"]`).fill('0,1,2')
+    console.log('edges', await page.$$eval('.react-flow__edge', e => e.length))
+    await page.mouse.click(700, 950); await page.waitForTimeout(500)
+    await page.screenshot({ path: 'tut-grover-compact-full.png' })
+    await shot(page, 'tutorials/grover-compact', { clip: { x: 420, y: 270, width: 940, height: 500 } })
+    const exp = node.getByRole('button', { name: /Expand/ })
+    console.log('expand title:', await exp.getAttribute('title'))
+    await exp.click()
+    await page.waitForTimeout(1500)
+    await page.locator('button:has-text("←")').first().click().catch(e => console.log('no collapse', e.message))
+    await page.waitForTimeout(600)
+    await page.locator('.react-flow__controls-fitview').click(); await page.waitForTimeout(800)
+    await page.screenshot({ path: 'tut-grover-expanded-full.png' })
+    await shot(page, 'tutorials/grover-expanded', { clip: { x: 65, y: 378, width: 1445, height: 325 } })
+    await browser.close()
+  }
+  {
+    const { browser, page } = await open('?model=model_a')
+    await page.fill(SEARCH, 'Grover'); await page.waitForTimeout(700)
+    console.log('yes', await page.$$eval('[draggable="true"]', els => els.map(e => e.getAttribute('title'))))
+    await page.screenshot({ path: 'tut-grover-tpl-yes.png' })
+    await page.fill(SEARCH, '')
+    await page.getByText('Experience Mode', { exact: true }).click(); await page.waitForTimeout(500)
+    await page.locator('tr', { hasText: 'Completion Guaranteed' }).locator('select').selectOption({ label: 'No' }); await page.waitForTimeout(500)
+    await shot(page, 'tutorials/grover-completion-guaranteed', { clip: { x: 375, y: 90, width: 548, height: 440 } })
+    await page.getByText('Experience Mode', { exact: true }).click(); await page.waitForTimeout(500)
+    await page.waitForTimeout(700)
+    await page.fill(SEARCH, 'Grover'); await page.waitForTimeout(700)
+    console.log('no', await page.$$eval('[draggable="true"]', els => els.map(e => e.getAttribute('title'))))
+    await page.screenshot({ path: 'tut-grover-tpl-no.png' })
+    const tile = page.locator('[draggable="true"][title^="Searches for the correct answer"]')
+    await tile.scrollIntoViewIfNeeded(); await page.waitForTimeout(500)
+    await shot(page, 'tutorials/grover-template-tile', { locator: tile })
+    await browser.close()
+  }
+})()

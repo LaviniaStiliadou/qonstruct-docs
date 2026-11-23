@@ -1,0 +1,128 @@
+---
+title: Entanglement
+description: Build the Bell state Φ+ and a three-qubit GHZ state with controlled gates and the MCMT Gate, and inspect the entangled state in Math Mode.
+toc: true
+---
+
+## Overview
+
+Entangled qubits can't be described independently: measuring one of them determines the result of the others. In this tutorial you build the two standard examples:
+
+- the **Bell state Φ+** = (|00⟩ + |11⟩)/√2 on two qubits,
+- the **GHZ state** = (|000⟩ + |111⟩)/√2 on three qubits.
+
+You learn how to:
+
+- use two-qubit gates such as **CNOT**,
+- combine several qubits into one register with the **Merger** for a joint measurement,
+- follow the state step by step in [Math Mode]([[docsref:/features/math-mode]]),
+- switch between the gate-level circuit and the compact **Prepare State** block,
+- use the **MCMT Gate** for gates with several targets.
+
+**Estimated time:** 20 minutes.
+
+## Prerequisites
+
+- You know how to add and connect blocks, as shown in [Your First Quantum Model]([[docsref:/tutorials/your-first-quantum-model]]).
+- Building and inspecting the circuit in the Math Mode editor works in the browser. Analysing an existing canvas model in Math Mode, transformation and execution need the [low-code backend]([[docsref:/integrations-services/quantum-low-code-backend]]); execution also needs [Qunicorn]([[docsref:/integrations-services/qunicorn]]).
+
+## Part 1: The Bell state Φ+
+
+### Step 1: Add two qubits and a Hadamard gate
+
+1. Start with an empty model ([`?model=model_a`](https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_a)).
+2. Drag two **Qubit Circuit** blocks from **Circuit Primitives** onto the canvas, one below the other. Their badges show **q0** and **q1**; the index follows the position on the canvas.
+3. Add an **H** gate to the right of q0 and connect q0 to it.
+
+### Step 2: Entangle the qubits with a CNOT
+
+1. Search for `CNOT` (or open **Circuit Primitives → Two-Qubit Gates**) and drag the **CNOT** block onto the canvas.
+2. Connect the output of the H gate to the **upper** input of the CNOT. The upper input is the control qubit.
+3. Connect q1 to the **lower** input of the CNOT. This is the target qubit, which is flipped when the control is |1⟩.
+
+After the H gate, q0 is in superposition. The CNOT copies the basis value of q0 onto q1 in each branch, so the qubits end up in (|00⟩ + |11⟩)/√2.
+
+### Step 3: Merge and measure
+
+A **Measurement** has a single register input. To measure both qubits together, combine them first:
+
+1. Add a **Merger** (**Circuit Primitives → Utilities**, or search `Merger`). It has two inputs by default; right-click it and choose **Add Input** for more.
+2. Connect both CNOT outputs to the Merger inputs.
+3. Add a **Measurement**, connect the Merger output to its **Register** input and enter `0,1` in **Indices**.
+
+![Bell state circuit built from H, CNOT, Merger and Measurement]([[docsref:/assets/img/tutorials/entanglement-bell-circuit.png]])
+
+When the circuit is executed, only the results `00` and `11` occur, each with about 50 %. The results `01` and `10` never occur: the two qubits are perfectly correlated.
+
+### Step 4: Follow the state in Math Mode
+
+[Math Mode]([[docsref:/features/math-mode]]) shows the state vector after every gate. On an empty canvas, its circuit editor works entirely in the browser, so you can try it without a backend:
+
+1. Open a new empty model ([`?model=model_a`](https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_a)).
+2. Open the **Experience Mode** panel at the top of the canvas and set **Math Mode** to **On**.
+3. Open the **Math Mode ⟩** tab in the right panel. On an empty canvas, the **EDIT CIRCUIT** editor opens with two qubits in |00⟩.
+4. Under **Add step**, select **H (Hadamard) · 2×2** and click **+ Add**. Keep **target** `q0`. The state becomes 1/√2 |00⟩ + 1/√2 |10⟩.
+5. Select **CNOT · 4×4** and click **+ Add**, with **control** `q0` and **target** `q1`. The state becomes 1/√2 |00⟩ + 1/√2 |11⟩.
+
+![Math Mode circuit editor with the Bell state]([[docsref:/assets/img/tutorials/entanglement-math-mode.png]])
+
+Below the result, the editor recognizes the state: **Bell state Φ⁺ on q0, q1 (steps 1, 2)**. Click **Matrix** in a step to see the gate matrix.
+
+With a backend, you can also open the **Math Mode ⟩** tab for a model on the canvas. Its **Properties** view then shows whether the state is entangled, and **Bloch** shows the Bloch sphere of each qubit; entangled qubits have shorter arrows.
+
+### Step 5: From circuit to block and back
+
+1. In the circuit editor, click **↙ Create on canvas**. The circuit is placed on the canvas as a group labelled **Bell state Φ⁺**, because Qonstruct recognizes known states in gate sequences.
+
+   ![Recognized Bell state group on the canvas]([[docsref:/assets/img/tutorials/entanglement-bell-group.png]])
+
+   After applying, Qonstruct also asks the backend for the OpenQASM code. Without a backend, a message reports that the result couldn't be generated; the model on the canvas is created anyway.
+
+2. Click the collapse button (▾) in the group header. Its tooltip reads "Collapse to the compact low-code model: …". The gates are replaced by a single **Prepare State** block with the **Quantum State Name** **Bell State φ+**:
+
+   ![Prepare State block with Bell State φ+]([[docsref:/assets/img/tutorials/entanglement-prepare-state.png]])
+
+3. Click **▸ Circuit** in the block header to expand it to the gates again.
+
+You can also start directly with the block: drag **Prepare State** from **Boundary Elements** onto the canvas and choose a state. For the four Bell states, **Size** is fixed to 2. The list also contains **GHZ** (size at least 3), **W-State**, **Uniform Superposition** and **Custom State**.
+
+See [Grouping]([[docsref:/features/grouping]]) for more on groups.
+
+## Part 2: The GHZ state
+
+### Step 6: Chain two CNOTs
+
+The GHZ state extends the Bell state to three qubits: a Hadamard gate on q0, then a CNOT from q0 to q1, then a CNOT from q1 to q2.
+
+1. Add a third qubit (q2) below the others.
+2. Add a second **CNOT**. Connect the lower output of the first CNOT (q1) to its upper input and q2 to its lower input.
+3. Connect all three qubit lines to a **Merger** with three inputs, and the Merger to a **Measurement** with the **Indices** `0,1,2`.
+
+![GHZ state with two CNOT gates]([[docsref:/assets/img/tutorials/entanglement-ghz.png]])
+
+When executed, only `000` and `111` occur.
+
+### Step 7: Use the MCMT Gate instead
+
+The **MCMT Gate** (multi-controlled multi-target gate, **Circuit Primitives → Multi-Control Blocks**) applies a base gate to several target qubits under several controls. With one control and two targets it replaces both CNOTs:
+
+1. Drag an **MCMT Gate** onto the canvas.
+2. Keep **U:** at **X**, enter `1` in **Number of Controls** and `2` in **Number of Targets**. The block then shows the inputs **Control 0**, **Target 0** and **Target 1**. Invalid values are reset to 1 when you leave the field.
+3. Connect the H gate output to **Control 0**, q1 to **Target 0** and q2 to **Target 1**.
+4. Connect the three outputs to a Merger and a Measurement as before.
+
+![GHZ state with an MCMT Gate]([[docsref:/assets/img/tutorials/entanglement-ghz-mcmt.png]])
+
+Validation reports an error if a control or target input of the MCMT Gate isn't connected. With **RX(θ)**, **RY(θ)** or **RZ(θ)** as base gate, the block also shows an **Angle (θ):** field.
+
+## Try it directly
+
+- [Bell State Φ+ (`?model=model_e`)](https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_e)
+- [GHZ State (`?model=model_f`)](https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_f)
+- [Multi-Controlled Gates (`?model=model_v`)](https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_v), with Toffoli and CSWAP gates
+
+## Next steps
+
+- Continue with [Encoding Classical Data]([[docsref:/tutorials/encoding-classical-data]]) to load classical values into qubits.
+- Read the reference of [Math Mode]([[docsref:/features/math-mode]]) and [Grouping]([[docsref:/features/grouping]]).
+- See all gates in [Modeling Language]([[docsref:/getting-started/modeling-language]]).

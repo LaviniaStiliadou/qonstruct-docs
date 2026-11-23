@@ -1,0 +1,139 @@
+---
+title: Validation
+description: How Qonstruct checks a model before transformation, what the Validation dialog shows, and how to fix the most common errors and warnings.
+toc: true
+---
+
+## Overview
+
+Before a model is sent to the low-code backend, Qonstruct checks it in the browser. The checks find missing connections, invalid values, wrong port types, quantum states that are used twice and other problems that would make the transformation fail or produce meaningless results.
+
+The result is shown in the **Validation** dialog. It separates two kinds of findings:
+
+| Kind         | Meaning                                                                                       | Effect                                     |
+| ------------ | --------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| **Errors**   | The model can't be transformed as it is, for example because a required input isn't connected. | **Continue** is disabled until every error is fixed. |
+| **Warnings** | The model can be transformed, but something is probably not intended, for example an unused output. | You can continue anyway.                    |
+
+## When validation runs
+
+Validation runs every time you click **Model Transformation** in the **Transformation & Execution** group of the toolbar. There is no separate "validate" button, and the canvas isn't checked while you edit. Some problems, such as an invalid connection, are already rejected when you draw the edge (see [Canvas]([[docsref:/components/canvas]])).
+
+The checks run in three stages:
+
+1. **Model checks** in the modeler: input counts of gates and operators, unused outputs, missing values, measurement indices, conditions and the settings of algorithm blocks such as Grover or Deutsch-Jozsa.
+2. **Structural checks**: connections, port types, cycles, register sizes, no-cloning, settings of every block, custom operator implementations (requirements, API connectors) and domain-profile properties.
+3. **File checks**: files referenced by **File** data nodes that feed Machine Learning blocks are downloaded and checked. This stage runs asynchronously, so its findings are added to the open dialog a few seconds later. Each file has a time limit of 10 seconds.
+
+## The Validation dialog
+
+![Validation dialog with one error and one warning]([[docsref:/assets/img/transformation-execution/validation-errors.png]])
+
+- With no findings, the dialog shows **No issues found. You can continue.**
+- Otherwise it shows an **Errors** table (red) and a **Warnings** table (yellow). Each row lists the **Node ID**, the **Node Type** and a **Description**. Findings about the whole model have no node ID and the node type `flow`.
+- **Cancel** closes the dialog. Fix the model and click **Model Transformation** again to re-run the checks.
+- **Continue** opens the **Send Request To Low-Code Backend** dialog (see [Model Transformation]([[docsref:/transformation-execution/model-transformation]])). It is disabled while at least one error is listed.
+
+To find a node by its ID, select a node on the canvas: its ID is shown in the **Information** tab of the [Properties Panel]([[docsref:/components/properties-provider]]), with a **Copy** button. Messages from the structural checks name the node by its label and the first eight characters of its ID, for example `"Hypotenuse" (hypotenu)`.
+
+The following screenshot shows the dialog for the **Hello Quantum** example (`?model=model_b`). It has only a warning, so **Continue** is enabled:
+
+![Validation dialog with a warning only]([[docsref:/assets/img/transformation-execution/validation-warnings.png]])
+
+## Checks and messages
+
+The tables list the messages as they appear in the dialog. Placeholders in angle brackets, such as `<id>` or `<n>`, are replaced by the actual values. **E** marks an error, **W** a warning.
+
+### Gates, operators and qubits
+
+| Kind | Message                                                                                                       | Fix                                                                                   |
+| ---- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| E    | `Node "<id>" with label "<label>" and operator "<op>" requires exactly 1 input, but got <n>.`                   | Connect exactly one input to the single-input operator.                               |
+| E    | `Node "<id>" with label "<label>" requires exactly 2 inputs, but got <n>.`                                      | Two-qubit gates (CNOT, SWAP, CZ, CY, CH, CP, CRX, CRY, CRZ, CU) and two-input operators need both inputs. |
+| E    | `Gate "<label>" requires exactly 3 inputs, but got <n>.`                                                       | Connect all three inputs of the Toffoli or CSWAP gate.                                |
+| E    | `Operator "<label>" requires at least 1 input.`                                                               | Connect an input to the operator.                                                     |
+| W    | `Operator "<label>" has no output connection (unused result).`                                                 | Connect the result, or remove the operator.                                           |
+| W    | `Node "<id>" (<label>) produces a quantum state but its output is not used.`                                    | Connect the output, for example to a measurement.                                     |
+| W    | `Node "<id>" (Quantum Comparison Operator) produces a classical output but its output is not used.`             | Also shown for the **Quantum Min & Max Operator**.                                    |
+| E    | `Node "<id>" needs a size value.`                                                                              | Enter the size of the **Qubit** register.                                             |
+| E    | `MCMT Gate block requires <n> connected inputs, but is missing an incoming wire at "<label>".`                  | Connect every control and target input of the MCMT gate.                              |
+| W    | `No gate node in the model has a path to a measurement node. Executing this flow will not produce meaningful results.` | Add a **Measurement** after the gates. Without a measurement, executing the circuit returns no result. |
+
+### Data, state preparation and measurement
+
+| Kind | Message                                                                                 | Fix                                                                                       |
+| ---- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| E    | `Invalid outputIdentifier "<x>" (cannot start with a number).`                            | Output identifiers are variable names. Start them with a letter or `_`.                   |
+| E    | `Duplicate outputIdentifier "<x>" already used by node "<id>".`                           | Give every output a unique identifier.                                                    |
+| E    | `Invalid value "<v>". Values starting with a number cannot contain letters.`               | Enter a number such as `3` or `0.5`. A value that starts with a letter is treated as a placeholder. |
+| W    | `Classical data node "<id>" has no output connection (unused variable).`                   | Connect the data node or remove it.                                                       |
+| E    | `Node "<id>" has no classical data input connected.`                                       | **Encode Value**, **Basis Encoding**, **Angle Encoding** and **Amplitude Encoding** need a data input. |
+| E    | `Node "<id>" is missing an implementation for custom encoding.`                            | Upload or enter the implementation of the custom encoding.                                |
+| E    | `Node "<id>" is missing implementation for custom state.`                                  | **Prepare State** with a custom state needs an implementation.                            |
+| W    | `Node "<id>" has no output connection (unused quantum register).`                          | Connect the prepared state.                                                               |
+| W    | `Node "<id>" has no specified indices.`                                                     | Enter the qubit indices to measure, for example `0,1`. Without indices the whole register is measured. |
+| E    | `Indices of measurement node "<id>" can only contain numbers separated by commas.`         | Use the format `0,1,2`.                                                                   |
+
+### Control structures and custom operators
+
+| Kind | Message                                                                                          | Fix                                                                     |
+| ---- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| E    | `Node "<label>" requires at least one classical data input.`                                       | Connect a data node, a measurement result or an operator result to the **If-Else** block. |
+| E    | `Node "<label>" requires a condition.`                                                             | Enter a **Condition** for **If-Else** or **Repeat**.                    |
+| E    | `Node "<label>" requires <n> input(s), but only <m> connected.`                                     | Connect every input port of the custom operator.                        |
+| W    | `Node "<id>" produces <n> quantum outputs but only <m> are connected (some quantum outputs are unused).` | Connect the remaining quantum outputs or remove them with a right-click. |
+| E    | `"<label>" (<id>): requirements line <i> "<line>" is not a valid requirement.`                       | Write each requirement in pip syntax, for example `numpy==1.26.4` or `qiskit>=1.0` (see [Python Implementations]([[docsref:/transformation-execution/python-implementations]])). |
+
+Custom operators with an **API connector** have additional checks, all reported as errors with the operator name in front: `the API connector has no URL.`, `the API URL "<u>" must use http or https.`, `the API URL "<u>" is not a valid URL.`, `the API method "<m>" is not supported.`, `API header <i> has no name.`, `API output <i> has no name.`, `API output "<n>" is not a valid name.`, `API output "<n>" is defined twice.`, `the API connector defines no output.`, `API input <i> is not connected.`, `API input key "<k>" is used twice.`, `GET requests send no payload, so the connected inputs are not sent.`, `the API connector defines <n> output(s), but the operator has <m> classical output(s).` and `API output "<n>" has no extraction script.` See [Custom Operations]([[docsref:/customization/custom-operations]]).
+
+### Algorithm blocks
+
+| Block                | Messages                                                                                                                                                                                                                     |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| QFT, inverse QFT     | E `QFT node "<id>" is missing connection on input <i>.` W `QFT node "<id>" output <i>/<n> is not used.`                                                                                                                      |
+| Universal Oracle     | E `Universal Oracle "<id>" requires a quantum register input.`, an invalid mode (allowed: `boolean`, `phase`), `Universal Oracle "<id>" requires at least one marked state.`, `Universal Oracle "<id>" marked states must be comma-separated integers.`, `Universal Oracle "<id>" contains marked states outside register range 0-<max>.` W `Universal Oracle "<id>" output is not connected.` |
+| Deutsch-Jozsa        | E `Deutsch-Jozsa node "<id>" requires a valid number of qubits.`, an invalid oracle type (allowed: balanced, constant), `Deutsch-Jozsa balanced oracle requires a mask value.`, `Deutsch-Jozsa balanced mask <m> exceeds <n>-qubit input range.`, `Deutsch-Jozsa constant value must be either 0 or 1.` W `Deutsch-Jozsa node "<id>" output is not connected.` |
+| Grover               | E `Grover node "<id>" requires marked states.`, `Grover node "<id>" requires a valid number of qubits.`, `Grover iteration count must be greater than zero.`, `Grover marked states exceed the <n>-qubit range (0-<max>).` W `Grover node "<id>" output is not connected.` |
+| Machine Learning     | E `Required input "<p>" is not connected.`, `Input "<p>" expects type "<t>" but is connected to "<s>".`                                                                                                                      |
+
+### Structure and connections
+
+These errors come from the schema-based checks and refer to nodes by label and short ID (shown as `X` and `Y` below).
+
+| Area            | Messages                                                                                                                                                                                                                                       |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Connections     | `Connection "<id>" references a non-existent source node.` (or `target node`), `Node X is connected to itself.`, `Node X has no inputs but receives a connection from Y (reversed or invalid connection).`, `Connection from X starts at its input port "<h>" (reversed connection).`, `Connection from X targets the non-existent port "<h>" of Y.`, `A quantum output of X is connected to a classical input of Y.` (and the reverse) |
+| Ports           | `Input port "<h>" of X receives <n> connections; only one is allowed.`                                                                                                                                                                         |
+| No-cloning      | `The quantum output of X is used by <n> nodes (...); quantum states cannot be copied (no-cloning).`                                                                                                                                           |
+| Cycles          | `The model contains a cycle: A → B → ... → A.` Loops modeled with a **Repeat** block are allowed.                                                                                                                                              |
+| Data nodes      | `Data node X has the unsupported data type "<t>".`, `Data node X: value <problem>.`                                                                                                                                                            |
+| Register sizes  | `Output <i> of X has the invalid size "<s>" (must be a positive integer).`, `Output <i> of X has size 0.`, `X requires quantum inputs of equal size, but got ...`                                                                              |
+| Settings        | `Required setting "<label>" is missing.`, `"<label>" has the invalid value "<v>" (permitted: ...).`, and messages for numbers that must be integers, numeric (π expressions such as `pi/2` are allowed), or within a minimum and maximum.   |
+| Ports and data  | `Required input "<label>" of X is not connected.`, `Input "<label>" of X expects "<t>" but receives "<t2>".`, `Port "<label>" of X is declared as "<t>" but connected to "<t2>".`                                                                |
+| Conditions      | `Condition "<c>" of X refers to "<v>", which is not a connected classical value.`                                                                                                                                                              |
+| Domain profiles | `X: required property "<name>" is missing.`, `X: property "<name>" = "<v>" is invalid (<problem>).` See [Domain Profiles]([[docsref:/features/domain-profiles]]).                                                                             |
+
+### Files of Machine Learning inputs
+
+These checks apply to **File** data nodes whose URL (`http://`, `https://` or `data:`) feeds a Machine Learning block.
+
+| Kind | Message                                                                                                  |
+| ---- | -------------------------------------------------------------------------------------------------------- |
+| E    | `File for input "<p>" of "<node>" could not be retrieved (HTTP <status>).`                                 |
+| W    | `File for input "<p>" of "<node>" could not be retrieved (<reason>), so its content was not checked.` The reason is often `network or CORS error`. |
+| E    | The file is an HTML or Markdown page instead of a data file, or the CSV is malformed (`row <i> has <n> columns, but row 1 has <m>`). |
+| E    | `"<node>": "<labels>" has <n> labels, but "<data>" has <m> records.` The number of labels must match the number of training or test records. |
+| E    | `Input "<p>" of X accepts .csv, .json, ... files, but receives ".<ext>".`                                   |
+
+## Fixing common problems
+
+- **Unused outputs.** Most warnings are about outputs that aren't connected. They don't block the transformation, but a quantum output without a measurement usually means that the circuit has no observable result.
+- **Missing measurement indices.** The warning `has no specified indices` is shown for every **Measurement** whose **Indices** field is empty. An empty field measures the whole register, so you can ignore the warning if that is intended.
+- **Reversed edges.** If you dragged an edge from an input to an output, delete it and draw it again from the output handle to the input handle.
+- **Quantum state used twice.** A quantum output can feed only one node. Use a **Splitter** to divide a register, not two edges from the same output.
+- **Errors in templates.** Templates contain placeholders that you must fill in. Every open value is listed; enter the values in the blocks and run **Model Transformation** again.
+
+## Related
+
+- [Model Transformation]([[docsref:/transformation-execution/model-transformation]]) describes what happens after **Continue**.
+- [Modeling Language]([[docsref:/getting-started/modeling-language]]) lists the inputs, outputs and properties of every block.

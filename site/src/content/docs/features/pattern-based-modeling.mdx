@@ -1,0 +1,65 @@
+---
+title: Pattern-based Modeling
+description: Open low-code solutions of quantum computing patterns and publish your own models as pattern solutions.
+toc: true
+---
+
+## Overview
+
+Patterns describe proven solutions to recurring problems in quantum computing, such as encoding classical data, warm-starting an algorithm or cutting a circuit. The [Pattern Atlas]([[docsref:/integrations-services/pattern-atlas]]) contains the pattern descriptions, and the QC Atlas stores concrete implementations of these patterns.
+
+Qonstruct links low-code models to patterns. A low-code model that implements a pattern is stored in the QC Atlas as a **low-code solution** of that pattern. In the modeler you can:
+
+- **Open Pattern Solution**: load an existing low-code solution of a pattern onto the canvas and use it as starting point.
+- **Upload Pattern Solution**: publish the model on the canvas as low-code solution of a pattern, either as a new solution or as an update of an existing one.
+
+## Prerequisites
+
+- **Pattern Atlas API** and **QC Atlas** must be running. They are part of the extended stack in `docker/docker-compose.yml` of the modeler repository (`pattern-atlas-api` on port 1977, `qc-atlas` on port 6626, with the `db` service that seeds the QC Atlas content). They aren't included in the main `docker-compose.yml`.
+- The dialogs currently access both services at their default local addresses, `http://localhost:1977` and `http://localhost:6626`. The values on the **Pattern Endpoints** tab of the [Configuration]([[docsref:/customization/configuration]]) dialog aren't applied to them yet.
+- For uploads: the GitHub settings on the **GitHub** tab of the Configuration dialog (**Repository Owner**, **Repository Name**, **Branch** and **Token**), or the environment variables `VITE_GITHUB_REPO_OWNER`, `VITE_GITHUB_REPO_NAME`, `VITE_GITHUB_REPO_BRANCH` and `VITE_GITHUB_TOKEN`. The repository is the content repository from which the QC Atlas database is seeded.
+
+If the services can't be reached, the dialogs show **No patterns with low-code solutions found.** or **No patterns available.**
+
+## Patterns and categories
+
+Both dialogs show the patterns of the quantum computing pattern language, grouped into collapsible categories:
+
+- Circuit Cutting
+- Data Encodings
+- Error Handling
+- Program Flow
+- Warm Start
+- Quantum Machine Learning
+- Quantum States
+- Unitary Transformations
+- Uncategorized
+
+## Opening a pattern solution
+
+1. In the **Start** group of the toolbar, open the **Open Diagram** menu and choose **Open Pattern Solution**.
+2. The dialog **Select Existing Low-Code Solution** lists only the patterns that have at least one low-code solution. Expand a category and click a pattern.
+3. Select one of the solutions of the pattern.
+4. Click **Open Solution**.
+
+The solution is loaded from the QC Atlas and replaces the model on the canvas. Save your current model first if you want to keep it. You can then adapt the model like any other model.
+
+## Uploading a model as pattern solution
+
+1. Build the model that implements the pattern, and fill in its name and description in the **Model Information** of the [Properties panel]([[docsref:/components/properties-provider]]).
+2. In the **Start** group of the toolbar, open the **Upload to GitHub** menu and choose **Upload Pattern Solution**.
+3. In the dialog **Select Pattern**, expand a category and select the pattern that your model implements.
+4. If the pattern already has low-code solutions, they are listed below the pattern. Select one to overwrite it, or select none to add your model as a new solution.
+5. Click **Select Pattern**.
+
+Qonstruct then writes two changes to the configured GitHub repository:
+
+- The model is stored as `example-data/models/flow-<timestamp>.json`.
+- The SQL seed file `example-data/SQL/backup-files/2_pattern_solutions.sql` is updated. For a new solution, it registers an implementation named "&lt;pattern&gt; low-code solution" with a low-code modeler implementation package that is linked to the pattern. For an existing solution, it replaces the stored model.
+
+A notification reports whether a new solution was uploaded or an existing one was updated. The QC Atlas shows the change after its database has been seeded again from the repository.
+
+## Related features
+
+- [AI-based Algorithm Selection]([[docsref:/features/ai-based-algorithm-selection]]) shows the pattern graph and related patterns of a detected algorithm.
+- To upload a model to GitHub without linking it to a pattern, use **Upload to GitHub → Upload File** (see [Toolbar]([[docsref:/components/toolbar]])).

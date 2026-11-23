@@ -1,0 +1,53 @@
+---
+import { getData } from '@libs/data'
+import { docsPages } from '@libs/content'
+import { getVersionedDocsPath } from '@libs/path'
+import { getSlug } from '@libs/utils'
+
+// "Previous" / "Next" links at the bottom of a docs page, following the order of `site/data/sidebar.yml`.
+const orderedPages = getData('sidebar').flatMap((group) =>
+  (group.pages ?? [])
+    .map((page) => ({ group: group.title, title: page.title, slug: `${getSlug(group.title)}/${getSlug(page.title)}` }))
+    .filter((page) => docsPages.some((docsPage) => docsPage.slug === page.slug))
+)
+
+const currentIndex = orderedPages.findIndex((page) => page.slug === Astro.params.slug)
+const previousPage = currentIndex > 0 ? orderedPages[currentIndex - 1] : undefined
+const nextPage = currentIndex >= 0 ? orderedPages[currentIndex + 1] : undefined
+---
+
+{
+  (previousPage || nextPage) && (
+    <nav class="bd-pagination d-flex flex-column flex-sm-row gap-3 mt-5 pt-4 border-top" aria-label="Docs pages" data-pagefind-ignore>
+      {previousPage ? (
+        <a class="bd-pagination-link flex-fill p-3 border rounded-3 text-decoration-none" href={getVersionedDocsPath(`${previousPage.slug}/`)} rel="prev">
+          <small class="d-block text-body-secondary">&larr; Previous · {previousPage.group}</small>
+          <span class="fw-semibold">{previousPage.title}</span>
+        </a>
+      ) : (
+        <span class="flex-fill" />
+      )}
+      {nextPage ? (
+        <a class="bd-pagination-link flex-fill p-3 border rounded-3 text-decoration-none text-sm-end" href={getVersionedDocsPath(`${nextPage.slug}/`)} rel="next">
+          <small class="d-block text-body-secondary">Next · {nextPage.group} &rarr;</small>
+          <span class="fw-semibold">{nextPage.title}</span>
+        </a>
+      ) : (
+        <span class="flex-fill" />
+      )}
+    </nav>
+  )
+}
+
+<style>
+  .bd-pagination-link {
+    flex-basis: 0;
+    color: var(--bs-body-color);
+    transition: border-color 0.15s ease-in-out;
+  }
+
+  .bd-pagination-link:hover,
+  .bd-pagination-link:focus {
+    border-color: var(--bs-primary) !important;
+  }
+</style>

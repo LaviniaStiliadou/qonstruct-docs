@@ -1,9 +1,8 @@
 ---
-
 title: Canvas
 description: Work with modeling elements and configure the Qonstruct canvas using its navigation and experience settings.
 toc: true
----------
+---
 
 ## Overview
 
@@ -13,9 +12,7 @@ The canvas provides several features to support modeling, navigation, and custom
 
 ## Grid
 
-The canvas provides a **grid** that helps users align and organize modeling elements.
-
-The grid provides a visual reference when placing elements and makes it easier to create structured models.
+The canvas provides a dotted **grid** that helps users align and organize modeling elements. Nodes always snap to the grid, and red helper lines appear while you drag a node to align it with other nodes.
 
 ## Zoom
 
@@ -26,44 +23,81 @@ Users can:
 * **Zoom in** to work with individual modeling elements in more detail.
 * **Zoom out** to get an overview of larger models.
 
-This allows users to switch between detailed editing and an overview of the complete model.
+Use the mouse wheel or the zoom controls in the bottom-left corner. The **fit view** control fits the whole model into the view, and the lock control switches off editing of the canvas until you click it again. The **MiniMap** in the bottom-right corner shows an overview of the model; drag or zoom in it to navigate.
+
+## Adding and connecting elements
+
+* **Add an element:** drag it from the [Palette]([[docsref:/components/palette]]) onto the canvas, or type its name into the palette search and press **Enter** to add it to the centre of the canvas.
+* **Connect elements:** drag from an output port to an input port. Quantum ports are blue and square, classical ports are orange and rounded. A connection that breaks the rules of the [modeling language]([[docsref:/getting-started/modeling-language#connections]]) is rejected with a red message, for example **Cannot connect classical output to quantum input** or **Cycles are not allowed, ...**.
+* **Bend a connection:** select an edge and drag the round handle on its middle segment. Double-click the handle to reset it.
+* **Insert an element into a connection:** drag a node onto an existing edge. If the node has a free input and output of the right kind, a green **✓ Drop to split** appears; release the node to insert it. Otherwise the reasons are shown, for example **No open quantum Input**. This requires the setting **Connect dropped nodes to edges** (on by default, see [Configuration]([[docsref:/customization/configuration]])).
+* **Select several elements:** Shift + click, or Shift + drag a selection box. **Ctrl + A** selects all nodes.
+* **Delete:** press **Delete** or **Backspace**, or use **Delete** in the context menu.
+* **Move:** drag the nodes, or use the arrow keys (Shift + arrow keys for larger steps).
+
+Copy, paste, duplicate, undo and redo are available with the usual keys. See [Keyboard Shortcuts]([[docsref:/components/keyboard-shortcuts]]).
+
+## Context menu
+
+Right-click a node to open its context menu:
+
+| Entry | Effect |
+| ----- | ------ |
+| **Duplicate** | Copies the node next to the original. A group is copied together with its content. |
+| **Show circuit level** | Only for blocks that compile to gates, such as encodings, Prepare State, QFT, the Grover and Deutsch-Jozsa blocks, QAOA, quantum operators and the Custom Quantum Operator. Replaces the block by the gates it compiles to (see [Math Mode]([[docsref:/features/math-mode#circuit-level]])). |
+| **Add Input** / **Remove Input**, **Add Output** / **Remove Output** | Only for elements with a variable number of ports: Splitter, Merger, If-Then-Else, Repeat and the custom operators. Removing a port also removes its connections. |
+| **Delete** | Deletes the node, everything nested inside it and its connections. |
+
+For an edge, the context menu only offers **Delete**.
+
+![Context menu of a block with the entry Show circuit level]([[docsref:/assets/img/components/canvas-context-menu.png]])
+
+## Qubit index badge
+
+Every **Qubit Circuit** and **Qubit Array** node shows a small badge such as **q0** or **q0–2** in its corner. It is the index of the qubit (or the range of indices of the register) that the backend assigns in the compiled OpenQASM program. The indices are counted per connected circuit, ordered by the position of the qubit nodes on the canvas.
 
 ## Grouping elements
 
 Modeling elements can be **grouped** to organize related parts of a model.
 
-Grouping allows several elements to be treated as a logical unit, making larger models easier to organize and navigate.
+Grouping allows several elements to be treated as a logical unit, making larger models easier to organize and navigate. Use the lasso button above the zoom controls to create a group, or drag a node onto an existing group to add it. See [Grouping]([[docsref:/features/grouping]]).
 
-## Experience Model Panel
+## Experience Mode panel
 
-The canvas contains the **Experience Model Panel**, which provides settings for adapting the modeling experience to the user's needs.
+The canvas contains the **Experience Mode** panel in the top-left corner, which provides settings for adapting the modeling experience to the user's needs. Click its header to open or close it. See [Experience Mode]([[docsref:/features/experience-mode]]) for all settings.
 
 ### Explorer and Pioneer
 
-The Experience Model Panel allows users to switch between two modeling experiences:
+The Experience Mode panel allows users to switch between two experience levels:
 
-* **Explorer** — provides a more guided modeling experience with a higher level of abstraction.
-* **Pioneer** — provides access to more advanced modeling capabilities and lower-level details.
+* **Explorer** — for users who are new to quantum computing. Nodes and palette tiles use illustrated pictures and plain-language titles, for example **Readout the Result** instead of **Measurement**.
+* **Pioneer** — for users with an advanced understanding. Nodes use the usual circuit symbols and technical titles.
 
-The selected experience determines which modeling capabilities are presented to the user.
+The experience level only changes how elements are displayed. It doesn't hide any element or disable any feature.
 
 ### Compact mode
 
-The **Compact** setting controls how much information is displayed in the modeling interface.
+The **Compact Visualization** setting controls how much information is displayed in the modeling interface.
 
-When enabled, the interface uses a more compact presentation, allowing more of the model to remain visible on the canvas.
+When enabled, the interface uses a more compact presentation, allowing more of the model to remain visible on the canvas. For example, the separate encoding blocks are replaced by a single **Encode Value** block.
+
+### Completion Guaranteed
+
+With **Completion Guaranteed** set to **Yes** (the default), the palette only offers elements for which the backend has a suitable implementation.
 
 ### Math mode
 
-The **Math mode** setting controls whether mathematical representations are used within the modeling experience.
-
-Users can turn Math mode **on or off** depending on whether they want to work with mathematical representations in the interface.
+The **Math Mode** setting shows the **Math Mode ⟩** tab in the panel on the right, with the Dirac notation, the intermediate steps, the measurement probabilities and the Bloch spheres of the circuit. See [Math Mode]([[docsref:/features/math-mode]]).
 
 ### OpenQASM editor
 
-The Experience Model Panel also provides an option to enable or disable the **OpenQASM editor**.
+The Experience Mode panel also provides an option to enable or disable the **QASM Editor**.
 
-When enabled, users can access the OpenQASM representation of the quantum model directly within Qonstruct. This provides a lower-level view for users who want to inspect or work with the generated quantum code.
+When enabled, the **QASM** tab in the panel on the right shows the OpenQASM code of the compiled model. You can edit the code and apply it to the canvas. See [OpenQASM Editor]([[docsref:/features/openqasm-editor]]).
+
+### Collaboration mode
+
+**Collaboration Mode** synchronizes the canvas with other users in real time and shows their cursors. See [Collaboration]([[docsref:/features/collaboration]]).
 
 ## Canvas settings overview
 
@@ -72,7 +106,9 @@ When enabled, users can access the OpenQASM representation of the quantum model 
 | **Grid**               | Provides a visual grid for aligning and organizing modeling elements.        |
 | **Zoom in / Zoom out** | Adjusts the level of detail displayed on the canvas.                         |
 | **Grouping**           | Organizes multiple modeling elements into a logical group.                   |
-| **Explorer / Pioneer** | Switches between the available modeling experiences.                         |
+| **Explorer / Pioneer** | Switches between the illustrated and the technical display of elements.      |
 | **Compact**            | Enables or disables the compact presentation of the modeling interface.      |
-| **Math mode**          | Enables or disables mathematical representations in the modeling experience. |
-| **OpenQASM editor**    | Enables or disables access to the OpenQASM editor.                           |
+| **Completion Guaranteed** | Limits the palette to elements the backend can implement.                 |
+| **Math mode**          | Shows or hides the **Math Mode ⟩** tab.                                      |
+| **OpenQASM editor**    | Shows or hides the **QASM** tab.                                             |
+| **Collaboration mode** | Turns real-time collaboration on or off.                                     |

@@ -1,0 +1,81 @@
+---
+title: Test Flows
+description: Generate erroneous and valid test models for selected node types and check how the platform validates them.
+toc: true
+---
+
+## Overview
+
+Test Flows check how reliably Qonstruct detects modeling errors. For the node types you select, the **Generate Test Models** dialog creates models that contain a specific error, for example a wrong data type, a value outside its permitted range or an unintended cycle. Each model is then validated, and the result is compared with the expected behavior: a model with an error has to be rejected, a valid model has to be accepted.
+
+The feature is meant for developers and maintainers who extend the modeling language or the validation, for example after [creating new nodes]([[docsref:/customization/create-new-nodes]]). It runs the same checks as the [validation]([[docsref:/transformation-execution/validation]]) before a model transformation, and optionally also the backend compilation.
+
+## Prerequisites
+
+The feature is hidden by default. To show it, set the environment variable before you start the modeler:
+
+```bash
+VITE_ENABLE_NODE_TESTING=true
+```
+
+The **Test Flows** group then appears at the left of the toolbar with the button **Generate Test Flows** (flask icon). See [Configuration]([[docsref:/customization/configuration]]) for how environment variables are set.
+
+To also compile the test models, the [Quantum Low-Code Backend]([[docsref:/integrations-services/quantum-low-code-backend]]) must be reachable at the **Low-Code Backend** endpoint of the Configuration dialog.
+
+## Generating and running tests
+
+1. Click **Generate Test Flows** in the toolbar. The dialog **Generate Test Models** opens.
+2. Under **Nodes to test**, select the node types to test. The list is grouped like the palette: Boundary Elements, Circuit Primitives, Data Types, Operators, Control Structures, Custom Operators and Machine Learning. Click a group name to select the whole group, or use **All** and **None**.
+3. Under **Error types**, select the error categories to generate (see [Error taxonomy](#error-taxonomy)).
+4. Keep **Add a valid baseline model per node (control)** selected to add one unmodified, valid model for each node type. It shows whether the unmodified node is accepted.
+5. Set **Models per node** (1 to 500) and the **Seed**. The same seed and settings always generate the same models, so test runs can be repeated.
+6. Click **Generate Test Models**. The generated test cases appear in a table.
+7. Optionally select **Also compile on backend** to send each model to the low-code backend as well.
+8. Select the test cases to run, or keep all selected, and click **Run Tests**.
+
+![Generated test models and their results]([[docsref:/assets/img/features/test-flows-report.png]])
+
+## Error taxonomy
+
+The generated errors are organized in three categories. Each category contains several mutations that are applied to a valid model of the node:
+
+| Category                              | Description                                                                                             | Mutations                                                                                                                                                                                                                         |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Data & Type Errors**                | Invalid, missing, unexpected, or incorrectly typed input data                                          | Incorrect data type, Missing required value, Invalid format, Incompatible input value, Non-integer or non-positive count, Invalid graph edges                                                                                     |
+| **Parameter & Configuration Errors**  | Incorrect parameter values or configuration settings                                                    | Invalid parameter value, Value outside permitted range, Missing configuration, Incorrect default value, Inconsistent configuration, Invalid identifier, Duplicate identifier, Register size mismatch, Exceeds register size     |
+| **Flow Errors**                       | Errors in the execution flow or sequencing of the model                                                 | Quantum state used twice (no-cloning), Missing execution path, Unreachable node, Invalid node sequence, Unintended cycle, Conflicting connections, Connection to non-existent port, Dangling connection                         |
+
+Only mutations that apply to a node type are used for it. A gate without parameters, for example, gets no parameter errors.
+
+## Reading the report
+
+Above the table, a summary shows how many test models were generated and evaluated, and how many passed and failed. Each row of the table is a test case:
+
+| Column                  | Content                                                                                                     |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------- |
+| **Test case**           | The ID of the test case, for example `TC-001`, and the tested node type.                                    |
+| **Generated error**     | The error category, the mutation and what exactly was changed.                                              |
+| **Affected node(s)**    | The nodes that contain the error.                                                                           |
+| **Expected behavior**   | **Accept**, **Reject** or **Accept with warning**, with an explanation.                                    |
+| **Platform response**   | The validation errors and warnings that Qonstruct reported, and the backend response if it was compiled.   |
+| **Accepted / Rejected** | Whether the model was accepted or rejected.                                                                 |
+| **Validation result**   | **Passed** if the response matches the expected behavior, otherwise **Failed**.                            |
+| **Action**              | **Open on Canvas** loads the test model onto the canvas, **Run** runs this test case only.                 |
+
+A test case passes when:
+
+- an expected **Accept** produces no errors,
+- an expected **Reject** produces at least one error,
+- an expected **Accept with warning** produces no errors and at least one warning.
+
+A failed test case points to an error that the validation doesn't detect, or to a valid model that is rejected. Use **Open on Canvas** to inspect the model. Opening a test model replaces the current canvas content.
+
+## Downloading the results
+
+Click **Download Models & Report** to download the selected test cases as `test-models-<date>.zip`. The archive contains:
+
+| File                  | Content                                                                    |
+| --------------------- | -------------------------------------------------------------------------- |
+| `models/TC-xxx.json`  | One model file per test case. Open it with **Open Diagram**.              |
+| `report.json`         | The test cases and their results in machine-readable form.                |
+| `report.md`           | A readable test report with a summary table of passed and failed tests.   |

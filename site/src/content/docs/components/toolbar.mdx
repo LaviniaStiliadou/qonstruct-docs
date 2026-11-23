@@ -24,13 +24,13 @@ The toolbar at the top of the modeler groups its buttons into sections. Hover ov
 
 Opens a dialog that generates erroneous test models for the selected elements, based on an error taxonomy of data and type errors, parameter and configuration errors, and flow errors. Each generated model is validated, and optionally compiled by the backend. The dialog shows a report with the generated error, the affected nodes, the expected behavior and the platform response, and lets you download the models and the report as a ZIP file.
 
-The button is only shown if `VITE_ENABLE_NODE_TESTING=true` is set (see [Configuration](./configuration)).
+The button is only shown if `VITE_ENABLE_NODE_TESTING=true` is set (see [Configuration]([[docsref:/customization/configuration]])). For details, see [Test Flows]([[docsref:/features/test-flows]]).
 
 ## Start
 
 ### Open New Diagram
 
-Clears the canvas and starts a new model. If the canvas isn't empty, you are asked to confirm first, because unsaved changes are lost.
+Clears the canvas and starts a new model. The **New Diagram** dialog asks you to confirm first, because the current model is overwritten. On an empty canvas the button has no effect.
 
 ### Open Diagram
 
@@ -39,8 +39,10 @@ A menu with three entries:
 | Entry                     | Effect                                                                                               |
 | ------------------------- | ---------------------------------------------------------------------------------------------------- |
 | **Open Diagram**          | Opens a model saved as a JSON file.                                                                  |
-| **Open Pattern Solution** | Opens the **Select Existing Low-Code Solution** dialog to load a model that is linked to a pattern in the Pattern Atlas. |
-| **Open OpenQASM**         | Opens an OpenQASM file and converts it into a model (see [OpenQASM Editor](./openqasm-editor)).       |
+| **Open Pattern Solution** | Opens the **Select Existing Low-Code Solution** dialog to load a model that is linked to a pattern in the Pattern Atlas (see [Pattern-based Modeling]([[docsref:/features/pattern-based-modeling]])). |
+| **Open OpenQASM**         | Opens an OpenQASM file and converts it into a model. Only the gates `x`, `y`, `z`, `h`, `cx`, `ccx` and `swap` and measurements are imported (see [OpenQASM Import and Export]([[docsref:/features/openqasm-import-and-export]])). |
+
+All three entries **replace** the current model without asking. Save your model first if you want to keep it. See [Import and Export]([[docsref:/transformation-execution/import-and-export]]).
 
 ### Save Diagram
 
@@ -48,9 +50,9 @@ A menu with three entries:
 
 | Entry                | Effect                                                                                                        |
 | -------------------- | ------------------------------------------------------------------------------------------------------------- |
-| **Save Diagram**     | Downloads the model as a JSON file, named after the model name and id in the metadata.                        |
+| **Save Diagram**     | Downloads the model as a JSON file named `<model name>_flow-<timestamp>.json`.                                |
 | **Save as SVG**      | Downloads an image of the canvas as `reactflow-diagram.svg`.                                                   |
-| **Save as Template** | Saves the model as a custom template in the palette (see [Custom Templates](./custom-templates)).              |
+| **Save as Template** | Saves the model as a user template in the palette. No confirmation message is shown (see [Custom Templates]([[docsref:/customization/create-new-nodes]])). |
 
 ### Upload to GitHub
 
@@ -58,38 +60,38 @@ A menu with two entries:
 
 | Entry                       | Effect                                                                                                    |
 | --------------------------- | --------------------------------------------------------------------------------------------------------- |
-| **Upload File**             | Uploads the model as a JSON file to the GitHub repository from the configuration.                         |
-| **Upload Pattern Solution** | Opens the **Select Pattern** dialog to link the model as a solution to a pattern of the Pattern Atlas.   |
+| **Upload File**             | Uploads the model as JSON content to the root of the GitHub repository from the configuration. The file is named `model-<timestamp>` and has no file extension. |
+| **Upload Pattern Solution** | Opens the **Select Pattern** dialog to register the model as a low-code solution of a pattern. The solution is written to the configured GitHub repository (see [Pattern-based Modeling]([[docsref:/features/pattern-based-modeling]])). |
 
 The repository owner, name, branch and token are set in the **GitHub** tab of the configuration or in `.env`.
 
 ### Configuration
 
-Opens the **Configuration** dialog with the editor settings, the GitHub settings and the endpoints of the connected services (see [Configuration](./configuration)).
+Opens the **Configuration** dialog with the editor settings, the GitHub settings and the endpoints of the connected services (see [Configuration]([[docsref:/customization/configuration]])).
 
 ## User Templates
 
 ### Template Library
 
-Opens the **Manage User Templates** dialog. There you can search, edit, export, import and delete your custom templates (see [Custom Templates](./custom-templates)).
+Opens the **Manage User Templates** dialog. There you can search, edit, export, import and delete your custom templates (see [Custom Templates]([[docsref:/customization/create-new-nodes]])).
 
 ## Domain Profiles
 
 ### Profile Manager
 
-Opens the domain profile editor. A domain profile is a palette tailored to an application domain, with its own elements and their mapping to standard elements. You can create, edit, duplicate and load profiles, and select the active profile in the [Experience Mode](./experience-mode).
+Opens the **Domain Profile** dialog (tooltip **Manage Domain Profiles**). A domain profile is a palette tailored to an application domain, with its own elements and their mapping to standard elements. You can create, edit, duplicate and load profiles, and select the active profile in the [Experience Mode]([[docsref:/features/experience-mode]]). See [Domain Profiles]([[docsref:/features/domain-profiles]]).
 
 ## AI Features
 
 ### Algorithm Detection
 
-Detects from a natural language description of your problem which algorithm, for example QAOA, Grover's algorithm or the QFT, and therefore which low-code model can be used to solve it. It requires an OpenAI token (`VITE_OPENAI_TOKEN` or the **Low-Code Endpoints** tab of the configuration).
+Detects from a natural language description of your problem which algorithm, for example QAOA, Grover's algorithm or the SWAP Test, and therefore which low-code model can be used to solve it. **Select** loads the matching template and replaces the current model. The description is sent from your browser to OpenAI, so an OpenAI token is required (`VITE_OPENAI_TOKEN` or the **Low-Code Endpoints** tab of the configuration). Without a token you can continue with a fixed offline list of algorithms. See [AI-based Algorithm Selection]([[docsref:/features/ai-based-algorithm-selection]]).
 
 ### Model Generation
 
-Opens the **Generate Model with AI** dialog. Describe the model you need in natural language. If the description lacks values, such as the problem type or a constant value, the **Add Required Values** step asks for them. The generated model is placed on the canvas, and the generation job is listed in the **History** with its pipeline report.
+Opens the **Generate Model with AI** dialog. Describe the model you need in natural language and choose the **Generation Mode** (**Compact** or **Circuit-Level**). The generation runs as a job in the background and is listed in **History → Generation**. If the description lacks values, such as the problem type or a constant value, use **Add Required Values** there. When the job is finished, **Load Model** places the generated model on the canvas, and **Report** shows the pipeline report.
 
-Model Generation uses the generation service (`api` and `worker` in `docker-compose.yml`) at `http://localhost:3000`, which needs a `MISTRAL_TOKEN` in its `.env`.
+Model Generation uses the generation service (`api` and `worker` in `docker-compose.yml`) at the fixed address `http://localhost:3000`, which needs an LLM token (`MISTRAL_TOKEN`) in its `.env`. See [AI Model Generation]([[docsref:/features/ai-model-generation]]).
 
 ## Transformation & Execution
 
@@ -97,19 +99,26 @@ Model Generation uses the generation service (`api` and `worker` in `docker-comp
 
 Transforms the model into a quantum circuit or a workflow:
 
-1. The model is validated. The **Validation** dialog lists all errors and warnings with the node id and node type. You can only continue if there are no errors.
-2. Choose the **Compilation Target**: **OpenQASM3** for a quantum circuit, or **Workflow** for models with classical or machine learning steps. OpenQASM3 isn't available if the model contains placeholders or workflow elements.
-3. The model is sent to the backend. The result is added to the **History**.
+1. The model is validated. The **Validation** dialog lists all errors and warnings with the node id and node type. **Continue** is only enabled if there are no errors (see [Validation]([[docsref:/transformation-execution/validation]])).
+2. In the **Send Request To Low-Code Backend** dialog, choose the **Compilation Target**: **OpenQASM3** for a quantum circuit, or **Workflow**. OpenQASM3 is greyed out if the model contains a placeholder, a Machine Learning, File or String node, or a block with a Python implementation (see [Python Implementations]([[docsref:/transformation-execution/python-implementations]])).
+3. Click **Send**. The model is sent to the low-code backend, and a message tells you when the result is available. The result isn't shown in a dialog; open it from the **History**.
+
+See [Model Transformation]([[docsref:/transformation-execution/model-transformation]]).
 
 ### History
 
-Opens the **History** dialog with all transformations and generated models. For each entry it shows the name, description, creation time and status, and lets you download the model file and the result file. **Execute** runs the result: a workflow is deployed to and started in Camunda, and an OpenQASM circuit is executed with Qunicorn. Programs without measurements are marked, because executing them gives no meaningful result.
+Opens the **History** dialog with the tabs **Generation** (AI model generation jobs) and **Execution** (transformation results). The history is loaded from the backends each time you open it, and the ↻ button refreshes it. For each transformation it shows the name, description, creation time and status, and **Open** links to the model file and the result file. The **Execute** column offers:
+
+- **Execute Circuit** for OpenQASM results: opens the **Qunicorn Deployment** dialog to run the circuit on a simulator or a quantum device.
+- **Deploy Workflow** for workflow results: deploys the generated services and the workflow to Camunda.
+
+See [Execution and History]([[docsref:/transformation-execution/execution-and-history]]).
 
 ## Help
 
 ### Help
 
-Starts a guided tour through the modeler that explains the palette, the canvas, the panels and the toolbar.
+Starts a guided tour through the modeler that explains the toolbar, the palette, the canvas, the Experience Mode panel and the properties panel. During the tour a small tutorial model is loaded. When you finish or skip the tour, your previous model is restored.
 
 ## Canvas controls
 
@@ -117,6 +126,10 @@ These controls aren't part of the toolbar but are placed on the canvas:
 
 | Control                | Position                    | Effect                                                                    |
 | ---------------------- | --------------------------- | ------------------------------------------------------------------------- |
-| Experience Mode        | Top left                    | Experience settings (see [Experience Mode](./experience-mode)).           |
-| Group selection        | Bottom left, above the zoom controls | Lasso for creating groups (see [Grouping](./grouping)).           |
-| Zoom and fit controls  | Bottom left                 | Zoom in and out, and fit the model into the view.                         |
+| Experience Mode        | Top left                    | Experience settings (see [Experience Mode]([[docsref:/features/experience-mode]])).           |
+| **?**                  | Top right                   | Opens the **Keyboard Shortcuts** dialog (see [Keyboard Shortcuts]([[docsref:/components/keyboard-shortcuts]])). |
+| Group selection        | Bottom left, above the zoom controls | Lasso for creating groups (see [Grouping]([[docsref:/features/grouping]])).           |
+| Zoom and fit controls  | Bottom left                 | Zoom in and out, fit the model into the view, and lock the canvas against changes. |
+| MiniMap                | Bottom right                | Overview of the whole model. Drag or zoom in it to navigate.             |
+
+See [Canvas]([[docsref:/components/canvas]]) for working on the canvas itself.

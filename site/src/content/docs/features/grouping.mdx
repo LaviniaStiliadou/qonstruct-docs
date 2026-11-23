@@ -28,7 +28,7 @@ The type of a group is determined automatically from its nodes:
 | Classical | Only classical operations             |
 | Mixed     | Both quantum and classical operations |
 
-Each type has its own border color and corner shape, so you can see what a group contains without expanding it.
+Each type has its own border color and corner shape, so you can see what a group contains without expanding it: quantum groups are blue with a dashed border, classical groups orange with round corners, and mixed groups purple.
 
 ![Group types](https://raw.githubusercontent.com/LaviniaStiliadou/qonstruct-docs/main/images/grouping_types.png)
 
@@ -38,20 +38,33 @@ The header of a group contains these controls:
 
 | Control                  | Effect                                                                                                    |
 | ------------------------ | --------------------------------------------------------------------------------------------------------- |
-| Title                    | Double-click the title to rename the group.                                                               |
-| **Collapse / Expand**    | Shows the group as a single compact node, or shows its content again.                                     |
-| **Lock / Unlock**        | A locked group is protected against changes to its content and its position. It has a less transparent background. You can still collapse, expand and ungroup it. |
+| Title                    | Double-click the title to rename the group. The default title is **Group**.                               |
+| **Collapse / Expand** (▾ / ▸) | Shows the group as a single compact node with the number of nodes it contains, or shows its content again. |
+| **Lock / Unlock** (🔒 / 🔓) | The nodes inside a locked group can't be moved or connected. A locked group has a less transparent background. You can still collapse, expand and ungroup it. |
 | **Ungroup**              | Dissolves the group. Its nodes return to the surrounding model at the same relative positions, and their connections are restored. |
 
 You can also:
 
+- **Add nodes to a group:** drag a node onto a group. The node becomes part of the group, and the group grows to fit it.
+- **Resize a group:** select it and drag its border.
 - **Nest groups:** a group can be part of another group, so you can structure a model on several levels.
-- **Duplicate groups:** select a group and press **Ctrl + D**, or copy and paste it, to reuse it elsewhere in the model.
+- **Duplicate groups:** select a group and press **Ctrl + D**, copy and paste it, or right-click it and choose **Duplicate**, to reuse it elsewhere in the model. The content and the connections inside the group are copied too.
+
+## Groups created by Qonstruct
+
+Some features create groups for you:
+
+- **Show circuit level**, **▸ Expand** and **▸ Circuit** replace a block by a group with its gates or sub-blocks (see [Circuit level]([[docsref:/features/math-mode#circuit-level]])).
+- Applying OpenQASM code from the [OpenQASM Editor]([[docsref:/features/openqasm-editor]]) or the Math Mode wraps recognized states, such as a Bell or GHZ state, in a group.
+
+For these groups, the collapse button turns the group back into the compact block instead of only hiding its content. Changes to the gates inside are discarded in that case; Qonstruct asks before it discards them.
 
 ## Connections
 
 Connections between nodes inside a group and the rest of the model are routed through proxy ports on the border of the group. The content of the group stays encapsulated, and all existing connections are preserved, also while the group is collapsed.
 
+A node inside a group can't be connected directly to a node inside a different group. Connect the groups through their proxy ports instead.
+
 ## Groups and validation
 
-Groups only structure the model; they don't change its meaning. The nodes inside a group are validated like any other node. In the [Math Mode](./math-mode), selecting a derivation step highlights only the affected node inside a group, not the group itself.
+Groups only structure the model; they don't change its meaning. The nodes inside a group are validated like any other node. In the [Math Mode]([[docsref:/features/math-mode]]), selecting a derivation step highlights only the affected node inside a group, not the group itself.

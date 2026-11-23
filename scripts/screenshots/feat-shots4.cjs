@@ -1,0 +1,10 @@
+const { openModeler, shot } = require('./lib.cjs')
+;(async () => {
+  const { browser, page } = await openModeler('?model=model_b')
+  await page.getByText('Experience Mode', { exact: true }).first().click(); await page.waitForTimeout(800)
+  await page.locator('text=Collaboration Mode').first().locator('xpath=ancestor::tr').locator('button').first().click()
+  await page.waitForTimeout(2500)
+  await shot(page, 'features/collaboration-experience-mode', { clip: { x: 375, y: 90, width: 550, height: 440 } })
+  await shot(page, 'features/collaboration-panels', { clip: { x: 620, y: 884, width: 720, height: 116 } })
+  await browser.close()
+})()

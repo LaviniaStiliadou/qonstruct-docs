@@ -1,0 +1,125 @@
+---
+title: Model Transformation
+description: Transform a Qonstruct model into an OpenQASM 3 circuit or an executable workflow with the low-code backend.
+toc: true
+---
+
+## Overview
+
+A Qonstruct model is a graph of blocks. To run it, the model is transformed by the [Quantum Low-Code Backend]([[docsref:/integrations-services/quantum-low-code-backend]]) into one of two targets:
+
+| Target        | Result                                   | Used for                                                                                       |
+| ------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| **OpenQASM3** | An OpenQASM 3 program                     | Models that consist only of quantum operations, data that can be encoded, and measurements. The program can be executed with [Qunicorn]([[docsref:/integrations-services/qunicorn]]). |
+| **Workflow**  | A BPMN 2.0 workflow, plus optional service deployment models and QRMs | Hybrid models with classical parts, such as Python implementations, Machine Learning blocks, files, strings or placeholders. The workflow runs on the [Camunda Engine]([[docsref:/integrations-services/camunda-engine]]). |
+
+The transformation always runs in the backend. Qonstruct has no built-in OpenQASM generator.
+
+## Prerequisites
+
+- A running low-code backend. Qonstruct sends requests to `VITE_LOW_CODE_BACKEND` (default `http://localhost:8000`). You can change the address in the **Low-Code Endpoints** tab of the [Configuration]([[docsref:/customization/configuration]]). Only the scheme, host and port of the address are used; a path in the address is ignored.
+- A model without validation errors (see [Validation]([[docsref:/transformation-execution/validation]])).
+
+## Transforming a model
+
+1. Click **Model Transformation** in the **Transformation & Execution** group of the toolbar.
+2. The **Validation** dialog lists the errors and warnings of the model. Fix all errors, then click **Continue**.
+3. The **Send Request To Low-Code Backend** dialog opens. Select the **Compilation Target**.
+4. Click **Send**.
+
+![Send Request To Low-Code Backend dialog with the OpenQASM3 target]([[docsref:/assets/img/transformation-execution/send-request-qasm.png]])
+
+A message confirms the request: `QASM request for model flow-<timestamp> submitted.` or `Workflow request for model flow-<timestamp> submitted.` The ID `flow-<timestamp>` identifies this transformation in the messages that follow.
+
+## Choosing the compilation target
+
+The **Compilation Target** list has two options, **Workflow** and **OpenQASM3**. OpenQASM3 is preselected. It is disabled, with the reason in parentheses, if the model contains something that can't be expressed as a quantum circuit:
+
+| Label in the list                                                       | Cause                                                                                                   |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| **OpenQASM3 (not available, placeholder present)**                       | A data value is a placeholder, for example a value that starts with a letter. Placeholders are filled in when the workflow runs. |
+| **OpenQASM3 (not available, Machine Learning, File or String node present)** | The model contains a Machine Learning block, or a data node of type **File** or **String**.              |
+| **OpenQASM3 (not available, Python implementation present)**              | A Custom Quantum or Classical Operator has a Python implementation (see [Python Implementations]([[docsref:/transformation-execution/python-implementations]])). |
+
+If OpenQASM3 is disabled, the dialog switches to **Workflow** automatically. For a model with a Python implementation, it also explains why:
+
+![Send Request dialog for a model with a Python implementation]([[docsref:/assets/img/transformation-execution/send-request-python.png]])
+
+You can choose **Workflow** for a purely quantum model as well. The backend then wraps the circuit in a workflow.
+
+## Optimization options
+
+The backend can optimize the generated circuit for width (number of qubits) or depth. The options are part of the model and are set in the **Model Information** panel, which the right-hand panel shows when no block is selected:
+
+![Optimization section of the Model Information panel]([[docsref:/assets/img/transformation-execution/model-information-optimization.png]])
+
+| Option                          | Effect in the backend                                                                                                                         |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Enable Width Optimization**   | Prefers block implementations that use fewer qubits and reuses qubits that are no longer needed, for example ancilla qubits that were uncomputed. |
+| **Enable Depth Optimization**   | Prefers block implementations with a smaller circuit depth. If width optimization is also enabled, width takes precedence.                      |
+
+Each checkbox shows a number field, **Width** or **Depth**, that accepts values from 1. The value is stored in the model metadata. The backend uses the checkbox to decide whether to optimize.
+
+## What is sent to the backend
+
+**Send** posts the model to `<backend>/compile`. The request contains:
+
+- `metadata`: the model information (name, version, author, description, optimization flags), a new ID `flow-<timestamp>`, a timestamp and whether the model contains placeholders.
+- `nodes`: the blocks of the model. Groups are flattened, so only the blocks inside them are sent. Blocks inside **If-Else** and **Repeat** containers are assigned to the branch or loop body they are placed in.
+- `edges`: the connections, as source and target block with port index, plus the identifier and size of the transported value.
+- `compilation_target`: `qasm` or `workflow`.
+
+```json
+{
+  "metadata": { "id": "flow-1795448947908", "name": "Hello Quantum", "version": "1.0.0", "author": "", "description": "...", "containsPlaceholder": false },
+  "nodes": [ { "id": "...", "type": "qubit", "size": 1 }, { "id": "...", "type": "gate", "gate": "h" } ],
+  "edges": [ { "source": ["<node id>", 0], "target": ["<node id>", 0], "identifier": "q", "size": 1 } ],
+  "compilation_target": "qasm"
+}
+```
+
+The structure of the request and the steps the backend performs are described in [Quantum Low-Code Backend]([[docsref:/integrations-services/quantum-low-code-backend]]).
+
+## Waiting for the result
+
+The backend answers with a job ID and processes the request in the background. Qonstruct then checks `<backend>/status/<job id>` every 10 seconds, up to 20 times. The modeler stays usable while you wait.
+
+| Message                                                | Meaning                                                                                                                       |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| `Result for model <id> is available.`                   | The transformation is complete.                                                                                               |
+| `Max polling attempts for model <id> reached.`          | No result after 20 checks (about 200 seconds). The transformation may still be running or may have failed. Check its status in the **History**. |
+| `Error during result generation for model <id>.`        | The backend couldn't be reached, or the request or result couldn't be processed. Check the backend address and that the backend is running. |
+
+## What the backend returns
+
+Each transformation is stored in the backend and listed in the **Execution** tab of the **History**. It has these files:
+
+| File                                   | OpenQASM3 target                                                                 | Workflow target                                                                                       |
+| -------------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| **Model File**                          | The request, including `compilation_target`                                       | The request, including `compilation_target`                                                            |
+| **Result File**                         | The OpenQASM 3 program                                                            | The BPMN 2.0 workflow                                                                                  |
+| QRMs (optional)                         |                                                                                  | Quantum Resource Models of the quantum parts, as a ZIP                                                  |
+| Service deployment models (optional)    |                                                                                  | A ZIP with one deployment model per generated service, for example one per Python implementation       |
+
+The generated OpenQASM program marks the code of each block with comments (`/* Start node <id> */` … `/* End node <id> */`) and annotates inputs and outputs with `@leqo.input` and `@leqo.output`.
+
+## Where the result appears
+
+The result isn't shown in a dialog and isn't downloaded automatically. You get it in these places:
+
+- **History**: the **Execution** tab lists the transformation with **Open** links to the model file and the result file, and the button to execute or deploy it (see [Execution and History]([[docsref:/transformation-execution/execution-and-history]])).
+- **QASM tab**: the result text is loaded into the [OpenQASM Editor]([[docsref:/features/openqasm-editor]]) if it is enabled. The tab is intended for OpenQASM results; open workflow results from the History.
+- **Math Mode**: the [Math Mode]([[docsref:/features/math-mode]]) uses the latest OpenQASM result to compute the state of the circuit.
+
+## Other features that use the backend
+
+These features send the same kind of request in the background, without the dialogs:
+
+- **↺ Refresh** in the QASM tab and in the Math Mode.
+- The Math Mode analysis, which compiles each circuit or group separately.
+- **Show circuit level** in the context menu of a block, for blocks whose gates are known only after compilation.
+
+## Related
+
+- [Python Implementations]([[docsref:/transformation-execution/python-implementations]]) explains how Python code becomes part of the workflow.
+- [OpenQASM Import and Export]([[docsref:/features/openqasm-import-and-export]]) shows how to get the generated OpenQASM code.

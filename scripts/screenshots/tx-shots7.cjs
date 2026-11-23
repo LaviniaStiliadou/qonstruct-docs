@@ -1,0 +1,22 @@
+const fs = require('fs')
+const { open, modal, openFile, shot, F } = require('./tx-common.cjs')
+const FE = 'features/'
+;(async () => {
+  let { browser, page } = await open('?model=model_a')
+  await openFile(page, 'Open OpenQASM', 'ghz.qasm', 'text/plain', fs.readFileSync(F + 'ghz.qasm'))
+  await page.locator('button[title="fit view"]').click(); await page.waitForTimeout(800)
+  await page.screenshot({ path: 'tx-f-0.png' })
+  await page.getByText('Experience Mode', { exact: true }).first().click(); await page.waitForTimeout(600)
+  await page.locator('tr', { hasText: 'QASM Editor' }).getByRole('button').first().click(); await page.waitForTimeout(500)
+  await page.getByText('Experience Mode', { exact: true }).first().click(); await page.waitForTimeout(600)
+  await page.getByRole('button', { name: 'QASM', exact: true }).click(); await page.waitForTimeout(600)
+  const code = 'OPENQASM 3.0;\ninclude "stdgates.inc";\n\nqubit[3] q;\nh q[0];\ncx q[0], q[1];\nrz(pi/4) q[2];\nctrl(2) @ x q[0], q[1], q[2];'
+  await page.locator('textarea').last().fill(code); await page.waitForTimeout(600)
+  await page.screenshot({ path: 'tx-f-1.png' })
+  await page.getByRole('button', { name: /Apply to Canvas/ }).click(); await page.waitForTimeout(700)
+  await page.locator('button[title="fit view"]').click(); await page.waitForTimeout(300)
+  await page.screenshot({ path: 'tx-f-2.png' })
+  await page.waitForTimeout(4000)
+  await page.screenshot({ path: 'tx-f-3.png' })
+  await browser.close()
+})()

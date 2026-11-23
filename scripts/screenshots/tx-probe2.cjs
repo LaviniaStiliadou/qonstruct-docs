@@ -1,0 +1,10 @@
+const { openModeler, shot } = require('./lib.cjs')
+const { add, handles, SEARCH } = require('./tut-common.cjs')
+;(async () => {
+  const { browser, page } = await openModeler('?model=model_a')
+  const op = await add(page, 'Custom', 'Encapsulates a reusable classical computation defined by the user.', 1000, 500)
+  console.log('node', op, await handles(page))
+  await page.locator(`.react-flow__node[data-id="${op}"]`).click({ button: 'right', position: {x: 30, y: 15} }); await page.waitForTimeout(500)
+  await page.screenshot({ path: 'tx-probe-2.png' })
+  await browser.close()
+})()

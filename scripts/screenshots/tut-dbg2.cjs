@@ -1,0 +1,21 @@
+const { open, add, moveNode, jsConnect, handles } = require('./tut-common.cjs')
+;(async () => {
+  const { browser, page } = await open('?model=model_a')
+  const op = await add(page, 'Custom Classical', 'Encapsulates a reusable classical computation defined by the user.', 500, 330)
+  await page.locator('.react-flow__controls-zoomout').click(); await page.locator('.react-flow__controls-zoomout').click()
+  await moveNode(page, op, 400, 300)
+  const op2 = await add(page, 'Custom Classical', 'Encapsulates a reusable classical computation defined by the user.', 750, 250)
+  const b = await add(page, 'Basis Encoding', 'Encodes classical bits into computational basis quantum states.', 750, 600)
+  for (const id of [op, op2]) for (const t of ['Add Classical Input', 'Add Classical Output']) {
+    await page.locator(`.react-flow__node[data-id="${id}"]`).click({ button: 'right', position: { x: 60, y: 15 } }); await page.waitForTimeout(300)
+    await page.getByText(t, { exact: true }).click(); await page.waitForTimeout(300)
+  }
+  const hs = await handles(page)
+  const pick = (id, re) => hs.find(x => x.includes(id) && re.test(x))
+  await jsConnect(page, pick(op, /Output/), pick(op2, /Input/))
+  console.log('op->op2 edges', await page.$$eval('.react-flow__edge', e => e.length))
+  await jsConnect(page, pick(op2, /Output/), pick(b, /Input/))
+  console.log('op2->b edges', await page.$$eval('.react-flow__edge', e => e.length))
+  await page.screenshot({ path: 'tut-dbg2.png' })
+  await browser.close()
+})()

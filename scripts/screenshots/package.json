@@ -1,0 +1,12 @@
+{
+  "name": "qonstruct-docs-screenshots",
+  "version": "1.0.0",
+  "description": "Takes the screenshots used in the Qonstruct docs from the hosted modeler.",
+  "scripts": {},
+  "license": "MIT",
+  "type": "commonjs",
+  "dependencies": {
+    "playwright-core": "^1.49.1"
+  },
+  "private": true
+}

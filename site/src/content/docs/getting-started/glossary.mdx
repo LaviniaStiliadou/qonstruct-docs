@@ -1,14 +1,26 @@
 ---
-
 title: Glossary
 description: Learn about the key concepts and tools used throughout Qonstruct.
-------------------------------------------------------------------------------
+toc: true
+---
 
 This glossary explains some of the key concepts, models, and reusable components used throughout Qonstruct.
 
 ### Block
 
 A **Block** is a reusable building element within a quantum low-code model. Blocks encapsulate a specific operation and can be combined with other blocks to create more complex models.
+
+### Circuit Level
+
+The **Circuit Level** of a block is the sequence of gates the block compiles to. You can open a block on circuit level to replace it by a group of gate nodes, and collapse the group to get the block back. See [Math Mode]([[docsref:/features/math-mode#circuit-level]]).
+
+### Compact Visualization
+
+**Compact Visualization** is a setting of the Experience Mode that shows nodes in a compressed form and offers combined elements, such as a single **Encode Value** block instead of separate encodings.
+
+### Completion Guaranteed
+
+**Completion Guaranteed** is a setting of the Experience Mode. When it is set to **Yes**, the palette only offers elements for which the backend has a suitable implementation, so every model can be transformed. See [Experience Mode]([[docsref:/features/experience-mode#completion-guaranteed]]).
 
 ### Domain Block
 
@@ -20,17 +32,29 @@ Models that contain domain blocks are executed on Camunda 8.
 
 A **Domain Profile** is a collection of domain blocks tailored to a specific application domain. When a domain profile is selected in the Experience Mode, it replaces the standard palette with its domain blocks, so that users can model in the terminology of their domain without detailed knowledge of quantum computing.
 
-Domain profiles are created and managed with **Manage Domain Profiles** in the toolbar, stored as JSON files, and can be loaded from a shared profile repository.
+Domain profiles are created and managed with the **Profile Manager** in the toolbar, stored as JSON files, and can be loaded from a shared profile repository.
+
+### Experience Level
+
+The **Experience Level** adapts how elements are displayed. **Explorer** uses illustrated pictures and plain-language titles for users new to quantum computing; **Pioneer** uses circuit symbols and technical titles.
+
+### Low-Code Backend
+
+The **Low-Code Backend** is the service that compiles a low-code model into an OpenQASM circuit or a workflow. See [Quantum Low-Code Backend]([[docsref:/integrations-services/quantum-low-code-backend]]).
 
 ### Low-Code Model
 
 A **Low-Code Model** is a visual representation of a quantum application that can be created with minimal hand-written code. Users can build and configure models using graphical elements, properties, and predefined templates.
 
+### OpenQASM
+
+**OpenQASM** is a textual language for quantum circuits. Qonstruct produces OpenQASM 3 when a model is transformed with the target **OpenQASM3**, and can import circuits written in OpenQASM. See [OpenQASM Import and Export]([[docsref:/features/openqasm-import-and-export]]).
+
 ### Placeholder
 
-A **Placeholder** represents a value that is not known at design time. Placeholders allow a model to be created without specifying all required values in advance.
+A **Placeholder** represents a value that is not known at design time. Placeholders allow a model to be created without specifying all required values in advance. In Qonstruct, a value that contains letters, for example `n` in a Number node, is treated as a placeholder.
 
-When a model containing placeholders is transformed into a workflow, the corresponding values can be provided during **runtime**. This allows the same model to be reused with different input values without modifying the model itself.
+A model containing placeholders can only be transformed into a workflow, not into an OpenQASM circuit. The corresponding values can then be provided during **runtime**. This allows the same model to be reused with different input values without modifying the model itself.
 
 ### Qonstruct
 
@@ -42,8 +66,8 @@ A **Quantum Circuit** is a representation of a quantum computation. It describes
 
 ### Templates
 
-**Templates** are ready-to-use models. They can be customized to match specific requirements, reducing the time and effort needed to build a model from scratch.
+**Templates** are ready-to-use models. They can be customized to match specific requirements, reducing the time and effort needed to build a model from scratch. Dropping a template from the palette replaces the current model.
 
 ### Workflow
 
-A **Workflow** refers to a workflow modeled using **Business Process Model and Notation (BPMN)**. BPMN provides a standardized graphical notation for describing business processes, including tasks, events, decisions, and the flow between them.
+A **Workflow** refers to a workflow modeled using **Business Process Model and Notation (BPMN)**. BPMN provides a standardized graphical notation for describing business processes, including tasks, events, decisions, and the flow between them. Qonstruct generates a workflow when a model is transformed with the target **Workflow**, and deploys it to the Camunda engine.

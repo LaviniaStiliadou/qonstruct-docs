@@ -1,6 +1,6 @@
 ---
-title: Get started with Qonstruct
-description: Build and execute quantum applications with Qonstruct, a collaborative low-code modeling platform.
+title: Introduction
+description: What Qonstruct is, what you can do with it, and where to start in this documentation.
 aliases:
   - "/docs/[[config:docs_version]]/getting-started/"
   - "/docs/getting-started/"
@@ -8,193 +8,59 @@ aliases:
 toc: true
 ---
 
+## Overview
+
 Qonstruct is a collaborative low-code modeling environment for designing, transforming, and executing quantum applications.
 
-It provides a visual modeling interface that allows users to create quantum application models without manually implementing every underlying technical detail. Qonstruct integrates domain profiles, reusable pattern solutions, AI-assisted model generation, and backend services to support the development and execution of quantum applications.
+Instead of writing quantum programs by hand, you build a **model** on a canvas: you drag blocks such as encodings, gates, oracles, measurements or machine learning algorithms from a palette and connect them. Qonstruct checks the model, has it compiled by the low-code backend into an **OpenQASM 3 circuit** or, for hybrid applications with classical steps, into a **BPMN workflow**, and runs the result on a quantum simulator or device, or on a workflow engine.
 
-## Features
+Qonstruct is meant for two groups of users:
 
-- **Visual low-code modeling**  
-  Create and edit quantum application models using an intuitive graphical modeling environment.
+- **Explorers**, who are new to quantum computing, work with high-level blocks, plain-language names and illustrated gates, and can look at the mathematics behind a circuit step by step in the Math Mode.
+- **Pioneers**, who know quantum computing, work closer to the circuit, with compact blocks, gate-level modeling and the OpenQASM editor.
 
-- **Collaborative modeling**  
-  Work collaboratively on models through the integrated collaboration backend.
+## What you can do with Qonstruct
 
-- **Quantum application execution**  
-  Transform models into executable quantum workflows or quantum circuits and interact with connected execution services.
+| Task | Where to read more |
+| ---- | ------------------ |
+| Build models from blocks, gates and templates | [Modeling Language]([[docsref:/getting-started/modeling-language]]), [Palette]([[docsref:/components/palette]]), [Canvas]([[docsref:/components/canvas]]) |
+| Understand a circuit mathematically: Dirac notation, intermediate steps, histogram, Bloch spheres, LaTeX export | [Math Mode]([[docsref:/features/math-mode]]) |
+| Write or import OpenQASM, and get the OpenQASM code of a model | [OpenQASM Editor]([[docsref:/features/openqasm-editor]]), [OpenQASM Import and Export]([[docsref:/features/openqasm-import-and-export]]) |
+| Validate and transform a model into a circuit or a workflow | [Validation]([[docsref:/transformation-execution/validation]]), [Model Transformation]([[docsref:/transformation-execution/model-transformation]]) |
+| Add classical Python code to a model | [Python Implementations]([[docsref:/transformation-execution/python-implementations]]) |
+| Execute circuits and deploy workflows | [Execution and History]([[docsref:/transformation-execution/execution-and-history]]) |
+| Find a suitable algorithm or generate a model from a description | [AI-based Algorithm Selection]([[docsref:/features/ai-based-algorithm-selection]]), [AI Model Generation]([[docsref:/features/ai-model-generation]]) |
+| Model in the terminology of your domain | [Domain Profiles]([[docsref:/features/domain-profiles]]) |
+| Reuse pattern solutions | [Pattern-based Modeling]([[docsref:/features/pattern-based-modeling]]) |
+| Edit a model together with others | [Collaboration]([[docsref:/features/collaboration]]) |
+| Adapt the editor to your experience | [Experience Mode]([[docsref:/features/experience-mode]]) |
 
-- **AI-assisted model generation**  
-  Generate low-code models from natural-language descriptions.
+## Where to start
 
-- **Algorithm detection**  
-  Analyze natural-language descriptions to identify suitable low-code modeling models.
+1. **Try it:** follow the tutorial [Your First Quantum Model]([[docsref:/tutorials/your-first-quantum-model]]). It walks you through building your first model step by step.
+2. **Look at examples:** the [Examples]([[docsref:/examples]]) are ready-made models that you can open in the modeler and explore.
+3. **Learn the building blocks:** the [Modeling Language]([[docsref:/getting-started/modeling-language]]) describes every element and its properties, and the [Glossary]([[docsref:/getting-started/glossary]]) explains the most important terms.
+4. **Set it up:** [Configuration]([[docsref:/customization/configuration]]) lists the services Qonstruct connects to, and [Local Development]([[docsref:/development/local-development]]) explains how to work on the code.
 
-- **Domain profiles**  
-  Define, load, and manage domain-specific modeling constructs and reusable profiles.
-
-- **Pattern integration**  
-  Create, update, and inspect pattern solutions associated with quantum applications.
-
-- **User Templates**  
-  Create and manage reusable templates to extend the modeling environment.
-
-- **OpenQASM support**  
-  Import OpenQASM representations directly into the modeling environment.
-
-- **JSON and diagram import/export**  
-  Import and export models using supported JSON and diagram formats.
-
-## Requirements
-
-Before running Qonstruct locally, make sure the following software is installed:
-
-- [Node.js](https://nodejs.org/) 22.x or newer
-- [pnpm](https://pnpm.io/)
-- [Docker](https://www.docker.com/)
+If something doesn't work as expected, see the [FAQ]([[docsref:/help/faq]]) and [Troubleshooting]([[docsref:/help/troubleshooting]]).
 
 ## Quick Start
 
-### 1. Clone the repository
+You need [Docker](https://www.docker.com/) to run Qonstruct together with its services.
 
-```bash
-git clone https://github.com/LEQO-Framework/low-code-modeler.git
-cd low-code-modeler
-```
+1. Clone the repository:
 
-### 2. Start Qonstruct with Docker
+   ```bash
+   git clone https://github.com/LEQO-Framework/low-code-modeler.git
+   cd low-code-modeler
+   ```
 
-To start Qonstruct together with its Docker-based services, run:
+2. Start Qonstruct and its Docker-based services:
 
-```bash
-docker-compose up --build
-```
+   ```bash
+   docker-compose up --build
+   ```
 
-### 3. Open Qonstruct
+3. Open `http://localhost:4242` in your browser.
 
-Once the application has started, open the following URL in your browser:
-
-```text
-http://localhost:4242
-```
-
-### Local Development
-
-Alternatively, Qonstruct can be started directly using the local development environment.
-
-From the Qonstruct project root, install the dependencies:
-
-```bash
-pnpm install
-```
-
-Then start the development server:
-
-```bash
-npm run dev
-```
-
-The application is available at:
-
-```text
-http://localhost:4242
-```
-
-## Domain Profiles
-
-Qonstruct supports loading domain profiles directly from a shared repository.
-
-To enable repository-based domain profiles, set the following environment variable to the raw base URL of a publicly accessible repository:
-
-```env
-VITE_DOMAIN_PROFILES_URL=https://raw.githubusercontent.com/<owner>/<repo>/main
-```
-
-Once configured, the **Domain Profile** dialog provides a **Load from Repository** option. Users can select a domain and revision and load the corresponding profile directly into Qonstruct.
-
-### Repository Structure
-
-The domain profile repository is a static file tree and does not require a dedicated backend.
-
-```text
-index.json
-<directory>/<version>.json
-```
-
-The `index.json` file describes the available domains and revisions:
-
-```json
-{
-  "domains": [
-    {
-      "name": "Example Domain",
-      "directory": "example",
-      "versions": ["1.0.0", "1.1.0"],
-      "latest": "1.1.0"
-    }
-  ]
-}
-```
-
-Each profile contains the corresponding domain model, including its blocks grouped by category.
-
-The repository can be hosted using:
-
-- GitHub Raw
-- GitHub Pages
-- Another raw Git hosting service
-- A static file server
-
-If `VITE_DOMAIN_PROFILES_URL` is not configured, repository-based domain profiles are disabled and the corresponding UI option is hidden.
-
-## Linting
-
-Qonstruct uses **Oxlint** for static analysis.
-
-Oxlint is included as a development dependency and is installed automatically with the project dependencies.
-
-Run Oxlint using pnpm:
-
-```bash
-pnpm exec oxlint .
-```
-
-Alternatively, using npm:
-
-```bash
-npm install
-npx oxlint .
-```
-
-The linting configuration is located in:
-
-```text
-oxlint.config.ts
-```
-
-Oxlint is also executed automatically by GitHub Actions for pull requests targeting `main`.
-
-## Pattern Integration
-
-Qonstruct can be used to create and update pattern solutions and to visualize the underlying quantum computing patterns of an algorithm.
-
-Full pattern integration requires the following services:
-
-- Database
-- QC-Atlas
-- Pattern Atlas API
-- Pattern Atlas UI
-
-The required services can be started using the Docker setup provided by the **QuantME Use Cases** repository:
-
-[QuantME Use Cases – Docker Setup](https://github.com/UST-QuAntiL/QuantME-UseCases/tree/fix/2025-icse-docker/2025-icse/docker)
-
-## Project Structure
-
-```text
-├── src/                    # Modeling logic and validation
-├── public/                 # Public assets
-├── backend/                # Collaboration backend
-├── oxlint.config.ts        # Oxlint configuration
-├── Dockerfile              # Docker image definition
-└── THIRD_PARTY_LICENSES    # Third-party licenses and dependencies
-```
+To run only the modeler without the services, install [Node.js](https://nodejs.org/) 22 or newer and [pnpm](https://pnpm.io/), then run `pnpm install` and `npm run dev` in the project root. Modeling, the Math Mode for circuits you build in its editor, and the import and export of models work without the services; transforming and executing models needs the low-code backend and the execution services. See [Configuration]([[docsref:/customization/configuration#running-the-services-with-docker]]) and [Local Development]([[docsref:/development/local-development]]).

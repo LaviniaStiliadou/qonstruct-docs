@@ -1,35 +1,69 @@
 ---
-
 title: Palette
 description: Discover and add modeling elements to the Qonstruct canvas using the modeling element palette and search.
 toc: true
----------
+---
 
 ## Overview
 
-The Palette contains the modeling elements available in Qonstruct. It provides a central place where users can browse the elements of the [modeling language](../modeling-language) and add them to their model.
+The Palette contains the modeling elements available in Qonstruct. It provides a central place where users can browse the elements of the [modeling language]([[docsref:/getting-started/modeling-language]]) and add them to their model.
 
-The available modeling elements are organized in the palette according to their respective categories. This allows users to discover elements based on their purpose, such as data types, boundary elements, operators, control flow, circuit primitives, and algorithm elements.
+The available modeling elements are organized in the palette according to their respective categories. This allows users to discover elements based on their purpose:
+
+| Category | Description shown in the palette |
+| -------- | -------------------------------- |
+| Boundary Elements | Blocks that convert between classical and quantum information. |
+| Circuit Primitives | Basic blocks for quantum circuits. |
+| Data Types | Classical (and, without Completion Guaranteed, quantum) data types used to define block inputs. |
+| Operators | Predefined quantum (and, without Completion Guaranteed, classical) operators. |
+| Control Structure Elements | Control structures like conditionals and loops. Only shown when **Completion Guaranteed** is **No**. |
+| Custom Operators | User-defined custom operations with arbitrary classical and quantum inputs and outputs. |
+| Machine Learning (ML) Elements | Classical and quantum machine learning algorithms. |
+| Templates | Configurable quantum algorithms to use directly. |
+
+Click a category header to open it. Only one category is open at a time; click the header again to close it. Subcategories, such as **Pauli Gates**, can be collapsed and expanded with their own ▼/▶ toggle. Hover over a tile to see a short description of the element.
+
+The palette can be collapsed with the **←** button on its right edge and reopened with **→**.
 
 ## Search
 
-The palette provides a **search function** to quickly find a specific modeling element.
+The palette provides a **search function** (**Search nodes...**) to quickly find a specific modeling element.
 
-As you enter a search term, the palette filters the available modeling elements and displays the matching results. This makes it easier to find an element without having to browse through all available categories.
+As you enter a search term, the palette shows the matching elements above the categories. The search ignores case and also matches alternative names of an element, for example **Hadamard** finds **H**, **Fredkin** finds **CSWAP**, and **IQFT** finds **Inverse QFT**. Elements whose name starts with the search term are listed first.
 
 For example, searching for `measurement` displays the corresponding **Measurement** modeling element.
 
+![Palette search for Fredkin, which finds the CSWAP gate]([[docsref:/assets/img/components/palette-search.png]])
+
 ## Adding an element
 
-Once a matching modeling element has been found, it can be added to the canvas directly from the search.
+There are two ways to add an element:
 
-After entering a search term, press **Enter** to add the first matching modeling element to the canvas. This provides a quick way to create models without manually dragging an element from the palette.
+- **Drag and drop:** drag a tile from the palette onto the canvas. The element is created at the drop position.
+- **Search and Enter:** add the first matching search result to the centre of the canvas.
 
-The basic interaction is therefore:
+The basic interaction for the search is:
 
 1. Open or focus the palette search.
 2. Enter the name of the desired modeling element.
 3. Review the matching elements.
-4. Press **Enter** to add the first matching element to the canvas.
+4. Press **Enter** to add the first matching element to the canvas. The search field is cleared afterwards.
 
 The element is then placed on the canvas and can be configured through its available properties.
+
+> **Note:** Templates are different from other elements. Dropping a template **replaces the current model** with the template's model instead of adding a node. See [Custom Templates]([[docsref:/customization/create-new-nodes#built-in-templates]]).
+
+## Which elements are shown
+
+The palette doesn't always show every element. What you see depends on the settings in the [Experience Mode]([[docsref:/features/experience-mode]]) panel:
+
+| Setting | Effect on the palette |
+| ------- | --------------------- |
+| **Completion Guaranteed** = **Yes** (default) | Only elements for which the backend has a suitable implementation are shown. Hidden are, among others, the classical operators, the control structures, most ML elements, Schmidt Decomposition and the Grover's Algorithm and QAOA templates. Set it to **No** to see them. |
+| **Compact Visualization** | Some elements exist only in one mode. In compact mode the palette offers a single **Encode Value** block; without compact mode it offers the separate encodings (**Basis Encoding**, **Angle Encoding** and so on). |
+| **Experience Level** | Only changes the pictures of the tiles (illustrated for **Explorer**, circuit symbols for **Pioneer**). It doesn't hide elements. |
+| **Domain Profile** | When a domain profile is selected, the palette shows the blocks of that profile instead of the standard categories. See [Domain Profiles]([[docsref:/features/domain-profiles]]). |
+
+The search applies the same filters, so a hidden element isn't found either. A category is hidden completely when none of its elements are shown.
+
+If you have saved your own templates, the **Templates** category is split into **Standard Templates** and **User Templates**.

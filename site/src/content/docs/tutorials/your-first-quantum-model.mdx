@@ -1,0 +1,124 @@
+---
+title: Your First Quantum Model
+description: Build a one-qubit circuit with a Hadamard gate and a measurement, validate it, and send it to the backend for transformation and execution.
+toc: true
+---
+
+## Overview
+
+In this tutorial you build the smallest useful quantum model: one qubit, a Hadamard gate that puts it into superposition, and a measurement. When it runs, the result is `0` or `1` with a probability of about 50 % each.
+
+You learn how to:
+
+- add blocks from the palette to the canvas,
+- connect blocks,
+- set block properties and the model information,
+- validate the model,
+- start the transformation into OpenQASM and the execution.
+
+**Estimated time:** 15 minutes.
+
+## Prerequisites
+
+- The Qonstruct modeler in a browser, for example the hosted instance at [low-code-modeler.lavinia-stiliadou.workers.dev](https://low-code-modeler.lavinia-stiliadou.workers.dev).
+- Steps 1 to 7 work without any backend.
+- Transformation (step 8) needs a running [low-code backend]([[docsref:/integrations-services/quantum-low-code-backend]]) (`VITE_LOW_CODE_BACKEND`, or **Low-Code Backend Endpoint:** in the **Low-Code Endpoints** tab of the [Configuration]([[docsref:/customization/configuration]])).
+- Execution (step 9) additionally needs [Qunicorn]([[docsref:/integrations-services/qunicorn]]) (`VITE_QUNICORN`, or **Qunicorn Endpoint:**).
+
+## Step 1: Start with an empty model
+
+Open the modeler with the empty example model: [`?model=model_a`](https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_a).
+
+If the canvas already contains a model, you can also click **Open New Diagram** in the **Start** group of the toolbar and confirm with **Yes**. This replaces the current model, so save it first if you need it.
+
+## Step 2: Add a qubit
+
+1. In the [palette]([[docsref:/components/palette]]) on the left, open **Circuit Primitives**.
+2. In the **Qubit** group, drag the **Qubit Circuit** tile (the box with `0`) onto the canvas.
+
+The qubit starts in the state |0⟩. The small badge **q0** in its corner shows the register index that the backend will assign to it.
+
+Instead of browsing the categories, you can type into **Search nodes...**. The search also knows aliases, so `Hadamard` finds the **H** gate. Pressing **Enter** adds the top result to the centre of the canvas.
+
+## Step 3: Add a Hadamard gate
+
+1. Type `Hadamard` into **Search nodes...**.
+2. Drag the **H** tile onto the canvas, to the right of the qubit.
+
+![Palette search for Hadamard]([[docsref:/assets/img/tutorials/first-model-search.png]])
+
+The H gate turns |0⟩ into the equal superposition (|0⟩ + |1⟩)/√2, as its tile shows.
+
+## Step 4: Add a measurement
+
+1. Open **Boundary Elements** in the palette. **Measurement** is in the **Quantum To Classical** group. Alternatively, search for `Measurement`.
+2. Drag it onto the canvas, to the right of the H gate.
+
+With the experience level **Explorer** (the default), the block header reads **Readout the Result**; with **Pioneer** it reads **Measurement**. See [Experience Mode]([[docsref:/features/experience-mode]]).
+
+![Qubit, H gate and Measurement on the canvas]([[docsref:/assets/img/tutorials/first-model-nodes.png]])
+
+## Step 5: Connect the blocks
+
+Drag from an output handle on the right side of a block to an input handle on the left side of the next block:
+
+1. Connect the output of the qubit to the input of the H gate.
+2. Connect the output of the H gate to the **Register** input of the measurement.
+
+Quantum connections are drawn in light blue, classical connections in orange. A quantum output accepts only one connection, because a quantum state can't be copied. If a connection isn't allowed, for example a quantum output to a classical input, a red message explains why.
+
+## Step 6: Set the properties
+
+1. In the measurement block, enter `0` in **Indices**. This measures qubit 0. Without indices, validation shows a warning.
+2. Click a block to open its properties in the [Properties Panel]([[docsref:/components/properties-provider]]) on the right. The **Information** tab shows the **Node ID**, an **Explanation** of the block and its input and output.
+
+![Connected model with the measurement index set]([[docsref:/assets/img/tutorials/first-model-connected.png]])
+
+The H gate has no settable parameters. Rotation gates such as **RX(θ)** show a **Parameter** field and a **Parameter Type** (Degree or Radian) in the Properties Panel, and the measurement offers a **Basis** field (letters X, Y and Z).
+
+![Properties Panel of the H gate]([[docsref:/assets/img/tutorials/first-model-properties.png]])
+
+## Step 7: Fill in the model information and save
+
+1. Click an empty spot of the canvas. The right panel switches to **Model Information**.
+2. Enter a **Name**, for example `Hello Quantum`, and optionally an **Author** and a **Description**. **Version** is preset.
+3. Save the model with **Save Diagram ▾ → Save Diagram** in the toolbar. The file is named after the model name, for example `Hello_Quantum_flow-<timestamp>.json`, and can be opened again with **Open Diagram ▾ → Open Diagram**.
+
+![Model Information panel]([[docsref:/assets/img/tutorials/first-model-information.png]])
+
+## Step 8: Validate and transform
+
+1. Click **Model Transformation** in the **Transformation & Execution** group of the toolbar.
+2. The **Validation** dialog opens. For this model it reports **No issues found. You can continue.** Errors are listed in a red table and disable **Continue**; warnings are listed in a yellow table and don't block. See [Validation]([[docsref:/transformation-execution/validation]]).
+
+   ![Validation dialog without issues]([[docsref:/assets/img/tutorials/first-model-validation.png]])
+
+3. Click **Continue**. The dialog **Send Request To Low-Code Backend** opens. Keep **OpenQASM3** as the **Compilation Target**.
+
+   ![Send Request To Low-Code Backend dialog]([[docsref:/assets/img/tutorials/first-model-send-request.png]])
+
+4. Click **Send**. The message `QASM request for model flow-<timestamp> submitted.` appears. Qonstruct polls the backend until the circuit is ready and then shows `Result for model <id> is available.`
+
+The generated OpenQASM code is not downloaded automatically. You can open it from the **History**, or view it in the [OpenQASM Editor]([[docsref:/features/openqasm-editor]]). Details: [Model Transformation]([[docsref:/transformation-execution/model-transformation]]).
+
+## Step 9: Execute the circuit
+
+1. Click **History** in the toolbar and open the **Execution** tab.
+2. In the row of your model, click **Execute Circuit**. The **Qunicorn Deployment** dialog guides you through three steps:
+   1. **Deploy** sends the OpenQASM code to Qunicorn.
+   2. Enter the **Quantum Device** (default `aer_simulator`), **Provider** (default IBM), **Number of Shots** (default 1024) and, for real hardware, an **Access Token**. Click **Create**.
+   3. Click **Execute**. When the job has finished, a bar chart shows the probability of each measured value.
+
+For this model, expect roughly 50 % for `0` and 50 % for `1`. Details: [Execution and History]([[docsref:/transformation-execution/execution-and-history]]).
+
+## Try it directly
+
+Open the finished model in the hosted modeler: [Hello Quantum (`?model=model_b`)](https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_b).
+
+For a variant with an X gate instead of the H gate, whose result is always `1`, open [First Measurement (`?model=model_c`)](https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_c).
+
+## Next steps
+
+- Continue with [Entanglement]([[docsref:/tutorials/entanglement]]) to connect two and three qubits.
+- Read about all blocks in [Modeling Language]([[docsref:/getting-started/modeling-language]]).
+- Learn more about the [Palette]([[docsref:/components/palette]]) and the [Canvas]([[docsref:/components/canvas]]).

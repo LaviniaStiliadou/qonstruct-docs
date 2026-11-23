@@ -1,0 +1,354 @@
+---
+title: Python Implementations
+description: Implement Custom Quantum and Classical Operators in Python, transform the model into a workflow, and deploy and run it with Winery, the OpenTOSCA Container and Camunda.
+toc: true
+---
+
+## Overview
+
+Classical steps of a hybrid algorithm, such as pre-processing data, evaluating measurement results or running an optimizer, can be written in Python and placed in a Qonstruct model. Python code is attached as the implementation of a **Custom Classical Operator** or a **Custom Quantum Operator**. There is no separate "import Python" button.
+
+Python code runs on a classical computer, so it can't become part of an OpenQASM circuit. A model with a Python implementation is therefore always transformed into a **workflow**:
+
+1. You attach the Python code (and optionally its requirements) to a custom operator.
+2. **Model Transformation** sends the model to the low-code backend with the target **Workflow**. The backend generates a BPMN workflow in which the Python code is an external service task, and a deployable service that runs the code.
+3. **History → Deploy Workflow** deploys the service with Winery and the OpenTOSCA Container and deploys the workflow to Camunda.
+4. You start the workflow in Camunda. The service executes your code, and the results are written back to the workflow as process variables.
+
+The rest of this page walks through these steps with a complete example. For custom operators that call an existing web service instead of running Python code, and for a ready-to-use Docker setup, see [Custom Operations]([[docsref:/customization/custom-operations]]).
+
+## Prerequisites
+
+| Step                          | Required services                                                                                                                                                                          |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Model and transform           | The [low-code backend]([[docsref:/integrations-services/quantum-low-code-backend]]) (`VITE_LOW_CODE_BACKEND`, default `http://localhost:8000`).                                            |
+| Deploy and run                | [Camunda 7]([[docsref:/integrations-services/camunda-engine]]) (`VITE_CAMUNDA7_ENDPOINT`), Winery (`VITE_WINERY_ENDPOINT`), the OpenTOSCA Container (`VITE_OPENTOSCA_ENDPOINT`) and a Docker engine for the services (see [OpenTOSCA Ecosystem]([[docsref:/integrations-services/opentosca-ecosystem]])). |
+| Services reach Camunda        | The **Host IP** in the **Low-Code Endpoints** tab of the [Configuration]([[docsref:/customization/configuration]]) (or `VITE_HOST_IP`). It replaces `localhost` in the Winery and Camunda addresses that are passed to the OpenTOSCA Container and the deployed services, so it must be an address that the containers can reach, not `localhost`. |
+
+The [Docker setup in Custom Operations]([[docsref:/customization/custom-operations#prerequisites]]) and [Local Development]([[docsref:/development/local-development]]) describe how to start these services.
+
+## Step 1: Add a custom operator
+
+1. Open the **Custom Operators** category of the palette and drag a **Custom Classical Operator** or a **Custom Quantum Operator** onto the canvas.
+2. New custom operators have no ports. Right-click the operator to add them:
+   - **Custom Classical Operator**: **Add Classical Input**, **Add Classical Output**, **Remove Classical Input**, **Remove Classical Output**.
+   - **Custom Quantum Operator**: **Add Input ▸** and **Add Output ▸**, each with **Quantum** or **Classical**, and the matching **Remove** entries.
+3. Connect the data that the code needs to the classical inputs, for example **Number**, **Bit**, **Boolean** or **String** data nodes. Give each data node an **Identifier**; the identifier becomes the variable name in the workflow.
+4. Optionally rename the operator by clicking its label.
+
+Use the **Custom Classical Operator** for code that only processes classical data. The **Custom Quantum Operator** accepts both OpenQASM and Python implementations; with a Python implementation it is executed like a classical operator, as a service task.
+
+## Step 2: Attach the Python code
+
+Select the operator. The [Properties Panel]([[docsref:/components/properties-provider]]) shows the **Implementation** section:
+
+![Implementation section of a Custom Classical Operator with Python code]([[docsref:/assets/img/transformation-execution/python-implementation-panel.png]])
+
+1. Keep **Implementation file** selected. (**API connector** calls an HTTP service instead; see [Custom Operations]([[docsref:/customization/custom-operations]]).)
+2. Add the code in one of two ways:
+   - **Upload a file**: **Upload Python File** (Custom Classical Operator, accepts `.py`) or **Upload QASM File or Python File** (Custom Quantum Operator, accepts `.qasm` and `.py`). The file name is shown below the field, and the content is copied into **Implementation Content**.
+   - **Type or paste the code** into **Implementation Content**.
+3. Optionally add the Python dependencies (see [Requirements]([[docsref:/transformation-execution/python-implementations#requirements]])).
+
+The code is stored in the model. Saving the model with **Save Diagram** saves the code with it; the uploaded file itself isn't needed afterwards.
+
+### How Qonstruct recognizes Python
+
+The language of the implementation decides whether the model can still be transformed into OpenQASM:
+
+- An uploaded `.py` file is Python, an uploaded `.qasm` file is OpenQASM.
+- Typed code is recognized by its content. It is OpenQASM if a line starts with `OPENQASM`, `qreg`, `creg`, `qubit` or `include "`. It is Python if it contains an `@input` or `@output` annotation, or a line that starts with `import`, `from … import`, `def` or `class`.
+- If the code doesn't tell, the previous language is kept. A Custom Classical Operator defaults to Python, a Custom Quantum Operator to OpenQASM.
+
+Start Python code with its `# @input` and `# @output` annotations, then it is always recognized.
+
+## Writing the code
+
+The backend embeds your code into a generated service. The service reads the inputs from the workflow, runs your code, and writes the outputs back. You declare which variables are inputs and outputs with comment annotations.
+
+### Inputs and outputs
+
+```python
+# @input a, b
+# @output c
+import math
+
+c = math.hypot(a, b)
+```
+
+| Annotation                               | Meaning                                                                                                                         |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `# @input a, b`                          | Declares required inputs. The variables `a` and `b` are set before your code runs. Names are separated by commas or spaces.    |
+| `# @output c`                            | Declares outputs. After your code has run, the values of these variables are written back to the workflow as process variables. |
+| `# @input` on the line before an assignment | Declares an input with a default value: `scale = 2` uses `2` if the workflow has no variable `scale`.                         |
+| `x = compute()  # @output` (inline)      | Declares the assigned variable as an output.                                                                                    |
+
+The `#` can be left out at the start of a line (`@input a`); the backend turns such lines into comments. An annotation without names must belong to an assignment of a single top-level variable.
+
+A longer example with a default value, an inline output and a third-party package:
+
+```python
+import numpy as np
+
+# @input data
+# @input
+scale = 2
+
+result = (np.array(data) * scale).tolist()  # @output
+```
+
+### How inputs get their values
+
+Inputs are process variables of the workflow. The backend provides them in this order:
+
+1. **Data nodes connected to the operator.** The value of each connected data node is written to a process variable named after the node's **Identifier**. An input is matched by name: an edge from the data node with identifier `a` provides the input `a`. If the identifier doesn't match any input, the edge provides the input at the same position as the operator port (first port → first declared input).
+2. **Outputs of other Python implementations.** Every `@output` of another Python operator in the model is a process variable with the same name. Declare an input with that name to use it.
+3. **Start form.** Required inputs that are provided neither way are added as text fields to the start form of the workflow and must be entered when the process is started.
+
+### Code rules and data types
+
+- Your code runs inside a function of the generated service. Imports, helper functions and classes work as usual. Don't use `return` at the top level of your code.
+- Every declared output must be assigned. Otherwise the task fails with `Output variables were not set: <names>`.
+- Values from Camunda arrive as Python values: numbers as `int` or `float`, booleans as `bool`, strings as `str`. JSON variables are parsed, and file variables are read as text.
+- Outputs are converted back: `bool`, `int`, `float` and `None` keep their type, NumPy arrays and scalars are converted with `tolist()`, other objects are stored as JSON strings. Strings longer than 4,000 characters are stored as a file variable, because Camunda limits the length of string variables.
+- If your code raises an exception, the task is reported as failed to Camunda with the error message and stack trace, and no retries.
+
+### Requirements
+
+The **Upload Requirements File** field (accepts `.txt`, for example a `requirements.txt`) and the **Requirements** text field take the Python dependencies of the implementation, one per line in pip syntax:
+
+```text
+numpy==1.26.4
+qiskit>=1.0
+scikit-learn
+```
+
+[Validation]([[docsref:/transformation-execution/validation]]) checks every line. Empty lines, comments (`#`), pip options (lines starting with `-`) and direct references (URLs, `name @ url`) are skipped. Any other line that isn't a valid requirement is an error that blocks the transformation:
+
+```text
+"Hypotenuse" (hypotenu): requirements line 1 "numpy=1.26" is not a valid requirement.
+```
+
+The generated service installs its packages from the `import` statements of your code: the backend collects every imported module that isn't part of the Python standard library and adds `requests`, which the service itself needs. Common module names are mapped to their package names, for example `sklearn` → `scikit-learn`, `cv2` → `opencv-python`, `yaml` → `pyyaml`, `PIL` → `pillow`, `bs4` → `beautifulsoup4` and `dateutil` → `python-dateutil`. Version pins from the **Requirements** field aren't applied to the generated service.
+
+## Step 3: Transform the model into a workflow
+
+1. Click **Model Transformation**.
+2. The **Validation** dialog opens. Fix all errors and click **Continue**.
+3. In **Send Request To Low-Code Backend**, the **Compilation Target** is set to **Workflow**. **OpenQASM3** is disabled with the note **(not available, Python implementation present)**, and the dialog explains why:
+
+   ![Send Request dialog with Workflow as the only available target]([[docsref:/assets/img/transformation-execution/send-request-python.png]])
+
+4. Click **Send** and wait for the message `Result for model <id> is available.`
+
+See [Model Transformation]([[docsref:/transformation-execution/model-transformation]]) for the details of the request and the polling.
+
+## How the model becomes a workflow
+
+For the workflow target, the backend builds a BPMN 2.0 process for Camunda 7 with the process ID `Process_workflow_process_no_placeholder` (`Process_workflow_process_contains_placeholder` if the model has placeholders):
+
+| Model element                      | BPMN element                                                                                                                                                                       |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Start                              | A start event with a form. It asks for the IP address of the host (**IP Address**) and the ports of Qunicorn, the low-code backend and the QHAna plugins (defaults `8080`, `8000`, `5005`), plus a field for every required Python input that the model doesn't provide. |
+| Data node (Number, Bit, Boolean, String) | A service task named `<identifier> = <value>` that sets the process variable, for example `a = 3`.                                                                         |
+| Python implementation              | An external service task with the ID `Task_<node id>_python_service` and the topic `leqo_python_<node id>`. The task is named after the node ID. It refers to the deployment model of its service in Winery (`opentosca:deploymentModelUrl`). |
+| Quantum parts                      | Tasks that compile and execute the circuits, as described in [Quantum Low-Code Backend]([[docsref:/integrations-services/quantum-low-code-backend]]).                              |
+| End                                | A user task **Analyze Results** that shows every Python output as a read-only form field, followed by the end event.                                                              |
+
+Python operators can also be placed inside a **Repeat** block. The loop body then runs as a sequence of service tasks, repeated while the condition of the **Repeat** block holds. Inside loops, only Python implementations and API connectors are supported.
+
+In addition, the backend generates one **service deployment model** per Python implementation, a ZIP named `Task_<node id>_python_service.zip`:
+
+```text
+Task_hypotenuse_python_service.zip
+├── Dockerfile        (python:3.12-slim, installs requirements.txt, sets CAMUNDA_TOPIC)
+└── service.zip
+    ├── service.py        polling service with your code embedded
+    └── requirements.txt  packages detected from your imports, plus requests
+```
+
+The service polls Camunda for external tasks of its topic every 3 seconds, runs your code with the task variables and completes the task with the output variables.
+
+If the code isn't valid Python, or an annotation is invalid, the backend can't generate the service and the transformation fails, for example with `Python implementation is not valid python code: …`, `Line <n>: '<name>' is not a valid variable name for @input` or `Line <n>: @input without variable names must be attached to an assignment of a single top-level variable`. The transformation is then listed with the status `failed` in the History.
+
+## Step 4: Deploy the workflow
+
+1. Click **History** in the toolbar and open the **Execution** tab.
+2. Find the transformation. When the model file has been loaded, the **Execute** column shows **Deploy Workflow** for workflow results.
+3. Click **Deploy Workflow**.
+
+Qonstruct then performs these steps in the browser:
+
+| Step | What happens                                                                                                                                                                                                                                               |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | Downloads the model file and the BPMN workflow from the backend.                                                                                                                                                                                           |
+| 2    | If the result has QRMs, uploads them to the GitHub repository from the configuration, under `qrms_uploads/<id>/`.                                                                                                                                          |
+| 3    | If the result has service deployment models, creates one service template per service in Winery, in the namespace `http://quantil.org/quantme/pull`, with a Docker container node type and the `service.zip` as deployment artifact.                         |
+| 4    | For every service task with a deployment model: uploads the CSAR from Winery to the OpenTOSCA Container (message `Deploying service <name>.csar to the OpenTOSCA Container`), creates a service instance with a new Camunda topic, and binds the task to it. |
+| 5    | Deploys the workflow to Camunda as deployment `process-workflow` (message `Deployment of workflow started`).                                                                                                                                               |
+
+When the deployment succeeds, the message **Workflow is deployed at Camunda** appears with a link to the Camunda Tasklist. Creating the service instances can take several minutes, because the OpenTOSCA Container builds and starts a Docker container for each service.
+
+If a service can't be deployed, the message `Service deployment failed: <message>` appears, for example `Unable to upload <name>.csar to the OpenTOSCA Container` or `Unable to create a service instance for <name>.csar`. The workflow is deployed anyway, but its Python tasks have no service and wait forever. If Camunda can't be reached, the message `Error while executing post to deploy workflow:` appears.
+
+## Step 5: Run the workflow in Camunda
+
+1. Open the Camunda Tasklist with the link in the message, or at `<Camunda address>/camunda/app/tasklist/default`. The Camunda 7 example user is `demo` with the password `demo`.
+2. Click **Start process** and select `Process_workflow_process_no_placeholder`.
+3. Fill in the start form: the IP address of the host and, if your code has inputs that the model doesn't provide, their values. Start the process.
+4. The service picks up the Python task, runs your code and completes it. The process continues with the next task.
+5. Open the **Analyze Results** task in the Tasklist to see the outputs. You can also inspect the process variables in the Camunda **Cockpit**.
+
+## Complete example
+
+This example computes the hypotenuse of a right triangle with the sides `3` and `4` in Python. It uses a **Custom Classical Operator** named **Hypotenuse** with two classical inputs and one output, and two **Number** data nodes with the identifiers `a` and `b`.
+
+![Example model: two Number nodes connected to the Hypotenuse operator]([[docsref:/assets/img/transformation-execution/python-model-canvas.png]])
+
+The implementation of **Hypotenuse**:
+
+```python
+# @input a, b
+# @output c
+import math
+
+c = math.hypot(a, b)
+```
+
+To try it, save the following model as `hypotenuse.json` and open it with **Open Diagram ▾ → Open Diagram**:
+
+```json
+{
+  "metadata": {
+    "version": "1.0.0",
+    "name": "Python Hypotenuse",
+    "description": "Computes the hypotenuse of a right triangle in a Custom Classical Operator implemented in Python.",
+    "author": "",
+    "containsPlaceholder": false
+  },
+  "nodes": [
+    {
+      "id": "number-a",
+      "type": "dataTypeNode",
+      "position": { "x": 0, "y": 0 },
+      "data": {
+        "label": "Number",
+        "dataType": "number",
+        "value": "3",
+        "outputIdentifier": "a",
+        "inputs": [],
+        "outputs": [{ "identifier": "a", "size": "", "type": "classical" }],
+        "children": [],
+        "identifiers": [],
+        "inputTypes": [],
+        "outputTypes": ["number"],
+        "completionGuaranteed": true,
+        "compactOptions": [true, false],
+        "icon": "PaletteIcon_Number.png",
+        "description": "Integer value (whole number) or floating-point number (decimal)."
+      }
+    },
+    {
+      "id": "number-b",
+      "type": "dataTypeNode",
+      "position": { "x": 0, "y": 360 },
+      "data": {
+        "label": "Number",
+        "dataType": "number",
+        "value": "4",
+        "outputIdentifier": "b",
+        "inputs": [],
+        "outputs": [{ "identifier": "b", "size": "", "type": "classical" }],
+        "children": [],
+        "identifiers": [],
+        "inputTypes": [],
+        "outputTypes": ["number"],
+        "completionGuaranteed": true,
+        "compactOptions": [true, false],
+        "icon": "PaletteIcon_Number.png",
+        "description": "Integer value (whole number) or floating-point number (decimal)."
+      }
+    },
+    {
+      "id": "hypotenuse",
+      "type": "classicalAlgorithmNode",
+      "position": { "x": 650, "y": 150 },
+      "data": {
+        "label": "Hypotenuse",
+        "inputs": [
+          { "id": "number-a", "edgeId": "edge-a", "outputIdentifier": "a", "targetHandle": "classicalHandleOperationInput0hypotenuse" },
+          { "id": "number-b", "edgeId": "edge-b", "outputIdentifier": "b", "targetHandle": "classicalHandleOperationInput1hypotenuse" }
+        ],
+        "outputs": [{ "identifier": "c", "size": "", "type": "classical" }],
+        "children": [],
+        "identifiers": [],
+        "numberClassicalInputs": 2,
+        "numberClassicalOutputs": 1,
+        "inputTypes": ["number", "number"],
+        "outputTypes": ["any"],
+        "implementationMode": "file",
+        "implementation": "# @input a, b\n# @output c\nimport math\n\nc = math.hypot(a, b)\n",
+        "implementationLanguage": "python",
+        "fileName": "hypotenuse.py",
+        "completionGuaranteed": true,
+        "compactOptions": [true, false],
+        "icon": "PaletteIcon_CustomClassicalOperator.png",
+        "description": "Encapsulates a reusable classical computation defined by the user."
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-a",
+      "source": "number-a",
+      "sourceHandle": "classicalHandleDataTypeOutput0number-a",
+      "target": "hypotenuse",
+      "targetHandle": "classicalHandleOperationInput0hypotenuse",
+      "type": "classicalEdge",
+      "markerEnd": { "type": "arrowclosed", "width": 20, "height": 20, "color": "#F5A843" }
+    },
+    {
+      "id": "edge-b",
+      "source": "number-b",
+      "sourceHandle": "classicalHandleDataTypeOutput0number-b",
+      "target": "hypotenuse",
+      "targetHandle": "classicalHandleOperationInput1hypotenuse",
+      "type": "classicalEdge",
+      "markerEnd": { "type": "arrowclosed", "width": 20, "height": 20, "color": "#F5A843" }
+    }
+  ],
+  "viewport": { "x": 100, "y": 100, "zoom": 0.8 }
+}
+```
+
+Then:
+
+1. Click **Model Transformation**. The **Validation** dialog shows **No issues found. You can continue.** Click **Continue**.
+2. **Workflow** is preselected. Click **Send** and wait for `Result for model <id> is available.`
+3. Open **History → Execution** and click **Deploy Workflow** on the new entry.
+4. In the Camunda Tasklist, start `Process_workflow_process_no_placeholder` and enter the IP address in the start form.
+
+The generated workflow has these tasks:
+
+| Task                                  | Type                                     |
+| ------------------------------------- | ---------------------------------------- |
+| `a = 3`                               | Service task (sets the variable `a`)     |
+| `b = 4`                               | Service task (sets the variable `b`)     |
+| `hypotenuse`                          | External task, topic `leqo_python_hypotenuse`, executed by the generated service |
+| **Analyze Results**                   | User task showing the output `c`         |
+
+When the service has run, the **Analyze Results** task shows `c` = `5.0`.
+
+## Limitations
+
+- Python implementations always force the **Workflow** target. To get OpenQASM for the quantum part of a hybrid model, transform a copy of the model without the Python operators.
+- The generated services only work with Camunda 7. Deployment requires Winery, the OpenTOSCA Container and a Docker engine that can build the service images.
+- Package versions in the **Requirements** field are validated but not applied; the service installs the latest versions of the packages it detects in the imports.
+- Workflow results aren't shown graphically in Qonstruct. Open the BPMN file with **History → Result File → Open**, or view the deployed process in Camunda.
+
+## Related
+
+- [Custom Operations]([[docsref:/customization/custom-operations]]): API connectors and a Docker Compose setup for the workflow services.
+- [Hybrid Workflows with Python]([[docsref:/tutorials/hybrid-workflows-with-python]]): a step-by-step tutorial.
+- [Execution and History]([[docsref:/transformation-execution/execution-and-history]]): the History dialog and the execution of circuits.
+- [Camunda Engine]([[docsref:/integrations-services/camunda-engine]]) and [OpenTOSCA Ecosystem]([[docsref:/integrations-services/opentosca-ecosystem]]).

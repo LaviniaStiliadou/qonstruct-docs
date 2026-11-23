@@ -1,0 +1,21 @@
+const { openModeler, shot } = require('./lib.cjs')
+;(async () => {
+  const { browser, page } = await openModeler('')
+  // palette search
+  const s = page.getByPlaceholder('Search nodes...')
+  await s.fill('Fredkin')
+  await page.waitForTimeout(600)
+  await page.screenshot({ path: 'audit-search1.png', clip: {x:0,y:70,width:352,height:500} })
+  await s.fill('grover')
+  await page.waitForTimeout(600)
+  await page.screenshot({ path: 'audit-search2.png', clip: {x:0,y:70,width:352,height:700} })
+  // add Grover's Search Algorithm
+  await s.fill("Grover's Search")
+  await page.waitForTimeout(400)
+  await s.press('Enter')
+  await page.waitForTimeout(1200)
+  await page.screenshot({ path: 'audit-grover1.png' })
+  const inputs = await page.$$eval('.react-flow__node input', els => els.map(e => e.placeholder))
+  console.log(JSON.stringify(inputs))
+  await browser.close()
+})()

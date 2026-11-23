@@ -1,0 +1,67 @@
+---
+import { getVersionedDocsPath } from '@libs/path'
+
+const entryPoints = [
+  {
+    icon: 'book-half',
+    color: 'indigo',
+    title: 'New to Qonstruct?',
+    description: 'Follow the step-by-step tutorials and build your first quantum model in a few minutes.',
+    label: 'Start the tutorials',
+    href: getVersionedDocsPath('tutorials/your-first-quantum-model/')
+  },
+  {
+    icon: 'grid-fill',
+    color: 'teal',
+    title: 'Looking for an example?',
+    description: 'Open ready-made models for circuits, encodings, algorithms and hybrid workflows directly in the modeler.',
+    label: 'Browse the examples',
+    href: getVersionedDocsPath('examples/')
+  },
+  {
+    icon: 'sliders',
+    color: 'pink',
+    title: 'Want to extend Qonstruct?',
+    description: 'Configure services, create templates, add new nodes to the palette and implement custom operations.',
+    label: 'Customize Qonstruct',
+    href: getVersionedDocsPath('customization/configuration/')
+  }
+]
+---
+
+<section class="container-xxl bd-gutter pb-5" aria-label="Where to start">
+  <div class="row g-4">
+    {
+      entryPoints.map((entryPoint) => (
+        <div class="col-md-4">
+          <a class="bd-entry-point d-block h-100 p-4 border rounded-3 text-decoration-none" href={entryPoint.href}>
+            <svg class="bi fs-3 mb-3" style={`color: var(--bs-${entryPoint.color});`} aria-hidden="true">
+              <use xlink:href={`#${entryPoint.icon}`} />
+            </svg>
+            <h2 class="h5 text-body-emphasis">{entryPoint.title}</h2>
+            <p class="text-body-secondary">{entryPoint.description}</p>
+            <span class="fw-semibold">{entryPoint.label} &rarr;</span>
+          </a>
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .bd-entry-point {
+    color: var(--bs-body-color);
+    transition: border-color 0.15s ease-in-out, transform 0.15s ease-in-out;
+  }
+
+  .bd-entry-point:hover,
+  .bd-entry-point:focus {
+    border-color: var(--bs-primary) !important;
+    transform: translateY(-2px);
+  }
+
+  .bd-entry-point .bi {
+    width: 2rem;
+    height: 2rem;
+  }
+</style>

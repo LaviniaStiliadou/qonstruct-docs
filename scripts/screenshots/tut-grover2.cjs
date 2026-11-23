@@ -1,0 +1,11 @@
+const { shot } = require('./lib.cjs')
+const { open } = require('./tut-common.cjs')
+;(async () => {
+  const { browser, page } = await open('?model=model_l')
+  await page.locator('button:has-text("←")').first().click()
+  await page.locator('button:has-text("→")').last().click()
+  await page.waitForTimeout(600)
+  await page.locator('.react-flow__controls-fitview').click(); await page.waitForTimeout(800)
+  await shot(page, 'tutorials/grover-circuit-level', { clip: { x: 80, y: 362, width: 1760, height: 355 } })
+  await browser.close()
+})()

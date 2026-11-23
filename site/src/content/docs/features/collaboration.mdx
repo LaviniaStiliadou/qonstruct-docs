@@ -1,0 +1,78 @@
+---
+title: Collaboration
+description: Edit a model together with other users in real time with the Qonstruct Collaboration Mode.
+toc: true
+---
+
+## Overview
+
+With the Collaboration Mode, several users work on the same model at the same time. Every change to nodes and edges is transferred to all connected users immediately, and each user sees where the others are working on the canvas.
+
+The collaboration is based on [Yjs](https://yjs.dev), a library for shared editing, and a [Hocuspocus](https://tiptap.dev/docs/hocuspocus/introduction) server that distributes the changes between the connected browsers.
+
+## Prerequisites
+
+The collaboration server must be running on port `1234`.
+
+- **With Docker Compose**: the service `backend` in the `docker-compose.yml` of the modeler starts the collaboration server and publishes port `1234`:
+
+  ```bash
+  docker compose up -d backend
+  ```
+
+- **Without Docker**: the server is in the `backend` folder of the modeler repository:
+
+  ```bash
+  cd backend
+  npm install
+  npm run dev
+  ```
+
+The modeler connects to the server at `ws://127.0.0.1:1234`. Collaboration therefore works when the browsers run on the same machine as the server, or when port `1234` is forwarded to each user's machine.
+
+## Enabling the Collaboration Mode
+
+1. Open the **Experience Mode** panel in the top-left corner of the canvas.
+2. Set **Collaboration Mode** to *On*.
+3. Qonstruct assigns you a random user name and a color. Change the name in the text field next to the switch so that the others can recognize you.
+
+![Collaboration Mode in the Experience Mode panel]([[docsref:/assets/img/features/collaboration-experience-mode.png]])
+
+Alternatively, use the **Collaboration Mode** checkbox and the **User Name** field on the **Editor** tab of the [Configuration]([[docsref:/customization/configuration]]) dialog.
+
+When you turn the Collaboration Mode on, your canvas is replaced by the shared model of the room. If nobody has worked in the room yet, the canvas is empty. To share an existing model, save it first, turn on the Collaboration Mode, and then open the model with **Open Diagram**. It is then transferred to all connected users.
+
+When you turn the Collaboration Mode off, your cursor is removed for the others and your user name is reset. The model stays on your canvas, but later changes are no longer synchronized.
+
+## Working together
+
+While the Collaboration Mode is on, two panels appear at the bottom of the canvas:
+
+- **Room** and **Users** show the room and the number of connected users.
+- **Collaboration History** lists the changes of all users, for example "Bob added node Grover's Algorithm", "removed node", "connected A → B" or "removed edge". Your own changes are marked with **Me**.
+
+![User count and Collaboration History panels]([[docsref:/assets/img/features/collaboration-panels.png]])
+
+### User awareness
+
+- **Cursors**: as soon as more than one user is connected, the mouse position of each user is shown on the canvas as a colored dot with the user name. Your own cursor is labeled **Me**.
+- **Selection locks**: nodes that another user has selected are locked on your canvas. You can still select them and view their properties, but you can't move them until the other user deselects them. Coordinate with the others before you edit a node that someone else is working on.
+- **Experience level**: the experience level of each user is shared. If Explorers and Pioneers work together, some nodes show both names, for example "P: Measurement / E: Readout the Result", so that everybody can follow. See [Experience Mode]([[docsref:/features/experience-mode]]).
+
+## What is synchronized
+
+| Synchronized                                                   | Not synchronized                                                   |
+| -------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Nodes, including their position and properties                 | The selection and the zoom and pan position of each user            |
+| Edges                                                          | The model information (name, version, author, description)         |
+| The collaboration history                                      | Experience Mode settings, configuration and the History dialog     |
+| Cursors, user names, selections and experience levels          | Results of transformations and executions                          |
+
+Changes are synchronized immediately, there is no explicit save or commit step. To keep a version of the shared model, save it with **Save Diagram**.
+
+## Limitations
+
+- **Single shared room**: all users who connect to the same server work on the same model. The room panel shows the name "demo". There is currently no way to create or choose separate rooms.
+- **No persistence**: the server keeps the shared model in memory only. When the server restarts, the shared model and the collaboration history are lost. Save the model regularly.
+- **No authentication**: the server doesn't check who connects. Run it only in a trusted network.
+- **Fixed server address**: the server address can't be changed in the Configuration dialog.

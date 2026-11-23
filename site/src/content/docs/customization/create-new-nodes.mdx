@@ -6,7 +6,7 @@ toc: true
 
 ## Overview
 
-A custom template is a model that you saved for reuse. It appears in the palette under **Templates → User Templates**, next to the standard templates. When you drag it onto the canvas, its nodes and connections are added as a complete model, which you can then adapt.
+A custom template is a model that you saved for reuse. It appears in the palette under **Templates → User Templates**, next to the standard templates. When you drag it onto the canvas, it **replaces the current model** with its nodes and connections, which you can then adapt.
 
 Use custom templates for building blocks you need often, such as a state preparation followed by a fixed sequence of gates, or a complete algorithm configured for your problem.
 
@@ -17,7 +17,7 @@ Use custom templates for building blocks you need often, such as a state prepara
 3. Enter a **name** and a **description**. They become the name and the description of the template in the palette. You can also set a version and an author.
 4. In the toolbar, open the **Save Diagram** menu and choose **Save as Template**.
 
-The template is added to the palette immediately under **Templates → User Templates**. It stores the nodes, the connections, the viewport and the metadata of the model.
+The template is added to the palette immediately under **Templates → User Templates**. No confirmation message is shown. It stores the nodes, the connections, the viewport and the metadata of the model, and gets the label `Custom Template-<timestamp>`.
 
 > **Note:** Templates are saved in the local storage of your browser. They are available in every model you open in this browser, but not in other browsers or on other computers. To share them, export them as described below.
 
@@ -25,14 +25,33 @@ The template is added to the palette immediately under **Templates → User Temp
 
 Drag the template from **Templates → User Templates** onto the canvas, like any other element.
 
+> **Warning:** Dropping a template replaces the model on the canvas. Save the current model first if you want to keep it.
+
+## Built-in templates
+
+The palette category **Templates** (**Standard Templates** once you have saved your own) contains these predefined models. Like user templates, they replace the canvas when you drop them.
+
+| Template | Content | Shown with Completion Guaranteed = Yes |
+| -------- | ------- | -------------------------------------- |
+| **Grover's Algorithm** | Two Numbers, Prepare State, a Repeat with oracle and diffusion operator, and a Measurement | No |
+| **Hadamard Test (Real Part)** | Qubit Circuit, Prepare State, two H gates, a CNOT and a Measurement | Yes |
+| **Hadamard Test (Imaginary Part)** | As the real part, plus an SDG gate | Yes |
+| **SWAP Test** | Qubit Circuit, two Prepare State blocks, two H gates, a CSWAP and a Measurement | Yes |
+| **QAOA** | Number, two Arrays, a Repeat with QAOA operator and optimizer, and a Measurement | No |
+| **Quantum K-Means** | A Quantum Clustering element with its File and Number inputs | Yes |
+
+The Grover's Algorithm and QAOA templates only appear after you set **Completion Guaranteed** to **No** in the [Experience Mode]([[docsref:/features/experience-mode#completion-guaranteed]]). The Quantum K-Means template contains placeholders, so it can only be transformed into a workflow.
+
+More complete models are available as [Examples]([[docsref:/examples]]).
+
 ## Managing templates
 
-Click **Manage Templates** in the toolbar to open the **Manage User Templates** dialog. There you can:
+Click **Template Library** in the toolbar (tooltip **Manage Templates**) to open the **Manage User Templates** dialog. There you can:
 
 | Action      | Description                                                                                         |
 | ----------- | --------------------------------------------------------------------------------------------------- |
-| Search      | Filter the templates by name.                                                                       |
-| Edit        | Change the **name**, **author** and **description** of a template.                                  |
+| Search      | Filter the templates by name or description.                                                        |
+| Edit        | Change the **name**, **author** and **description** of a template. They are also updated in the template's model metadata. |
 | Icon        | Upload an image to use as the palette icon of the template.                                          |
 | **Export**  | Download the template as `template_<id>.json`, for example to share it or keep it in a repository. |
 | **Delete**  | Remove the template.                                                                                 |

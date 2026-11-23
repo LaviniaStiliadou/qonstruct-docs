@@ -1,0 +1,12 @@
+const { chromium } = require('playwright-core')
+const { browserOptions } = require('./lib.cjs')
+;(async () => {
+  const browser = await chromium.launch({ ...browserOptions, headless: true })
+  const page = await browser.newPage({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1 })
+  page.on('console', m => { if (m.type() === 'error') console.log('console:', m.text().slice(0, 150)) })
+  await page.goto(process.argv[2], { waitUntil: 'networkidle', timeout: 60000 })
+  await page.waitForTimeout(3000)
+  await page.screenshot({ path: process.argv[3] })
+  console.log(await page.title())
+  await browser.close()
+})()

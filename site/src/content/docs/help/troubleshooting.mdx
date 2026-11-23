@@ -1,0 +1,229 @@
+---
+title: Troubleshooting
+description: Symptoms, causes and fixes for common problems with modeling, transformation, execution and the connected services.
+toc: true
+---
+
+## Overview
+
+This page lists common problems in Qonstruct. Each entry describes the symptom, the cause and how to fix it. Messages are quoted as they appear in the modeler. For general questions, see the [FAQ]([[docsref:/help/faq]]).
+
+Most service addresses can be changed in the **Configuration** dialog, but these changes are lost on reload. If a fix works only until the next reload, set the matching `VITE_` variable in `.env` and restart the modeler. See [Configuration]([[docsref:/customization/configuration]]).
+
+## Modeling
+
+### A connection is rejected
+
+| Message | Cause | Fix |
+| ------- | ----- | --- |
+| **Cannot connect classical output to quantum input** (or the other way round) | Classical and quantum ports can't be connected. | Connect classical (orange) ports with classical ports, and quantum (blue) ports with quantum ports. Use an encoding to turn a classical value into a quantum state, and a Measurement to get a classical result. |
+| **Cycles are not allowed, since the quantum output of an operation cannot be fed back as the input to a previous operation.** | The edge would create a loop. | Model repetition with the **Repeat** container. |
+| **Type mismatch: ... connection rejected** | The data type of the output doesn't fit the input, for example a Number into an input that expects an array. | Use a data node of the expected type. |
+| **Cannot connect: type "..." does not match locked type "..."** | Another input of the node already fixed the data type. | Connect values of the same type to all inputs of the node. |
+| **A qubit cannot be split into smaller units** | A Qubit Circuit was connected to a Splitter. | Split a **Qubit Array** instead. |
+| No message, the edge just doesn't appear | A quantum output is already connected (quantum states can't be copied), the input already has an edge, or a non-array value was connected to Angle, Amplitude or Matrix Encoding or Schmidt Decomposition. | Remove the existing edge first, or connect an **Array**. |
+
+See [Modeling Language]([[docsref:/getting-started/modeling-language#connections]]).
+
+### Blocks are missing from the palette, or nodes disappeared from the canvas
+
+**Cause:** **Completion Guaranteed** is **Yes** (the default) or **Compact Visualization** doesn't match the block. Both settings filter the palette and hide matching nodes on the canvas.
+
+**Fix:** In the Experience Mode panel, set **Completion Guaranteed** to **No**, or switch **Compact Visualization**. If a domain profile is selected, select **None** to get the standard palette back. See [Experience Mode]([[docsref:/features/experience-mode]]).
+
+### My model was replaced
+
+**Cause:** Dropping a template, **Open Diagram**, **Open OpenQASM**, **Open Pattern Solution**, **↙ Apply to Canvas**, selecting an algorithm in **Algorithm Detection**, and switching on **Collaboration Mode** all replace the model on the canvas.
+
+**Fix:** Save the model with **Save Diagram** before these actions. For some of them, **Ctrl + Z** restores the previous model.
+
+### My settings are gone after a reload
+
+**Cause:** Only user templates, domain profiles and the automatic connection settings are stored in the browser. Endpoints, tokens and the Experience Mode settings are reset.
+
+**Fix:** Put endpoints and tokens into `.env`. See [Configuration]([[docsref:/customization/configuration]]).
+
+## Validation
+
+### Continue is disabled in the Validation dialog
+
+**Cause:** The model has at least one error. Warnings don't block, errors do.
+
+**Fix:** Read the **Description** of each error and use the **Node ID** to find the node (select a node to see its ID in the Properties panel). Common errors:
+
+| Message | Fix |
+| ------- | --- |
+| `Node "<id>" needs a size value.` | Enter the **Size** of the Qubit Array or Prepare State. |
+| `Node "<id>" has no classical data input connected.` | Connect a data node to the encoding. |
+| `Node "<id>" is missing an implementation for custom encoding.` | Add an implementation in the Properties panel, or choose another encoding. |
+| `Invalid outputIdentifier "<x>" (cannot start with a number).` | Rename the output identifier. |
+| `Duplicate outputIdentifier "<x>" already used by node "<id>".` | Use a unique output identifier. |
+| `Node "<l>" requires 2 input(s), but only 1 connected.` | Connect all inputs of the node. |
+| `Indices of measurement node "<id>" can only contain numbers separated by commas.` | Enter indices such as `0,1`. |
+| `Grover marked states exceed the 3-qubit range (0-7).` | Use marked states between 0 and 2ⁿ − 1, or increase the number of qubits. |
+| `Required input "<p>" is not connected.` | Connect the required input of the ML element. |
+
+See [Validation]([[docsref:/transformation-execution/validation]]) for all messages.
+
+### Warning: no gate has a path to a measurement
+
+**Message:** **No gate node in the model has a path to a measurement node. Executing this flow will not produce meaningful results.**
+
+**Fix:** Add a **Measurement** at the end of the circuit. You can still continue, for example to look at the state in the Math Mode.
+
+### A file input can't be checked
+
+**Message:** `File for input "<p>" of "<node>" could not be retrieved (network or CORS error), so its content was not checked.`
+
+**Cause:** The URL of a **File** node can't be downloaded from the browser, often because the server doesn't allow cross-origin requests.
+
+**Fix:** This is a warning, so you can continue. If the file must be checked, host it on a server that allows CORS, for example as a raw GitHub file.
+
+## Transformation
+
+### OpenQASM3 is greyed out
+
+**Cause:** The option shows the reason in brackets: **(not available, placeholder present)**, **(not available, Machine Learning, File or String node present)**, or **(not available, Python implementation present)**.
+
+**Fix:** Replace placeholders (values with letters) with concrete values, or remove the named nodes. Otherwise transform the model into a **Workflow**. See [Model Transformation]([[docsref:/transformation-execution/model-transformation]]).
+
+### Error during result generation
+
+**Message:** `Error during result generation for model <id>.`
+
+**Cause:** The low-code backend can't be reached, or it returned an error. The default address is `http://localhost:8000`.
+
+**Fix:**
+
+1. Check that the backend runs, for example with `docker compose ps` (service `leqo-backend`).
+2. Check the **Low-Code Backend Endpoint** in **Configuration → Low-Code Endpoints**, or `VITE_LOW_CODE_BACKEND` in `.env`.
+3. Make sure the backend allows requests from the address of the modeler (CORS). The browser console shows CORS errors.
+
+See [Quantum Low-Code Backend]([[docsref:/integrations-services/quantum-low-code-backend]]).
+
+### The transformation doesn't finish
+
+**Message:** `Max polling attempts for model <id> reached.`
+
+**Cause:** The modeler checks the status of the job every 10 seconds, at most 20 times (about 3 minutes). The message appears if the job is still running after that, or if it failed in the backend.
+
+**Fix:** Open **History → Execution** and click ↻ to see whether the job finished later or failed. Check the backend logs for errors. Large models or a busy backend take longer.
+
+### The Math Mode shows an error or stays empty
+
+**Symptoms:** **No QASM output available yet.**, `⚠ Backend error: <status>`, `⚠ Backend call failed`, or a timeout message in a circuit section.
+
+**Cause:** The Math Mode needs the low-code backend to compile the model on the canvas.
+
+**Fix:** Start the backend and click **↺ Refresh**. Without a backend you can still build circuits in the circuit editor (**+ Start a new circuit**). If the simulation shows **Too many qubits (N). A maximum of 16 is supported.**, reduce the circuit. See [Math Mode]([[docsref:/features/math-mode]]).
+
+### Show circuit level fails
+
+| Message | Fix |
+| ------- | --- |
+| **Compile the model first: the circuit of this block comes from the compiled OpenQASM.** | Start the low-code backend, or transform the model first. |
+| **This block contains a measurement and cannot be shown as gates.** | Blocks with a measurement can't be shown on circuit level. |
+| **This block compiles to no gates, there is no circuit to show.** | The block has no gates with its current settings. |
+| **Set the number of qubits (at least 2) first.** (Grover) | Enter the number of qubits and the marked states. |
+
+## Execution
+
+### No Execute button in the History
+
+**Cause:** The history is empty (**No history available**), the job failed (the column shows —), or the low-code backend can't be reached, so the list can't be loaded.
+
+**Fix:** Click ↻ to refresh. Check the backend as described under [Error during result generation](#error-during-result-generation).
+
+### The circuit doesn't run in Qunicorn
+
+| Symptom | Cause | Fix |
+| ------- | ----- | --- |
+| **Deploy** does nothing or fails | Qunicorn isn't reachable at the **Qunicorn Endpoint** (default `http://localhost:8080`). | Start Qunicorn and check the endpoint in the configuration. |
+| **Create** is disabled | No device or provider is set, or the circuit has 30 or more qubits on `aer_simulator`. | Enter a **Quantum Device** and select a **Provider**. For large circuits, choose another device. |
+| **Job encountered an error.** | The provider rejected the job, for example because of a missing or invalid **Access Token**. | Enter a valid token for the provider. The token is cleared each time you close the dialog. |
+| **Job did not finish in time.** | The job didn't finish within about 3 minutes, for example because of a long queue on a real device. | Try again later or use a simulator. |
+
+See [Qunicorn]([[docsref:/integrations-services/qunicorn]]).
+
+### The workflow isn't deployed
+
+| Message | Cause | Fix |
+| ------- | ----- | --- |
+| **Error while executing post to deploy workflow:** | Camunda isn't reachable at the **Camunda 7 Endpoint** (default `http://localhost:8090/engine-rest`). | Start the Camunda engine and check the endpoint. |
+| `Service deployment failed: Unable to upload <name>.csar to the OpenTOSCA Container` | Winery or the OpenTOSCA Container isn't running, or they can't reach each other. | Start the OpenTOSCA services. Set `PUBLIC_HOSTNAME` in `.env` and the **Host IP** in the configuration to the IP address of your host, not `localhost`. |
+| `Service deployment failed: Unable to create a service instance for <name>.csar` | The container couldn't start the service. | Check the logs of the OpenTOSCA Container and the Docker-in-Docker service. |
+
+If service deployment fails, the workflow is still deployed, but its service tasks have no running service. See [Execution and History]([[docsref:/transformation-execution/execution-and-history]]) and [OpenTOSCA Ecosystem]([[docsref:/integrations-services/opentosca-ecosystem]]).
+
+## OpenQASM
+
+### Gates are missing after importing an OpenQASM file
+
+**Cause:** **Open OpenQASM** only imports `x`, `y`, `z`, `h`, `cx`, `ccx` and `swap` and measurements, and only the first register. Other gates are skipped without a message. The `OPENQASM` version line is ignored.
+
+**Fix:** Paste the code into the **QASM** tab and click **↙ Apply to Canvas**, which supports rotations, phase gates, controlled gates and `ctrl @` modifiers. Note that this path doesn't create Measurement nodes; add them afterwards. See [OpenQASM Import and Export]([[docsref:/features/openqasm-import-and-export]]).
+
+### The OpenQASM import fails
+
+**Message:** **Could not import the OpenQASM file. No qubit register found. ...**
+
+**Fix:** Declare the register as `qubit[N] name;` (OpenQASM 3) or `qreg name[N];` (OpenQASM 2). The single-qubit form `qubit q;` isn't recognized.
+
+### Apply to Canvas is disabled
+
+**Cause:** The QASM editor found problems, listed as **⚠ N problem(s)** below the code, for example `Unknown operation "<name>"` or `Qubit q[5] does not exist`.
+
+**Fix:** Click a problem to jump to its line and fix it. See [OpenQASM Editor]([[docsref:/features/openqasm-editor]]).
+
+## AI features and integrations
+
+### Algorithm Detection shows an error
+
+**Cause:** No OpenAI token is set, or the token is invalid.
+
+**Fix:** Set `VITE_OPENAI_TOKEN` in `.env` or the **OpenAI Token** in the configuration. Or click **Use Offline Processing** to choose from a fixed list of algorithms. See [AI-based Algorithm Selection]([[docsref:/features/ai-based-algorithm-selection]]).
+
+### Model Generation fails
+
+**Message:** `Failed to generate model: ...`
+
+**Cause:** The generation service isn't running. Model Generation always uses `http://localhost:3000`, independent of the configuration.
+
+**Fix:** Start the `api` and `worker` services (`docker compose up`) and set the LLM token (`MISTRAL_TOKEN`) in their `.env`. If the job shows **Prompt rejected**, rephrase the prompt so that it describes a quantum algorithm, circuit, workflow or program. See [AI Model Generation]([[docsref:/features/ai-model-generation]]).
+
+### Explain in the Math Mode shows "No Mistral API token found"
+
+**Cause:** The **✦ Explain** button only reads `VITE_MISTRAL_TOKEN` from the environment. The **Mistral Token** in the configuration dialog isn't used here.
+
+**Fix:** Set `VITE_MISTRAL_TOKEN` in `.env` and restart the modeler.
+
+### Download PDF fails in the Math Mode
+
+**Message:** `LaTeX compile error (<status>): ...` or **PDF export failed**.
+
+**Cause:** The external LaTeX service can't be reached, or it couldn't compile the document.
+
+**Fix:** Use **dirac_export.zip** instead and compile `main.tex` yourself, for example in Overleaf.
+
+### Upload to GitHub fails
+
+| Message | Fix |
+| ------- | --- |
+| **Upload failed. Credentials or repository fields incorrect.** | Check **Repository Owner**, **Repository Name**, **Branch** and **Token** in **Configuration → GitHub**. The token needs write access to the repository contents. |
+| **Upload failed. Check console.** | GitHub rejected the request. The browser console shows the reason. |
+
+### Pattern dialogs show no patterns
+
+**Symptoms:** **No patterns available.** or **No patterns with low-code solutions found.**
+
+**Cause:** The Pattern Atlas or the QC Atlas isn't running. The pattern dialogs use the local addresses `http://localhost:1977` and `http://localhost:6626`.
+
+**Fix:** Start the Pattern Atlas and QC Atlas services on these ports. See [Pattern Atlas]([[docsref:/integrations-services/pattern-atlas]]).
+
+### Collaboration doesn't connect
+
+**Symptom:** **Users:** stays at 1, or other users' changes don't appear.
+
+**Cause:** The modeler connects to the collaboration server at `ws://127.0.0.1:1234`, on the same computer as the browser. Users on other computers can't reach it directly.
+
+**Fix:** All users must reach the same collaboration server (`backend` service, port 1234) as `127.0.0.1:1234`, for example by forwarding local port 1234 to a shared server with an SSH tunnel. See [Collaboration]([[docsref:/features/collaboration]]).
