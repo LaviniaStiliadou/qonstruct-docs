@@ -7,11 +7,11 @@ const isDev = process.env.NODE_ENV === 'development'
 
 const site = isDev
   ? 'http://localhost:9001'
-  : 'https://laviniastiliadou.github.io/bootstrap'
+  : 'https://laviniastiliadou.github.io/qonstruct-docs'
 
 export default defineConfig({
   site,
-  base: '/bootstrap/',
+  base: '/qonstruct-docs/',
 
   build: {
     assets: `docs/${getConfig().docs_version}/assets`

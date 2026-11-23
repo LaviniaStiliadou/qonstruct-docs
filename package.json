@@ -3,11 +3,11 @@
   "description": "Documentation website for Qonstruct, a low-code environment for modeling quantum applications.",
   "version": "1.0.0",
   "private": true,
-  "homepage": "https://laviniastiliadou.github.io/bootstrap/",
+  "homepage": "https://laviniastiliadou.github.io/qonstruct-docs/",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/LaviniaStiliadou/bootstrap.git"
+    "url": "git+https://github.com/LaviniaStiliadou/qonstruct-docs.git"
   },
   "scripts": {
     "start": "npm run docs-serve",

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/LaviniaStiliadou/bootstrap/main/images/logo.png" alt="Qonstruct logo" width="160">
+  <img src="https://raw.githubusercontent.com/LaviniaStiliadou/qonstruct-docs/main/images/logo.png" alt="Qonstruct logo" width="160">
 </p>
 
 <h3 align="center">Qonstruct Docs</h3>
@@ -7,7 +7,7 @@
 <p align="center">
   Documentation for Qonstruct, a low-code environment for modeling and executing quantum applications.
   <br>
-  <a href="https://laviniastiliadou.github.io/bootstrap/"><strong>Read the docs »</strong></a>
+  <a href="https://laviniastiliadou.github.io/qonstruct-docs/"><strong>Read the docs »</strong></a>
   <br>
   <br>
   <a href="https://github.com/LEQO-Framework/low-code-modeler">Qonstruct modeler</a>

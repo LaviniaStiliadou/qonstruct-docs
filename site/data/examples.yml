@@ -3,17 +3,17 @@
   examples:
     - name: Empty Model
       description: 'Start with an empty quantum model and build your workflow from scratch.'
-      image: https://raw.githubusercontent.com/LaviniaStiliadou/bootstrap/main/images/empty-model.png
+      image: https://raw.githubusercontent.com/LaviniaStiliadou/qonstruct-docs/main/images/empty-model.png
       url: https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_a
 
     - name: Hello Quantum
       description: 'Build and run a minimal quantum circuit with qubits, gates, and measurement.'
-      image: https://raw.githubusercontent.com/LaviniaStiliadou/bootstrap/main/images/hello-quantum.png
+      image: https://raw.githubusercontent.com/LaviniaStiliadou/qonstruct-docs/main/images/hello-quantum.png
       url: https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_b
 
     - name: First Measurement
       description: 'Create a simple quantum circuit and observe the resulting measurement distribution.'
-      image: https://raw.githubusercontent.com/LaviniaStiliadou/bootstrap/main/images/first-measurement.png
+      image: https://raw.githubusercontent.com/LaviniaStiliadou/qonstruct-docs/main/images/first-measurement.png
       url: https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_c
 
 - category: Circuit-Level Examples
@@ -21,17 +21,17 @@
   examples:
     - name: Uniform Superposition
       description: 'Prepare 3 qubits in a uniform superposition of computational basis states.'
-      image: https://raw.githubusercontent.com/LaviniaStiliadou/bootstrap/main/images/uniform-superposition.png
+      image: https://raw.githubusercontent.com/LaviniaStiliadou/qonstruct-docs/main/images/uniform-superposition.png
       url: https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_d
 
     - name: Bell State — Φ+
       description: 'Build a two-qubit Bell state using a Hadamard gate and controlled operation.'
-      image: https://raw.githubusercontent.com/LaviniaStiliadou/bootstrap/main/images/bell-state.png
+      image: https://raw.githubusercontent.com/LaviniaStiliadou/qonstruct-docs/main/images/bell-state.png
       url: https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_e
 
     - name: GHZ State
       description: 'Create a multi-qubit GHZ state and explore entanglement.'
-      image: https://raw.githubusercontent.com/LaviniaStiliadou/bootstrap/main/images/ghz-state.png
+      image: https://raw.githubusercontent.com/LaviniaStiliadou/qonstruct-docs/main/images/ghz-state.png
       url: https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_f
 
 - category: Encoding Examples
@@ -39,22 +39,22 @@
   examples:
     - name: Basis Encoding
       description: 'Encode classical data into computational basis states.'
-      image: https://raw.githubusercontent.com/LaviniaStiliadou/bootstrap/main/images/basis-encoding.png
+      image: https://raw.githubusercontent.com/LaviniaStiliadou/qonstruct-docs/main/images/basis-encoding.png
       url: https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_h
 
     - name: Angle Encoding
       description: 'Encode classical numerical data into qubit rotation angles.'
-      image: https://raw.githubusercontent.com/LaviniaStiliadou/bootstrap/main/images/angle-encoding.png
+      image: https://raw.githubusercontent.com/LaviniaStiliadou/qonstruct-docs/main/images/angle-encoding.png
       url: https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_i
 
     - name: Amplitude Encoding
       description: 'Encode a normalized classical vector into the amplitudes of a quantum state.'
-      image: https://raw.githubusercontent.com/LaviniaStiliadou/bootstrap/main/images/amplitude-encoding.png
+      image: https://raw.githubusercontent.com/LaviniaStiliadou/qonstruct-docs/main/images/amplitude-encoding.png
       url: https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_j
     
     - name: Encode Value
       description: 'Encode a classical value into a quantum state using a high-level encoding block.'
-      image: https://raw.githubusercontent.com/LaviniaStiliadou/bootstrap/main/images/encode-value.png
+      image: https://raw.githubusercontent.com/LaviniaStiliadou/qonstruct-docs/main/images/encode-value.png
       url: https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_k
 
 
@@ -63,42 +63,42 @@
   examples:
     - name: Grover — Circuit Level
       description: 'Implement Grover search on the circuit-level.'
-      image: https://raw.githubusercontent.com/LaviniaStiliadou/bootstrap/main/images/grover-encode-value.png
+      image: https://raw.githubusercontent.com/LaviniaStiliadou/qonstruct-docs/main/images/grover-encode-value.png
       url: https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_l
 
     - name: Grover — Building Blocks
       description: 'Build Grover search from an oracle, diffuser, encoding, and other reusable building blocks.'
-      image: https://raw.githubusercontent.com/LaviniaStiliadou/bootstrap/main/images/grover-building-blocks.png
+      image: https://raw.githubusercontent.com/LaviniaStiliadou/qonstruct-docs/main/images/grover-building-blocks.png
       url: https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_m
 
     - name: Grover — Compact
       description: 'Build Grover search using the compact high-level Grover algorithm block.'
-      image: https://raw.githubusercontent.com/LaviniaStiliadou/bootstrap/main/images/grover-compact.png
+      image: https://raw.githubusercontent.com/LaviniaStiliadou/qonstruct-docs/main/images/grover-compact.png
       url: https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_n
 
     - name: Quantum Fourier Transform
       description: 'Build a circuit using the Quantum Fourier Transform.'
-      image: https://raw.githubusercontent.com/LaviniaStiliadou/bootstrap/main/images/quantum-fourier-transform.png
+      image: https://raw.githubusercontent.com/LaviniaStiliadou/qonstruct-docs/main/images/quantum-fourier-transform.png
       url: https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_o
    
     - name: Hadamard Test — Real Part
       description: 'Estimate the real part of a quantum operation using a Hadamard test.'
-      image: https://raw.githubusercontent.com/LaviniaStiliadou/bootstrap/main/images/hadamard-test-real-part.png
+      image: https://raw.githubusercontent.com/LaviniaStiliadou/qonstruct-docs/main/images/hadamard-test-real-part.png
       url: https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_p
 
     - name: Hadamard Test — Imaginary Part
       description: 'Estimate the imaginary part of a quantum operation using a Hadamard test.'
-      image: https://raw.githubusercontent.com/LaviniaStiliadou/bootstrap/main/images/hadamard-test-imaginary-part.png
+      image: https://raw.githubusercontent.com/LaviniaStiliadou/qonstruct-docs/main/images/hadamard-test-imaginary-part.png
       url: https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_q
 
     - name: SWAP Test
       description: 'Compare two quantum states using the SWAP test.'
-      image: https://raw.githubusercontent.com/LaviniaStiliadou/bootstrap/main/images/swap-test.png
+      image: https://raw.githubusercontent.com/LaviniaStiliadou/qonstruct-docs/main/images/swap-test.png
       url: https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_r
 
     - name: QAOA
       description: 'Ready-to-use QAOA model combining a parameterized quantum circuit with classical optimization.'
-      image: https://raw.githubusercontent.com/LaviniaStiliadou/bootstrap/main/images/qaoa-template.png
+      image: https://raw.githubusercontent.com/LaviniaStiliadou/qonstruct-docs/main/images/qaoa-template.png
       url: https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_s
 
 - category: Quantum Machine Learning
@@ -106,12 +106,12 @@
   examples:
     - name: Quantum Clustering
       description: 'Build a clustering model.'
-      image: https://raw.githubusercontent.com/LaviniaStiliadou/bootstrap/main/images/quantum-clustering.png
+      image: https://raw.githubusercontent.com/LaviniaStiliadou/qonstruct-docs/main/images/quantum-clustering.png
       url: https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_t
 
     - name: Classical Clustering
       description: 'Build a classical clustering model for comparison with the quantum approach.'
-      image: https://raw.githubusercontent.com/LaviniaStiliadou/bootstrap/main/images/classical-clustering.png
+      image: https://raw.githubusercontent.com/LaviniaStiliadou/qonstruct-docs/main/images/classical-clustering.png
       url: https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_u
 
 - category: Advanced Examples
@@ -119,20 +119,20 @@
   examples:
     - name: Multi-Controlled Gates
       description: 'Build a circuit using Toffoli, controlled-SWAP, and multi-controlled multi-target operations.'
-      image: https://raw.githubusercontent.com/LaviniaStiliadou/bootstrap/main/images/multi-controlled-gates.png
+      image: https://raw.githubusercontent.com/LaviniaStiliadou/qonstruct-docs/main/images/multi-controlled-gates.png
       url: https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_v
 
     - name: Quantum Arithmetic
       description: 'Build a model using quantum arithmetic and logical operations.'
-      image: https://raw.githubusercontent.com/LaviniaStiliadou/bootstrap/main/images/quantum-arithmetic.png
+      image: https://raw.githubusercontent.com/LaviniaStiliadou/qonstruct-docs/main/images/quantum-arithmetic.png
       url: https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_w
 
     - name: Conditional Quantum Model
       description: 'Use conditional logic to control a quantum circuit.'
-      image: https://raw.githubusercontent.com/LaviniaStiliadou/bootstrap/main/images/conditional-quantum-workflow.png
+      image: https://raw.githubusercontent.com/LaviniaStiliadou/qonstruct-docs/main/images/conditional-quantum-workflow.png
       url: https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_x
 
     - name: Custom Quantum Operator
       description: 'Create a reusable quantum operation from a custom low-code model.'
-      image: https://raw.githubusercontent.com/LaviniaStiliadou/bootstrap/main/images/custom-quantum-operator.png
+      image: https://raw.githubusercontent.com/LaviniaStiliadou/qonstruct-docs/main/images/custom-quantum-operator.png
       url: https://low-code-modeler.lavinia-stiliadou.workers.dev?model=model_y

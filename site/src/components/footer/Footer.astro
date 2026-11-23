@@ -10,7 +10,7 @@ import { getVersionedDocsPath } from '@libs/path'
       <div class="col-lg-3 mb-3">
         <a
           class="d-inline-flex align-items-center mb-2 text-body-emphasis text-decoration-none"
-          href="/bootstrap/"
+          href={import.meta.env.BASE_URL}
           aria-label="Qonstruct"
         >
           <LogoIcon class="d-block me-2" height={32} width={40} />
@@ -37,7 +37,7 @@ import { getVersionedDocsPath } from '@libs/path'
       <div class="col-6 col-lg-2 offset-lg-1 mb-3">
         <h5>Links</h5>
         <ul class="list-unstyled">
-          <li class="mb-2"><a href="/bootstrap/">Home</a></li>
+          <li class="mb-2"><a href={import.meta.env.BASE_URL}>Home</a></li>
           <li class="mb-2"><a href={getVersionedDocsPath('/')}>Docs</a></li>
           <li class="mb-2"><a href={getVersionedDocsPath('examples')}>Examples</a></li>
           <li class="mb-2"><a href={getVersionedDocsPath('blog')}>Blog</a></li>

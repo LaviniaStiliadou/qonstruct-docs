@@ -1,5 +1,5 @@
 title:                  "Qonstruct"
-baseURL:                "https://laviniastiliadou.github.io/bootstrap"
+baseURL:                "https://laviniastiliadou.github.io/qonstruct-docs"
 
 docsDir:                "site"
 
@@ -8,11 +8,11 @@ description:            "Qonstruct is a low-code environment for modeling quantu
 authors:                "IAAS, University of Stuttgart, and Qonstruct contributors"
 
 docs_version:           "1.0"
-repo:                   "https://github.com/LaviniaStiliadou/bootstrap"
+repo:                   "https://github.com/LaviniaStiliadou/qonstruct-docs"
 modeler_repo:           "https://github.com/LEQO-Framework/low-code-modeler"
 
 download:
-  dist_examples:        "https://github.com/LaviniaStiliadou/bootstrap/raw/3795afa8d8e1d5c8e5fdde77e3db6a28dd642b00/examples.zip"
+  dist_examples:        "https://github.com/LaviniaStiliadou/qonstruct-docs/raw/3795afa8d8e1d5c8e5fdde77e3db6a28dd642b00/examples.zip"
 
 anchors:
   min:                  2
