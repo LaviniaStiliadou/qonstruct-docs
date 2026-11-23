@@ -1,23 +1,17 @@
 ---
-import type { CollectionEntry } from 'astro:content'
 import { getConfig } from '@libs/config'
 import type { Layout } from '@libs/layout'
 import { getVersionedDocsPath } from '@libs/path'
 
 interface Props {
-  addedIn?: CollectionEntry<'docs'>['data']['added']
   layout: Layout
 }
 
-const { addedIn, layout } = Astro.props
-const { slug, version } = Astro.params
+const { slug } = Astro.params
 ---
 
 <li class="nav-item">
-  <a
-    class="nav-link py-2 px-0 px-lg-2"
-    href={Astro.url.pathname === '/' ? '/' : `/docs/${getConfig().docs_version}/${slug ?? ''}`}
-  >
+  <a class="nav-link py-2 px-0 px-lg-2" href={getVersionedDocsPath(slug ? `${slug}/` : '')}>
     v{getConfig().docs_version}
   </a>
 </li>

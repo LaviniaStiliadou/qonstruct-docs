@@ -1,5 +1,4 @@
 export declare global {
-  export const StackBlitzSDK: typeof import('@stackblitz/sdk').default
 
   /**
    * The `bootstrap` object is exposed to the global scope and also to the `window` object in the browser.

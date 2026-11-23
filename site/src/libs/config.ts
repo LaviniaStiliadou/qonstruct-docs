@@ -1,61 +1,30 @@
 import fs from 'node:fs'
 import { load as yamlLoad } from 'js-yaml'
 import { z } from 'zod'
-import { zPrefixedVersionSemver, zVersionMajorMinor, zVersionSemver } from './validation'
+import { zVersionMajorMinor } from './validation'
 
 // The config schema used to validate the config file content and ensure all values required by the site are valid.
 const configSchema = z.object({
-  algolia: z.object({
-    api_key: z.string(),
-    app_id: z.string(),
-    index_name: z.string()
-  }),
-  analytics: z.object({
-    fathom_site: z.string()
-  }),
   anchors: z.object({
     min: z.number(),
     max: z.number()
   }),
   authors: z.string(),
   baseURL: z.url(),
-  blog: z.url(),
-  cdn: z.object({
-    css: z.url(),
-    css_rtl: z.url(),
-    css_hash: z.string(),
-    css_rtl_hash: z.string(),
-    js: z.url(),
-    js_hash: z.string(),
-    js_bundle: z.url(),
-    js_bundle_hash: z.string(),
-    popper: z.url(),
-    popper_esm: z.url(),
-    popper_hash: z.string()
-  }),
-  current_version: zVersionSemver,
-  current_ruby_version: zVersionSemver,
   description: z.string(),
   docs_version: zVersionMajorMinor,
   docsDir: z.string(),
   download: z.object({
-    dist: z.url(),
-    dist_examples: z.url(),
-    source: z.url()
+    dist_examples: z.url()
   }),
-  github_org: z.url(),
-  icons: z.url(),
-  opencollective: z.url(),
+  modeler_repo: z.url(),
   repo: z.url(),
-  rfs_version: zPrefixedVersionSemver,
   subtitle: z.string(),
-  swag: z.url(),
   title: z.string(),
   toc: z.object({
     min: z.number(),
     max: z.number()
-  }),
-  x: z.string()
+  })
 })
 
 let config: Config | undefined

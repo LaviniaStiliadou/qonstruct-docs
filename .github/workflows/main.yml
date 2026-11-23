@@ -1,4 +1,4 @@
-name: Deploy Bootstrap Docs
+name: Deploy Docs
 
 on:
   push:
@@ -30,24 +30,10 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm install
-      
-      - name: Build Bootstrap assets
-        run: npm run dist
+        run: npm ci
 
-      # Build the actual Astro documentation site
       - name: Build documentation
         run: npm run docs-build
-
-      # Show exactly what will be deployed
-      - name: Inspect generated site
-        run: |
-          echo "=== Bootstrap assets ==="
-          find dist -maxdepth 2 -type f | sort | head -50
-
-          echo ""
-          echo "=== Documentation site ==="
-          find _site -type f | sort | head -200
 
       - name: Upload documentation site
         uses: actions/upload-pages-artifact@v3

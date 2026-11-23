@@ -1,8 +1,7 @@
 ---
-import type { CollectionEntry } from 'astro:content'
 import { getVersionedDocsPath } from '@libs/path'
 import type { Layout } from '@libs/layout'
-import BootstrapWhiteFillIcon from '@components/icons/BootstrapWhiteFillIcon.astro'
+import LogoIcon from '@components/icons/LogoIcon.astro'
 import GitHubIcon from '@components/icons/GitHubIcon.astro'
 import HamburgerIcon from '@components/icons/HamburgerIcon.astro'
 import LinkItem from '@components/header/LinkItem.astro'
@@ -10,12 +9,11 @@ import Versions from '@components/header/Versions.astro'
 import ThemeToggler from '@layouts/partials/ThemeToggler.astro'
 
 interface Props {
-  addedIn?: CollectionEntry<'docs'>['data']['added']
   layout: Layout
   title: string
 }
 
-const { addedIn, layout, title } = Astro.props
+const { layout, title } = Astro.props
 ---
 
 <header class="navbar navbar-expand-lg bd-navbar sticky-top">
@@ -65,7 +63,7 @@ const { addedIn, layout, title } = Astro.props
       href="/bootstrap/"
       aria-label="Qonstruct"
     >
-      <BootstrapWhiteFillIcon
+      <LogoIcon
         class="d-block my-1"
         height={32}
         width={40}
@@ -245,7 +243,6 @@ const { addedIn, layout, title } = Astro.props
           <!-- Versions -->
           <Versions
             layout={layout}
-            addedIn={addedIn}
           />
 
 

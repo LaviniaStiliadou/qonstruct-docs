@@ -34,13 +34,11 @@ Thumbs.db
 *.komodoproject
 
 # Folders to ignore
-/dist-sass/
-/js/coverage/
 /node_modules/
+/.link-checker/
 
 # Site
 /site/dist
 /site/node_modules
 /site/.astro
-/site/public/*
-!/site/public/images/
+/site/public

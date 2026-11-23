@@ -1,19 +1,11 @@
 import type { HTMLAttributes } from 'astro/types'
-import { getConfig } from '@libs/config'
 import { getVersionedDocsPath } from '@libs/path'
 
-export function getVersionedBsCssProps(direction: 'rtl' | undefined) {
-  let bsCssLinkHref = '/dist/css/bootstrap'
+// The Bootstrap CSS & JS bundles are copied from the `bootstrap` npm package to `/docs/${docs_version}/dist/` during
+// the build (see `copyBootstrap()` in `src/libs/astro.ts`).
 
-  if (direction === 'rtl') {
-    bsCssLinkHref = `${bsCssLinkHref}.rtl`
-  }
-
-  if (import.meta.env.PROD) {
-    bsCssLinkHref = `${bsCssLinkHref}.min`
-  }
-
-  bsCssLinkHref = `${bsCssLinkHref}.css`
+export function getVersionedBsCssProps() {
+  const bsCssLinkHref = `/dist/css/bootstrap${import.meta.env.PROD ? '.min' : ''}.css`
 
   const bsCssLinkProps: HTMLAttributes<'link'> = {
     href: getVersionedDocsPath(bsCssLinkHref),
@@ -24,13 +16,7 @@ export function getVersionedBsCssProps(direction: 'rtl' | undefined) {
 }
 
 export function getVersionedBsJsProps() {
-  let bsJsScriptSrc = '/dist/js/bootstrap.bundle'
-
-  if (import.meta.env.PROD) {
-    bsJsScriptSrc = `${bsJsScriptSrc}.min`
-  }
-
-  bsJsScriptSrc = `${bsJsScriptSrc}.js`
+  const bsJsScriptSrc = `/dist/js/bootstrap.bundle${import.meta.env.PROD ? '.min' : ''}.js`
 
   const bsJsLinkProps: HTMLAttributes<'script'> = {
     src: getVersionedDocsPath(bsJsScriptSrc)
