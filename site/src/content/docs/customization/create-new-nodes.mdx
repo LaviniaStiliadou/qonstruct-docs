@@ -17,7 +17,7 @@ Use custom templates for building blocks you need often, such as a state prepara
 3. Enter a **name** and a **description**. They become the name and the description of the template in the palette. You can also set a version and an author.
 4. In the toolbar, open the **Save Diagram** menu and choose **Save as Template**.
 
-The template is added to the palette immediately under **Templates → User Templates**. No confirmation message is shown. It stores the nodes, the connections, the viewport and the metadata of the model, and gets the label `Custom Template-<timestamp>`.
+The template is added to the palette immediately under **Templates → User Templates**. No confirmation message is shown. It stores the nodes, the connections, the viewport and the metadata of the model, and gets the label `Custom Template-<timestamp>`. A small picture of the model as it is shown on the canvas is saved as the template's image in the palette and in the Template Library. Templates saved without such a picture, for example by an older version, show a schematic of their nodes and connections instead.
 
 > **Note:** Templates are saved in the local storage of your browser. They are available in every model you open in this browser, but not in other browsers or on other computers. To share them, export them as described below.
 
@@ -46,18 +46,18 @@ More complete models are available as [Examples]([[docsref:/examples]]).
 
 ## Managing templates
 
-Click **Template Library** in the toolbar (tooltip **Manage Templates**) to open the **Manage User Templates** dialog. There you can:
+Click **Template Library** in the toolbar (tooltip **Manage Templates**) to open the **User Templates** dialog. It lists every template with a preview of its model. There you can:
 
 | Action      | Description                                                                                         |
 | ----------- | --------------------------------------------------------------------------------------------------- |
 | Search      | Filter the templates by name or description.                                                        |
 | Edit        | Change the **name**, **author** and **description** of a template. They are also updated in the template's model metadata. |
-| Icon        | Upload an image to use as the palette icon of the template.                                          |
+| Image       | Click the preview to upload your own image for the template.                                         |
 | **Export**  | Download the template as `template_<id>.json`, for example to share it or keep it in a repository. |
-| **Delete**  | Remove the template.                                                                                 |
+| **Delete**  | Remove the template from the list.                                                                   |
 | **Import**  | Load one or several template files. A file may contain one template or a list of templates.         |
 
-Click **Save** to apply your changes. Closing the dialog without saving discards them.
+Click **Save Changes** to apply your edits, images, imports and deletions. The button is only active when there are unsaved changes, which the footer also shows. **Cancel** or closing the dialog discards all changes, so deleted templates come back.
 
 ## Template file format
 
@@ -70,7 +70,7 @@ An exported template is a JSON file with this structure:
   "type": "Templates",
   "name": "My Bell Pair",
   "description": "Prepares a Bell pair and measures it.",
-  "icon": "QAOA.png",
+  "icon": "data:image/jpeg;base64,/9j/4AAQ...",
   "completionGuaranteed": true,
   "compactOptions": [true, false],
   "timestamp": "2026-10-11T12:24:00.000Z",

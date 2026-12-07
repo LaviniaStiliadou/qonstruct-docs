@@ -25,13 +25,37 @@ Users can:
 
 Use the mouse wheel or the zoom controls in the bottom-left corner. The **fit view** control fits the whole model into the view, and the lock control switches off editing of the canvas until you click it again. The **MiniMap** in the bottom-right corner shows an overview of the model; drag or zoom in it to navigate.
 
+## Finding nodes
+
+In large models, use the canvas search to jump to a node:
+
+1. Press **Ctrl + F** (**Cmd + F** on macOS) while the focus isn't in a text field. The search field **Find node on canvas...** opens in the top-right corner of the canvas.
+2. Type a search term. The list shows up to 50 matching nodes with their name, their type and their qubit identifiers.
+3. Click a result, or select it with **↑** and **↓** and press **Enter**.
+
+![Canvas search with the results for cnot in the GHZ example]([[docsref:/assets/img/components/canvas-search.png]])
+
+The canvas moves to the node, zooms in to at least 100 %, selects the node and shows it in the [Properties panel]([[docsref:/components/properties-provider]]). The search closes afterwards. Press **Esc** or click **×** to close it without jumping.
+
+The search ignores case and matches parts of:
+
+| Searched field | Example |
+| -------------- | ------- |
+| The name of the node, including the palette name of gates | **Hadamard** finds an **H** gate, **CCNOT** finds a **Toffoli** gate. |
+| The node type | **Measurement**, **Group**, **Merger** |
+| The qubit identifiers and the output identifier | `q[0]`, `result` |
+| The node ID | The ID from the **Information** tab of the Properties panel |
+
+Nodes inside groups are found as well. There is no button for the search; it is only opened with the keyboard shortcut.
+
 ## Adding and connecting elements
 
-* **Add an element:** drag it from the [Palette]([[docsref:/components/palette]]) onto the canvas, or type its name into the palette search and press **Enter** to add it to the centre of the canvas.
-* **Connect elements:** drag from an output port to an input port. Quantum ports are blue and square, classical ports are orange and rounded. A connection that breaks the rules of the [modeling language]([[docsref:/getting-started/modeling-language#connections]]) is rejected with a red message, for example **Cannot connect classical output to quantum input** or **Cycles are not allowed, ...**.
+* **Add an element:** drag it from the [Palette]([[docsref:/components/palette]]) onto the canvas. To add it to the middle of the visible canvas instead, double-click its tile, or type its name into the palette search and press **Enter**.
+* **Connect elements:** drag from an output port to an input port. You don't have to hit the port exactly: the connection snaps to a port within a short distance, and each port has an invisible area around it that you can grab. Quantum ports are blue and square, classical ports are orange and rounded. A connection that breaks the rules of the [modeling language]([[docsref:/getting-started/modeling-language#connections]]) is rejected with a red message, for example **Cannot connect classical output to quantum input** or **Cycles are not allowed, ...**.
 * **Bend a connection:** select an edge and drag the round handle on its middle segment. Double-click the handle to reset it.
-* **Insert an element into a connection:** drag a node onto an existing edge. If the node has a free input and output of the right kind, a green **✓ Drop to split** appears; release the node to insert it. Otherwise the reasons are shown, for example **No open quantum Input**. This requires the setting **Connect dropped nodes to edges** (on by default, see [Configuration]([[docsref:/customization/configuration]])).
-* **Select several elements:** Shift + click, or Shift + drag a selection box. **Ctrl + A** selects all nodes.
+* **Insert an element into a connection:** drag a node onto an existing edge. The node doesn't have to lie exactly on the edge; it is enough if it comes close to it. If the node has a free input and output of the right kind, a green **✓ Drop to split** appears; release the node to insert it. Otherwise the reasons are shown, for example **No open quantum Input**. This requires the setting **Connect dropped nodes to edges** (on by default, see [Configuration]([[docsref:/customization/configuration]])).
+* **Select several elements:** Shift + click or Ctrl + click (Cmd + click on macOS), or Shift + drag a selection box. **Ctrl + A** selects all nodes. Every selected node is marked with a blue frame.
+* **Select an edge:** click the connection. The clickable area is wider than the line itself.
 * **Delete:** press **Delete** or **Backspace**, or use **Delete** in the context menu.
 * **Move:** drag the nodes, or use the arrow keys (Shift + arrow keys for larger steps).
 
@@ -39,7 +63,7 @@ Copy, paste, duplicate, undo and redo are available with the usual keys. See [Ke
 
 ## Context menu
 
-Right-click a node to open its context menu:
+Right-click a node to open its context menu. On a touch device, hold your finger on the node instead (see [Touch devices](#touch-devices)):
 
 | Entry | Effect |
 | ----- | ------ |
@@ -51,6 +75,25 @@ Right-click a node to open its context menu:
 For an edge, the context menu only offers **Delete**.
 
 ![Context menu of a block with the entry Show circuit level]([[docsref:/assets/img/components/canvas-context-menu.png]])
+
+## Touch devices
+
+Qonstruct can be used on tablets and other devices with a touch screen. When the device has a touch screen, the canvas adapts:
+
+| Action | How |
+| ------ | --- |
+| Add an element | Tap a tile in the palette, or drag it sideways onto the canvas (see [Palette]([[docsref:/components/palette#touch-devices]])). |
+| Move a node, pan | Drag the node or the empty canvas with one finger. |
+| Zoom | Pinch with two fingers, or use the zoom controls. |
+| Open the context menu | Hold your finger still on a node, an edge or the canvas for about half a second. Moving the finger or a second finger cancels it. |
+| Select several nodes | Tap the **Multi-select** button (two overlapping squares) above the lasso button. While it is on (the button is highlighted), every tap adds a node to the selection or removes it. Tap the button again to turn it off. This replaces Shift + click. |
+| Connect, bend edges | Like with the mouse. The ports, the bend handles of edges and the zoom controls have larger touch areas, and a connection snaps to a port from a greater distance. |
+
+Holding a finger on a node doesn't select its text; text fields inside a node can still be edited as usual.
+
+## Light and dark mode
+
+The canvas follows the light or dark mode of the modeler, which you switch with the moon or sun button in the toolbar (see [Toolbar]([[docsref:/components/toolbar#light-and-dark-mode]])). In dark mode the background of the canvas and the canvas controls are dark, while the blocks keep their light colors.
 
 ## Qubit index badge
 
@@ -112,3 +155,4 @@ When enabled, the **QASM** tab in the panel on the right shows the OpenQASM code
 | **Math mode**          | Shows or hides the **Math Mode ⟩** tab.                                      |
 | **OpenQASM editor**    | Shows or hides the **QASM** tab.                                             |
 | **Collaboration mode** | Turns real-time collaboration on or off.                                     |
+| **Light / dark mode**  | Switched with the moon or sun button in the toolbar; the choice is kept in the browser. |

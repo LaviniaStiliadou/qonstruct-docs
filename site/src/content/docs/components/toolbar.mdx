@@ -18,6 +18,16 @@ The toolbar at the top of the modeler groups its buttons into sections. Hover ov
 | Transformation & Execution  | Model Transformation, History                                             |
 | Help                        | Help                                                                      |
 
+Next to the Qonstruct logo on the left, the moon or sun button switches between light and dark mode (see [Light and dark mode](#light-and-dark-mode)).
+
+## Light and dark mode
+
+Click the moon button (tooltip **Switch to dark mode**) next to the Qonstruct logo to switch the modeler to dark mode. In dark mode the button shows a sun (tooltip **Switch to light mode**) and switches back.
+
+- **Default:** until you click the button, Qonstruct follows the light or dark setting of your operating system, and changes with it.
+- **Saved choice:** once you click the button, your choice is stored in your browser and kept when you reload the page. From then on, the setting of the operating system is ignored.
+- **What changes:** the toolbar, the palette, the panels, the dialogs and the canvas background are shown in dark colors. The blocks on the canvas keep their light colors, because their colors show the kind of block (quantum, classical, control flow).
+
 ## Test Flows
 
 ### Generate Test Flows
@@ -60,7 +70,7 @@ A menu with two entries:
 
 | Entry                       | Effect                                                                                                    |
 | --------------------------- | --------------------------------------------------------------------------------------------------------- |
-| **Upload File**             | Uploads the model as JSON content to the root of the GitHub repository from the configuration. The file is named `model-<timestamp>` and has no file extension. |
+| **Upload File**             | Uploads the model as JSON content to the root of the GitHub repository from the configuration. The file is named `model-<timestamp>.json`. |
 | **Upload Pattern Solution** | Opens the **Select Pattern** dialog to register the model as a low-code solution of a pattern. The solution is written to the configured GitHub repository (see [Pattern-based Modeling]([[docsref:/features/pattern-based-modeling]])). |
 
 The repository owner, name, branch and token are set in the **GitHub** tab of the configuration or in `.env`.
@@ -73,7 +83,7 @@ Opens the **Configuration** dialog with the editor settings, the GitHub settings
 
 ### Template Library
 
-Opens the **Manage User Templates** dialog. There you can search, edit, export, import and delete your custom templates (see [Custom Templates]([[docsref:/customization/create-new-nodes]])).
+Opens the **User Templates** dialog. There you can search, edit, export, import and delete your custom templates (see [Custom Templates]([[docsref:/customization/create-new-nodes]])).
 
 ## Domain Profiles
 
@@ -91,7 +101,7 @@ Detects from a natural language description of your problem which algorithm, for
 
 Opens the **Generate Model with AI** dialog. Describe the model you need in natural language and choose the **Generation Mode** (**Compact** or **Circuit-Level**). The generation runs as a job in the background and is listed in **History → Generation**. If the description lacks values, such as the problem type or a constant value, use **Add Required Values** there. When the job is finished, **Load Model** places the generated model on the canvas, and **Report** shows the pipeline report.
 
-Model Generation uses the generation service (`api` and `worker` in `docker-compose.yml`) at the fixed address `http://localhost:3000`, which needs an LLM token (`MISTRAL_TOKEN`) in its `.env`. See [AI Model Generation]([[docsref:/features/ai-model-generation]]).
+Model Generation uses the generation service (`api` and `worker` in `docker-compose.yml`) at the **Model Generation Backend** address from the configuration (default `http://localhost:3000`), which needs an LLM token (`MISTRAL_TOKEN`) in its `.env`. See [AI Model Generation]([[docsref:/features/ai-model-generation]]).
 
 ## Transformation & Execution
 
@@ -107,7 +117,7 @@ See [Model Transformation]([[docsref:/transformation-execution/model-transformat
 
 ### History
 
-Opens the **History** dialog with the tabs **Generation** (AI model generation jobs) and **Execution** (transformation results). The history is loaded from the backends each time you open it, and the ↻ button refreshes it. For each transformation it shows the name, description, creation time and status, and **Open** links to the model file and the result file. The **Execute** column offers:
+Opens the **History** dialog with the tabs **Generation** (AI model generation jobs) and **Execution** (transformation results). It opens on the **Execution** tab. The history is loaded from the backends each time you open it, and the ↻ button refreshes it. For each transformation it shows the name, description, creation time and status, and **Open** links to the model file and the result file. The **Execute** column offers:
 
 - **Execute Circuit** for OpenQASM results: opens the **Qunicorn Deployment** dialog to run the circuit on a simulator or a quantum device.
 - **Deploy Workflow** for workflow results: deploys the generated services and the workflow to Camunda.
@@ -129,6 +139,7 @@ These controls aren't part of the toolbar but are placed on the canvas:
 | Experience Mode        | Top left                    | Experience settings (see [Experience Mode]([[docsref:/features/experience-mode]])).           |
 | **?**                  | Top right                   | Opens the **Keyboard Shortcuts** dialog (see [Keyboard Shortcuts]([[docsref:/components/keyboard-shortcuts]])). |
 | Group selection        | Bottom left, above the zoom controls | Lasso for creating groups (see [Grouping]([[docsref:/features/grouping]])).           |
+| Multi-select           | Bottom left, above the lasso button | Only on touch devices. While it is on, every tap adds a block to the selection or removes it (see [Touch devices]([[docsref:/components/canvas#touch-devices]])). |
 | Zoom and fit controls  | Bottom left                 | Zoom in and out, fit the model into the view, and lock the canvas against changes. |
 | MiniMap                | Bottom right                | Overview of the whole model. Drag or zoom in it to navigate.             |
 

@@ -34,6 +34,7 @@ Qonstruct is meant for two groups of users:
 | Reuse pattern solutions | [Pattern-based Modeling]([[docsref:/features/pattern-based-modeling]]) |
 | Edit a model together with others | [Collaboration]([[docsref:/features/collaboration]]) |
 | Adapt the editor to your experience | [Experience Mode]([[docsref:/features/experience-mode]]) |
+| Work in dark mode or on a tablet | [Toolbar]([[docsref:/components/toolbar#light-and-dark-mode]]), [Canvas]([[docsref:/components/canvas#touch-devices]]) |
 
 ## Where to start
 
@@ -58,8 +59,10 @@ You need [Docker](https://www.docker.com/) to run Qonstruct together with its se
 2. Start Qonstruct and its Docker-based services:
 
    ```bash
-   docker-compose up --build
+   docker compose up --build
    ```
+
+   To execute workflows with Python services, also start the OpenTOSCA ecosystem with `docker compose --profile opentosca up --build`. Set `VITE_HOST_IP` and `PUBLIC_HOSTNAME` in `.env` to the IP address of your machine first (see [Configuration]([[docsref:/customization/configuration#opentosca-ecosystem]])).
 
 3. Open `http://localhost:4242` in your browser.
 

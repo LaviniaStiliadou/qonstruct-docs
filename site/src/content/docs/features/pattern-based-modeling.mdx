@@ -15,8 +15,8 @@ Qonstruct links low-code models to patterns. A low-code model that implements a 
 
 ## Prerequisites
 
-- **Pattern Atlas API** and **QC Atlas** must be running. They are part of the extended stack in `docker/docker-compose.yml` of the modeler repository (`pattern-atlas-api` on port 1977, `qc-atlas` on port 6626, with the `db` service that seeds the QC Atlas content). They aren't included in the main `docker-compose.yml`.
-- The dialogs currently access both services at their default local addresses, `http://localhost:1977` and `http://localhost:6626`. The values on the **Pattern Endpoints** tab of the [Configuration]([[docsref:/customization/configuration]]) dialog aren't applied to them yet.
+- **Pattern Atlas API** and **QC Atlas** must be running. They aren't part of the `docker-compose.yml` of the modeler, so start them separately (by default the Pattern Atlas API on port 1977 and the QC Atlas on port 6626).
+- The dialogs use the **Pattern Atlas API Endpoint** and the **QC Atlas Endpoint** from the **Pattern Endpoints** tab of the [Configuration]([[docsref:/customization/configuration]]) dialog (defaults from `VITE_PATTERN_ATLAS_API` and `VITE_QC_ATLAS`). The patterns are read from `<Pattern Atlas API Endpoint>/patterns`, so the endpoint must point to a pattern language, as the default `http://localhost:1977/patternatlas/patternLanguages/af7780d5-1f97-4536-8da7-4194b093ab1d` does.
 - For uploads: the GitHub settings on the **GitHub** tab of the Configuration dialog (**Repository Owner**, **Repository Name**, **Branch** and **Token**), or the environment variables `VITE_GITHUB_REPO_OWNER`, `VITE_GITHUB_REPO_NAME`, `VITE_GITHUB_REPO_BRANCH` and `VITE_GITHUB_TOKEN`. The repository is the content repository from which the QC Atlas database is seeded.
 
 If the services can't be reached, the dialogs show **No patterns with low-code solutions found.** or **No patterns available.**

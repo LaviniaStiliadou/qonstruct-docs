@@ -12,7 +12,7 @@ Unlike [AI-based Algorithm Selection]([[docsref:/features/ai-based-algorithm-sel
 
 ## Prerequisites
 
-- The **generation service** must be running. In the `docker-compose.yml` of the modeler it consists of the services `api` (port 3000) and `worker`, together with their own `postgres` and `redis` services. The modeler expects the service at `http://localhost:3000`, so the browser has to run on the same machine as the service or reach it through port forwarding.
+- The **generation service** must be running. In the `docker-compose.yml` of the modeler it consists of the services `api` (port 3000) and `worker`, together with their own `postgres` and `redis` services. The modeler expects the service at the **Model Generation Backend** address from the **Low-Code Endpoints** tab of the [Configuration]([[docsref:/customization/configuration]]) dialog, by default `VITE_GENERATION_BACKEND` or `http://localhost:3000`.
 - The generation service uses a Mistral model. Set `MISTRAL_TOKEN` in the `.env` file that the `api` and `worker` services read. The token is used by the service, not by the browser.
 
 Start the generation service. Its database and Redis services are started automatically:
@@ -90,5 +90,5 @@ The dialog checks your input before you can submit it, for example that Bell sta
 
 ## Limitations
 
-- The address of the generation service is fixed to `http://localhost:3000` and can't be changed in the [Configuration]([[docsref:/customization/configuration]]) dialog. The **Mistral Token** field in the Configuration dialog doesn't affect model generation.
+- The **Mistral Token** field in the Configuration dialog doesn't affect model generation.
 - Generated models can contain errors. [Validate]([[docsref:/transformation-execution/validation]]) a generated model before you transform it.

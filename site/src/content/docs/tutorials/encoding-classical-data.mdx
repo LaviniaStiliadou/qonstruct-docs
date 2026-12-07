@@ -106,7 +106,7 @@ Click **Model Transformation** to validate the model. Typical messages for encod
 | `Node "<id>" has no output connection (unused quantum register).` | The encoded state isn't used (warning). |
 | `Classical data node "<id>" has no output connection (unused variable).` | A data node isn't connected (warning). |
 
-![Validation error for an encoding without input]([[docsref:/assets/img/tutorials/encoding-validation-error.png]])
+![Validation error and warning for an encoding without input and output]([[docsref:/assets/img/tutorials/encoding-validation-error.png]])
 
 A value that contains letters, such as `x`, is treated as a placeholder. A model with placeholders can't be transformed into OpenQASM3, only into a workflow; the target selection then shows **(not available, placeholder present)**.
 

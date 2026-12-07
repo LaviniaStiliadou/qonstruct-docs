@@ -65,7 +65,7 @@ Where an implementation can be given, the panel offers **Upload QASM File or Pyt
 
 For the **Custom Quantum Operator** and the **Custom Classical Operator**, the **Implementation** section first asks how the operator is implemented:
 
-- **Implementation file:** upload or type the code as described above. With **Upload Requirements File** or the **Requirements** field you list the Python dependencies, for example `numpy==1.26.4`.
+- **Implementation file:** upload or type the code as described above. With **Upload Requirements File** or the **Requirements** field you list the Python dependencies, for example `numpy==1.26.4`. With **Upload Environment File** or the **Environment Variables** field you set environment variables of the service container as `NAME=VALUE` lines (see [Python Implementations]([[docsref:/transformation-execution/python-implementations#environment-variables]])).
 - **API connector:** the operator calls an external HTTP service. Set the **Method**, the **Headers**, the **URL**, the **Payload** (one key per classical input) and the **Outputs**, which are extracted from the response by a **Response path** or a **Script**. **Show Camunda connector** previews the generated connector.
 
 See [Python Implementations]([[docsref:/transformation-execution/python-implementations]]).

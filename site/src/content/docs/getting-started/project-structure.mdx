@@ -14,9 +14,12 @@ The main parts of the repository are:
 | ---------------------- | ------------------------------------------------------------------------------------------------------ |
 | `.github/workflows`    | Contains GitHub Actions workflows used for automated tasks such as linting and continuous integration. |
 | `backend`              | Contains backend components used by the Qonstruct project.                                             |
+| `docker`               | Contains Docker images used by the Docker setup, such as the Winery image with the initial TOSCA definitions (`docker/initialized-winery`). |
 | `docs`                 | Contains the Qonstruct documentation.                                                                  |
 | `public`               | Contains static assets that are served by the application.                                             |
 | `src`                  | Contains the main source code of the Qonstruct modeler.                                                |
+| `docker-compose.yml`   | Docker setup of the modeler and its services. The OpenTOSCA ecosystem is in the profile `opentosca`. |
+| `docker-compose.override.example.yml` | Template for local Docker settings in `docker-compose.override.yml`. |
 | `THIRD_PARTY_LICENSES` | Contains license information for third-party dependencies used by the project.                         |
 
 ## Source code
@@ -36,6 +39,10 @@ It includes documentation pages covering topics such as the modeling language, c
 The `backend` directory contains backend-related components of the project.
 
 These components support functionality that is not executed directly in the modeler's frontend.
+
+## Docker setup
+
+`docker-compose.yml` starts the modeler and the services it uses. The `docker` directory contains the images that are built for it, such as a Winery with the TOSCA types needed to deploy the generated Python services. Local settings, for example building the low-code backend from a local clone, go into `docker-compose.override.yml`, which is created from `docker-compose.override.example.yml` and isn't checked in. See [Local Development]([[docsref:/development/local-development#running-the-services]]).
 
 ## Public assets
 

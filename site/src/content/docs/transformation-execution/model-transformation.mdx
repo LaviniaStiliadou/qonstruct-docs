@@ -87,7 +87,8 @@ The backend answers with a job ID and processes the request in the background. Q
 | Message                                                | Meaning                                                                                                                       |
 | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
 | `Result for model <id> is available.`                   | The transformation is complete.                                                                                               |
-| `Max polling attempts for model <id> reached.`          | No result after 20 checks (about 200 seconds). The transformation may still be running or may have failed. Check its status in the **History**. |
+| `Transformation of model <id> failed: <reason>`        | The backend reported the job as `failed`. The reason is the error message of the backend, for example an invalid Python implementation. |
+| `Max polling attempts for model <id> reached.`          | No result after 20 checks (about 200 seconds). The transformation may still be running. Check its status in the **History**. |
 | `Error during result generation for model <id>.`        | The backend couldn't be reached, or the request or result couldn't be processed. Check the backend address and that the backend is running. |
 
 ## What the backend returns

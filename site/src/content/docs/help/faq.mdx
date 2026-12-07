@@ -26,7 +26,15 @@ The editor rejects connections that break the rules of the modeling language and
 
 ### Why did dropping a template replace my model?
 
-Templates are complete models. Dropping a built-in or user template from the palette replaces the model on the canvas instead of adding a node. Save your model before you drop a template. See [Custom Templates]([[docsref:/customization/create-new-nodes]]).
+Templates are complete models. Dropping a built-in or user template from the palette, or adding it by double-click, tap or **Enter**, replaces the model on the canvas instead of adding a node. Save your model before you drop a template. See [Custom Templates]([[docsref:/customization/create-new-nodes]]).
+
+### How do I switch to dark mode?
+
+Click the moon button next to the Qonstruct logo in the toolbar. Until you do, Qonstruct follows the light or dark setting of your operating system. Your choice is kept in the browser. The blocks on the canvas keep their light colors in dark mode. See [Toolbar]([[docsref:/components/toolbar#light-and-dark-mode]]).
+
+### Can I use Qonstruct on a tablet?
+
+Yes. Tap a palette tile to add it to the middle of the canvas, or drag it sideways onto the canvas. Hold your finger on a node to open its context menu, and use the **Multi-select** button on the canvas instead of Shift + click. See [Touch devices]([[docsref:/components/canvas#touch-devices]]).
 
 ### How do I see the gates behind a block?
 
@@ -56,13 +64,13 @@ See [OpenQASM Import and Export]([[docsref:/features/openqasm-import-and-export]
 
 ### Why are gates missing after I imported an OpenQASM file?
 
-**Open Diagram ▾ → Open OpenQASM** only imports the gates `x`, `y`, `z`, `h`, `cx`, `ccx` and `swap` and measurements. Other gates, such as rotations, `s`, `t` or `cz`, are skipped without a message. Paste the code into the **QASM** tab and use **↙ Apply to Canvas** instead, which supports many more gates. See [OpenQASM Import and Export]([[docsref:/features/openqasm-import-and-export]]).
+**Open Diagram ▾ → Open OpenQASM** imports about 30 standard gates with their parameters, and measurements, but only on the first register. Unsupported gates such as `sx`, and gates on other registers, are skipped and listed in the message **OpenQASM imported with warnings**. Gates whose operands have no index, such as `h q;`, are skipped without a message. For several registers or `ctrl @` modifiers, paste the code into the **QASM** tab and use **↙ Apply to Canvas** instead. See [OpenQASM Import and Export]([[docsref:/features/openqasm-import-and-export]]).
 
 ## Settings and data
 
 ### Are my settings saved?
 
-Only partly. Qonstruct stores your **user templates**, your **domain profiles** and the two automatic connection settings in your browser. Everything else, including the endpoints and tokens from the Configuration dialog, the experience level and the Math Mode and QASM Editor switches, is reset when you reload the page. Set permanent values as environment variables in `.env`. See [Configuration]([[docsref:/customization/configuration]]).
+Only partly. Qonstruct stores your **user templates**, your **domain profiles**, the two automatic connection settings and your choice of **light or dark mode** in your browser. Everything else, including the endpoints and tokens from the Configuration dialog, the experience level and the Math Mode and QASM Editor switches, is reset when you reload the page. Set permanent values as environment variables in `.env`. See [Configuration]([[docsref:/customization/configuration]]).
 
 ### Is my model saved automatically?
 
@@ -79,7 +87,7 @@ See [Import and Export]([[docsref:/transformation-execution/import-and-export]])
 
 ### Can several people edit a model together?
 
-Yes, with **Collaboration Mode**. All users who connect to the same collaboration server share one canvas and see each other's cursors. Every browser connects to the collaboration server at `ws://127.0.0.1:1234`, so the server must be reachable at this address from each computer, for example through port forwarding. The shared model isn't stored by the server; save it as a file. See [Collaboration]([[docsref:/features/collaboration]]).
+Yes, with **Collaboration Mode**. All users who connect to the same collaboration server share one canvas and see each other's cursors. Every browser connects to the address in the **Collaboration Server** field of the configuration (default `ws://127.0.0.1:1234`), so all users enter an address of the server that their computer can reach. The shared model isn't stored by the server; save it as a file. See [Collaboration]([[docsref:/features/collaboration]]).
 
 ### Which data is sent to external services?
 
@@ -90,7 +98,7 @@ Most features talk to services that you run yourself, such as the low-code backe
 | **Algorithm Detection** | OpenAI (`gpt-5-nano`), called from your browser | The problem description you enter. |
 | **✦ Explain** in the Math Mode | Mistral AI, called from your browser | The intermediate steps of the circuit and the settings of the Prepare State and data type nodes. |
 | **Download PDF** in the Math Mode | LaTeX compilation service `latex.ytotech.com` | The LaTeX document with the OpenQASM code, the circuit image and the explanations. |
-| **Model Generation** | The generation service at `http://localhost:3000`, which uses an LLM provider with its own token | The prompt and the values you add. |
+| **Model Generation** | The generation service (default `http://localhost:3000`), which uses an LLM provider with its own token | The prompt and the values you add. |
 | **Execute Circuit** | The quantum provider selected in Qunicorn (for example IBM) | The circuit and the access token, through Qunicorn. |
 | **Upload to GitHub** | GitHub | The model, with the token from the configuration. |
 

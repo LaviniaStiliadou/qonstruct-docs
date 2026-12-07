@@ -25,7 +25,7 @@ The rest of this page walks through these steps with a complete example. For cus
 | Deploy and run                | [Camunda 7]([[docsref:/integrations-services/camunda-engine]]) (`VITE_CAMUNDA7_ENDPOINT`), Winery (`VITE_WINERY_ENDPOINT`), the OpenTOSCA Container (`VITE_OPENTOSCA_ENDPOINT`) and a Docker engine for the services (see [OpenTOSCA Ecosystem]([[docsref:/integrations-services/opentosca-ecosystem]])). |
 | Services reach Camunda        | The **Host IP** in the **Low-Code Endpoints** tab of the [Configuration]([[docsref:/customization/configuration]]) (or `VITE_HOST_IP`). It replaces `localhost` in the Winery and Camunda addresses that are passed to the OpenTOSCA Container and the deployed services, so it must be an address that the containers can reach, not `localhost`. |
 
-The [Docker setup in Custom Operations]([[docsref:/customization/custom-operations#prerequisites]]) and [Local Development]([[docsref:/development/local-development]]) describe how to start these services.
+The `docker-compose.yml` of the modeler starts Camunda and, with the profile `opentosca`, Winery, the OpenTOSCA Container and the Docker engine for the services: `docker compose --profile opentosca up --build`. Set `VITE_HOST_IP` and `PUBLIC_HOSTNAME` in `.env` to the IP address of your machine first. See [Configuration]([[docsref:/customization/configuration#opentosca-ecosystem]]) and [Local Development]([[docsref:/development/local-development]]).
 
 ## Step 1: Add a custom operator
 
@@ -48,7 +48,7 @@ Select the operator. The [Properties Panel]([[docsref:/components/properties-pro
 2. Add the code in one of two ways:
    - **Upload a file**: **Upload Python File** (Custom Classical Operator, accepts `.py`) or **Upload QASM File or Python File** (Custom Quantum Operator, accepts `.qasm` and `.py`). The file name is shown below the field, and the content is copied into **Implementation Content**.
    - **Type or paste the code** into **Implementation Content**.
-3. Optionally add the Python dependencies (see [Requirements]([[docsref:/transformation-execution/python-implementations#requirements]])).
+3. Optionally add the Python dependencies (see [Requirements]([[docsref:/transformation-execution/python-implementations#requirements]])) and environment variables of the service (see [Environment variables]([[docsref:/transformation-execution/python-implementations#environment-variables]])).
 
 The code is stored in the model. Saving the model with **Save Diagram** saves the code with it; the uploaded file itself isn't needed afterwards.
 
@@ -57,7 +57,7 @@ The code is stored in the model. Saving the model with **Save Diagram** saves th
 The language of the implementation decides whether the model can still be transformed into OpenQASM:
 
 - An uploaded `.py` file is Python, an uploaded `.qasm` file is OpenQASM.
-- Typed code is recognized by its content. It is OpenQASM if a line starts with `OPENQASM`, `qreg`, `creg`, `qubit` or `include "`. It is Python if it contains an `@input` or `@output` annotation, or a line that starts with `import`, `from … import`, `def` or `class`.
+- Typed code is recognized by its content. It is OpenQASM if a line starts with `OPENQASM`, `qreg`, `creg`, `qubit` or `include "`. It is Python if it contains an `@input`, `@output` or `@property` annotation, or a line that starts with `import`, `from … import`, `def` or `class`.
 - If the code doesn't tell, the previous language is kept. A Custom Classical Operator defaults to Python, a Custom Quantum Operator to OpenQASM.
 
 Start Python code with its `# @input` and `# @output` annotations, then it is always recognized.
@@ -129,7 +129,33 @@ scikit-learn
 "Hypotenuse" (hypotenu): requirements line 1 "numpy=1.26" is not a valid requirement.
 ```
 
-The generated service installs its packages from the `import` statements of your code: the backend collects every imported module that isn't part of the Python standard library and adds `requests`, which the service itself needs. Common module names are mapped to their package names, for example `sklearn` → `scikit-learn`, `cv2` → `opencv-python`, `yaml` → `pyyaml`, `PIL` → `pillow`, `bs4` → `beautifulsoup4` and `dateutil` → `python-dateutil`. Version pins from the **Requirements** field aren't applied to the generated service.
+The generated service installs its packages from the `import` statements of your code: the backend collects every imported module that isn't part of the Python standard library and adds `requests`, which the service itself needs. Common module names are mapped to their package names, for example `sklearn` → `scikit-learn`, `cv2` → `opencv-python`, `yaml` → `pyyaml`, `PIL` → `pillow`, `bs4` → `beautifulsoup4` and `dateutil` → `python-dateutil`. The content of the **Requirements** field is sent to the backend together with the code and merged with these detected packages.
+
+### Environment variables
+
+The **Upload Environment File** field (accepts `.env` and `.txt`) and the **Environment Variables** text field take environment variables of the service container, one `NAME=VALUE` per line, as in a `.env` file:
+
+```bash
+API_URL=https://example.org
+SHOTS=1000
+```
+
+Read them in your code with `os.environ`, for example `int(os.environ["SHOTS"])`. Empty lines and comments (`#`) are ignored, and a leading `export` is allowed. [Validation]([[docsref:/transformation-execution/validation]]) reports lines without `=` and invalid variable names as errors.
+
+The variables are stored in the model and in the generated deployment model of the service. Don't use them for passwords, tokens or other secrets.
+
+### Properties of domain blocks
+
+A [domain block]([[docsref:/features/domain-profiles]]) that is mapped to a Custom Quantum or Classical Operator also has the **Implementation** section. The values that you enter in the property fields of the block are sent to the backend with the code. Mark the variables that take these values with a `# @property` annotation, written like `# @input`:
+
+```python
+# @property shots
+# @input data
+# @output result
+result = [x * shots for x in data]
+```
+
+A property with a value in the model gets this value. A property without a value is read from the workflow variables, like an input.
 
 ## Step 3: Transform the model into a workflow
 
@@ -164,12 +190,12 @@ Task_hypotenuse_python_service.zip
 ├── Dockerfile        (python:3.12-slim, installs requirements.txt, sets CAMUNDA_TOPIC)
 └── service.zip
     ├── service.py        polling service with your code embedded
-    └── requirements.txt  packages detected from your imports, plus requests
+    └── requirements.txt  packages detected from your imports and from the Requirements field, plus requests
 ```
 
 The service polls Camunda for external tasks of its topic every 3 seconds, runs your code with the task variables and completes the task with the output variables.
 
-If the code isn't valid Python, or an annotation is invalid, the backend can't generate the service and the transformation fails, for example with `Python implementation is not valid python code: …`, `Line <n>: '<name>' is not a valid variable name for @input` or `Line <n>: @input without variable names must be attached to an assignment of a single top-level variable`. The transformation is then listed with the status `failed` in the History.
+If the code isn't valid Python, or an annotation is invalid, the backend can't generate the service and the transformation fails, for example with `Python implementation is not valid python code: …`, `Line <n>: '<name>' is not a valid variable name for @input` or `Line <n>: @input without variable names must be attached to an assignment of a single top-level variable`. The message `Transformation of model <id> failed: <reason>` appears, and the transformation is listed with the status `failed` in the History.
 
 ## Step 4: Deploy the workflow
 
@@ -343,7 +369,7 @@ When the service has run, the **Analyze Results** task shows `c` = `5.0`.
 
 - Python implementations always force the **Workflow** target. To get OpenQASM for the quantum part of a hybrid model, transform a copy of the model without the Python operators.
 - The generated services only work with Camunda 7. Deployment requires Winery, the OpenTOSCA Container and a Docker engine that can build the service images.
-- Package versions in the **Requirements** field are validated but not applied; the service installs the latest versions of the packages it detects in the imports.
+- The requirements, environment variables and property values are processed by the low-code backend. They require a backend version that supports these fields of the request.
 - Workflow results aren't shown graphically in Qonstruct. Open the BPMN file with **History → Result File → Open**, or view the deployed process in Camunda.
 
 ## Related

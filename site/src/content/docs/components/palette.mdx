@@ -21,15 +21,21 @@ The available modeling elements are organized in the palette according to their 
 | Machine Learning (ML) Elements | Classical and quantum machine learning algorithms. |
 | Templates | Configurable quantum algorithms to use directly. |
 
-Click a category header to open it. Only one category is open at a time; click the header again to close it. Subcategories, such as **Pauli Gates**, can be collapsed and expanded with their own ▼/▶ toggle. Hover over a tile to see a short description of the element.
+Each category header shows the icon of the category and, in a badge, the number of elements that are currently shown in it. Hover over the header to see the description of the category. Click a category header to open it; the description is then shown below the header. Only one category is open at a time; click the header again to close it. Subcategories, such as **Pauli Gates**, have their own ▶ toggle and count badge and are expanded and collapsed independently.
+
+The elements are shown as tiles in a grid: a preview picture with the name of the element below it. Small symbols, such as gates, qubits, Splitter, Merger and templates, share a row. Pictures of whole blocks with fields and text, and wide pictures such as the **Qubit Array**, use the full width of the palette so that they stay readable. Hover over a tile to see its name and a short description.
 
 The palette can be collapsed with the **←** button on its right edge and reopened with **→**.
 
 ## Search
 
-The palette provides a **search function** (**Search nodes...**) to quickly find a specific modeling element.
+The palette provides a **search function** (**Search blocks…**) at its top to quickly find a specific modeling element. The search field stays visible while you scroll the palette.
 
-As you enter a search term, the palette shows the matching elements above the categories. The search ignores case and also matches alternative names of an element, for example **Hadamard** finds **H**, **Fredkin** finds **CSWAP**, and **IQFT** finds **Inverse QFT**. Elements whose name starts with the search term are listed first.
+As you enter a search term, the palette shows only the matching elements instead of the categories, together with the number of results, for example **3 results – Enter adds the first one**. The search ignores case and also matches alternative names of an element, for example **Hadamard** finds **H**, **Fredkin** finds **CSWAP**, and **IQFT** finds **Inverse QFT**. Elements whose name starts with the search term are listed first.
+
+Each result shows the icon of the element and its full name, for gates for example **Hadamard (H)**, **Pauli-X**, **X-Rotation RX(θ)** or **Fredkin (CSWAP)**. The search also matches these names. If nothing matches, the palette shows **No blocks found.** To clear the search, press **Esc** or click **×** in the search field.
+
+To find a node that is already on the canvas, use the canvas search (**Ctrl + F**, see [Canvas]([[docsref:/components/canvas#finding-nodes]])).
 
 For example, searching for `measurement` displays the corresponding **Measurement** modeling element.
 
@@ -37,11 +43,16 @@ For example, searching for `measurement` displays the corresponding **Measuremen
 
 ## Adding an element
 
-There are two ways to add an element:
+The hint below the search field summarizes the ways to add an element: **Drag a block onto the canvas, or double-click, tap or press Enter to add it.**
 
-- **Drag and drop:** drag a tile from the palette onto the canvas. The element is created at the drop position.
-- **Search and Enter:** add the first matching search result to the centre of the canvas.
-
+| Way | Where the element is placed |
+| --- | --------------------------- |
+| **Drag and drop:** drag a tile from the palette onto the canvas. | At the drop position. |
+| **Double-click** a tile. | In the middle of the visible canvas. |
+| **Keyboard:** move the focus to a tile with **Tab** and press **Enter** or **Space**. | In the middle of the visible canvas. |
+| **Search and Enter:** press **Enter** in the search field. | The first search result is placed in the middle of the visible canvas. |
+| **Tap** a tile on a touch device. | In the middle of the visible canvas. |
+| **Drag with a finger** on a touch device (see [Touch devices](#touch-devices)). | At the position where you lift the finger. |
 The basic interaction for the search is:
 
 1. Open or focus the palette search.
@@ -51,7 +62,17 @@ The basic interaction for the search is:
 
 The element is then placed on the canvas and can be configured through its available properties.
 
-> **Note:** Templates are different from other elements. Dropping a template **replaces the current model** with the template's model instead of adding a node. See [Custom Templates]([[docsref:/customization/create-new-nodes#built-in-templates]]).
+> **Note:** Templates are different from other elements. Adding a template in any of these ways **replaces the current model** with the template's model instead of adding a node. See [Custom Templates]([[docsref:/customization/create-new-nodes#built-in-templates]]).
+
+### Touch devices
+
+On a tablet or another device with a touch screen there is no drag and drop of the browser. The palette handles touch itself:
+
+- **Tap** a tile to add the element to the middle of the canvas.
+- **Swipe up or down** to scroll the palette.
+- **Swipe sideways** from a tile towards the canvas, or **hold** a tile for a moment, to pick it up. A preview of the element follows your finger. Lift the finger over the canvas to place the element there. If you lift it outside the canvas, nothing is added.
+
+On touch devices the tiles are a little taller, so they are easier to hit. See [Canvas]([[docsref:/components/canvas#touch-devices]]) for working on the canvas by touch.
 
 ## Which elements are shown
 

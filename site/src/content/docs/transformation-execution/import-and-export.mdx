@@ -72,7 +72,7 @@ Click **Save Diagram ▾** and choose **Save Diagram**. The browser downloads th
 ### Templates
 
 - **Save Diagram ▾ → Save as Template** stores the current model as a user template in the browser. It appears in the **Templates** category of the palette and in the **Template Library**. Its name and description come from the Model Information. No confirmation message is shown.
-- **Template Library** (toolbar) opens **Manage User Templates**. **Export** downloads a template as `template_<id>.json`, and **Import** loads one or more template files, for example on another computer.
+- **Template Library** (toolbar) opens **User Templates**. **Export** downloads a template as `template_<id>.json`, and **Import** loads one or more template files, for example on another computer.
 - Dragging a template from the palette onto the canvas replaces the current model with the template.
 
 User templates are stored in the local storage of the browser, so they are lost if the browser data is cleared. Export the templates you want to keep.
@@ -86,8 +86,8 @@ User templates are stored in the local storage of the browser, so they are lost 
 **Upload to GitHub ▾ → Upload File** commits the model to the root of a GitHub repository.
 
 - Prerequisites: the repository owner, name, branch and a token with write access, set in the **GitHub** tab of the [Configuration]([[docsref:/customization/configuration]]) or with `VITE_GITHUB_REPO_OWNER`, `VITE_GITHUB_REPO_NAME`, `VITE_GITHUB_REPO_BRANCH` and `VITE_GITHUB_TOKEN`.
-- The file is named `model-<timestamp>`, without a file extension, and committed with the message `Upload model-<timestamp> from quantum low-code modeler`.
-- The content is JSON with two properties: `metadata` and `flow`, where `flow` contains `nodes`, `edges` and `viewport`. To open such a file with **Open Diagram**, move `nodes`, `edges` and `viewport` from `flow` to the top level and save it as `.json`.
+- The file is named `model-<timestamp>.json` and committed with the message `Upload model-<timestamp> from quantum low-code modeler`.
+- The content is JSON with two properties: `metadata` and `flow`, where `flow` contains `nodes`, `edges` and `viewport`. To open such a file with **Open Diagram**, move `nodes`, `edges` and `viewport` from `flow` to the top level.
 - Messages: `Model with id model-<timestamp> uploaded successfully!`, `Upload failed. Credentials or repository fields incorrect.` or `Upload failed. Check console.`
 
 ### Pattern solutions
@@ -97,7 +97,7 @@ Models can be linked to patterns of the Pattern Atlas as low-code solutions (see
 - **Open Diagram ▾ → Open Pattern Solution** opens **Select Existing Low-Code Solution**. It lists the patterns that have low-code solutions, grouped by category. Select a pattern and a solution and click **Open Solution**. The solution replaces the current model.
 - **Upload to GitHub ▾ → Upload Pattern Solution** opens **Select Pattern**. Select the pattern and, if it already has low-code solutions, the one to overwrite, then click **Select Pattern**. The model is written to the configured GitHub repository as `example-data/models/flow-<timestamp>.json` and registered in the SQL seed file of the QC Atlas content (`example-data/SQL/backup-files/2_pattern_solutions.sql`). The QC Atlas shows the new solution after its database has been seeded again from that repository.
 
-Both dialogs read the patterns from the Pattern Atlas at `http://localhost:1977` and the solutions from the QC Atlas at `http://localhost:6626`, so these services must run locally (see [Pattern Atlas]([[docsref:/integrations-services/pattern-atlas]])).
+Both dialogs read the patterns from the Pattern Atlas and the solutions from the QC Atlas, at the endpoints from **Configuration → Pattern Endpoints** (defaults `http://localhost:1977/...` and `http://localhost:6626`) (see [Pattern Atlas]([[docsref:/integrations-services/pattern-atlas]])).
 
 ## OpenQASM
 
@@ -122,10 +122,10 @@ The **Export** menu of the [Math Mode]([[docsref:/features/math-mode#exporting]]
 | Export                    | Output                                                                                                                                  |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | **Copy LaTeX**, **Copy Unicode** | The Dirac notation of the state, copied to the clipboard.                                                                         |
-| **Download main.tex**     | A LaTeX document with the formulas and tables, saved as `dirac_notation.tex`.                                                           |
+| **Download main.tex**     | A LaTeX document with the formulas and tables, saved as `main.tex`.                                                           |
 | **dirac_export.zip**      | `main.tex`, an image of the circuit (`circuit.png`), the normalized OpenQASM code (`circuit.qasm`) and the model (`model.json`).        |
 | **Download PDF**          | `learning-materials.pdf`, compiled from the LaTeX document by an external LaTeX service.                                                |
-| **Export all**            | `dirac_export_alle_gruppen.zip` with one folder per circuit or group and one `model.json`.                                               |
+| **Export all**            | `dirac_export_all_groups.zip` with one folder per circuit or group and one `model.json`.                                               |
 
 **Download PDF** sends the LaTeX document, the circuit image and the OpenQASM code to an external LaTeX compilation service on the internet. Don't use it for confidential models.
 

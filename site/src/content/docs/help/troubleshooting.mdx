@@ -49,7 +49,7 @@ See [Modeling Language]([[docsref:/getting-started/modeling-language#connections
 
 **Cause:** The model has at least one error. Warnings don't block, errors do.
 
-**Fix:** Read the **Description** of each error and use the **Node ID** to find the node (select a node to see its ID in the Properties panel). Common errors:
+**Fix:** Read the **Description** of each error and click the node name in the **Node** column to jump to the node: the dialog closes, and the node is selected, centered on the canvas and opened in the Properties panel. Common errors:
 
 | Message | Fix |
 | ------- | --- |
@@ -105,9 +105,17 @@ See [Quantum Low-Code Backend]([[docsref:/integrations-services/quantum-low-code
 
 **Message:** `Max polling attempts for model <id> reached.`
 
-**Cause:** The modeler checks the status of the job every 10 seconds, at most 20 times (about 3 minutes). The message appears if the job is still running after that, or if it failed in the backend.
+**Cause:** The modeler checks the status of the job every 10 seconds, at most 20 times (about 3 minutes). The message appears if the job is still running after that.
 
 **Fix:** Open **History → Execution** and click ↻ to see whether the job finished later or failed. Check the backend logs for errors. Large models or a busy backend take longer.
+
+### The transformation fails
+
+**Message:** `Transformation of model <id> failed: <reason>`
+
+**Cause:** The backend processed the request but reported the job as `failed`. The message shows the reason from the backend, for example `Python implementation is not valid python code: …`.
+
+**Fix:** Correct the model as described in the reason and transform it again. See [Python Implementations]([[docsref:/transformation-execution/python-implementations]]) for errors in Python implementations.
 
 ### The Math Mode shows an error or stays empty
 
@@ -159,9 +167,9 @@ If service deployment fails, the workflow is still deployed, but its service tas
 
 ### Gates are missing after importing an OpenQASM file
 
-**Cause:** **Open OpenQASM** only imports `x`, `y`, `z`, `h`, `cx`, `ccx` and `swap` and measurements, and only the first register. Other gates are skipped without a message. The `OPENQASM` version line is ignored.
+**Cause:** **Open OpenQASM** only imports the first register. The message **OpenQASM imported with warnings** lists the gates that were skipped: `Unsupported gates skipped: ...` for gates outside the supported set, such as `sx`, and `<gate>: cannot resolve qubit ...` for gates on other registers. Gates whose operands have no index, such as `h q;`, are skipped without a message, and `ctrl @` modifiers aren't supported. The `OPENQASM` version line is ignored.
 
-**Fix:** Paste the code into the **QASM** tab and click **↙ Apply to Canvas**, which supports rotations, phase gates, controlled gates and `ctrl @` modifiers. Note that this path doesn't create Measurement nodes; add them afterwards. See [OpenQASM Import and Export]([[docsref:/features/openqasm-import-and-export]]).
+**Fix:** Write the operands with an index (`h q[0];`) and replace unsupported gates. For several registers or `ctrl @` modifiers, paste the code into the **QASM** tab and click **↙ Apply to Canvas**. Note that this path doesn't create Measurement nodes; add them afterwards. See [OpenQASM Import and Export]([[docsref:/features/openqasm-import-and-export]]).
 
 ### The OpenQASM import fails
 
@@ -187,7 +195,7 @@ If service deployment fails, the workflow is still deployed, but its service tas
 
 **Message:** `Failed to generate model: ...`
 
-**Cause:** The generation service isn't running. Model Generation always uses `http://localhost:3000`, independent of the configuration.
+**Cause:** The generation service isn't running or isn't reachable at the **Model Generation Backend** from **Configuration → Low-Code Endpoints** (default `http://localhost:3000`).
 
 **Fix:** Start the `api` and `worker` services (`docker compose up`) and set the LLM token (`MISTRAL_TOKEN`) in their `.env`. If the job shows **Prompt rejected**, rephrase the prompt so that it describes a quantum algorithm, circuit, workflow or program. See [AI Model Generation]([[docsref:/features/ai-model-generation]]).
 
@@ -216,14 +224,14 @@ If service deployment fails, the workflow is still deployed, but its service tas
 
 **Symptoms:** **No patterns available.** or **No patterns with low-code solutions found.**
 
-**Cause:** The Pattern Atlas or the QC Atlas isn't running. The pattern dialogs use the local addresses `http://localhost:1977` and `http://localhost:6626`.
+**Cause:** The Pattern Atlas or the QC Atlas isn't running, or isn't reachable at the **Pattern Atlas API Endpoint** and **QC Atlas Endpoint** from **Configuration → Pattern Endpoints** (defaults `http://localhost:1977/patternatlas/patternLanguages/<id>` and `http://localhost:6626`).
 
-**Fix:** Start the Pattern Atlas and QC Atlas services on these ports. See [Pattern Atlas]([[docsref:/integrations-services/pattern-atlas]]).
+**Fix:** Start the Pattern Atlas and QC Atlas services and check both endpoints. The Pattern Atlas API endpoint must point to a pattern language. See [Pattern Atlas]([[docsref:/integrations-services/pattern-atlas]]).
 
 ### Collaboration doesn't connect
 
 **Symptom:** **Users:** stays at 1, or other users' changes don't appear.
 
-**Cause:** The modeler connects to the collaboration server at `ws://127.0.0.1:1234`, on the same computer as the browser. Users on other computers can't reach it directly.
+**Cause:** The collaboration server isn't reachable at the **Collaboration Server** address. The default `ws://127.0.0.1:1234` only works when the server runs on the same computer as the browser.
 
-**Fix:** All users must reach the same collaboration server (`backend` service, port 1234) as `127.0.0.1:1234`, for example by forwarding local port 1234 to a shared server with an SSH tunnel. See [Collaboration]([[docsref:/features/collaboration]]).
+**Fix:** Start the collaboration server (`backend` service, port 1234). In **Configuration → Editor**, all users enter the same **Collaboration Server** address that their browsers can reach, for example `ws://<server-ip>:1234`, or set it with `VITE_COLLABORATION_ENDPOINT`. See [Collaboration]([[docsref:/features/collaboration]]).

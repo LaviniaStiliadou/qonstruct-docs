@@ -12,6 +12,37 @@ Qonstruct models can depend on external services. Instead of requiring these ser
 
 OpenTOSCA is an open-source ecosystem for the **OASIS Topology and Orchestration Specification for Cloud Applications (TOSCA)** standard. It provides a runtime environment for TOSCA-based applications and supports the automated provisioning and management of applications. The ecosystem includes the **OpenTOSCA Container**, **Winery**, and **Vinothek**.
 
+Qonstruct uses the ecosystem when you deploy a workflow that contains [Python implementations]([[docsref:/transformation-execution/python-implementations]]): it creates one service template per service in Winery, and the OpenTOSCA Container deploys each service as a Docker container.
+
+## Running the ecosystem with Docker
+
+The `docker-compose.yml` of the modeler contains the ecosystem in the profile `opentosca`. It isn't started by a plain `docker compose up`:
+
+1. Set the IP address of your machine, not `localhost`, in the `.env` file of the modeler. The deployed services reach Camunda, Winery and the OpenTOSCA Container through the published ports of the host.
+
+   ```bash
+   VITE_HOST_IP=<your-ip>
+   PUBLIC_HOSTNAME=<your-ip>
+   ```
+
+2. Start the services:
+
+   ```bash
+   docker compose --profile opentosca up --build
+   ```
+
+| Service        | URL or port                    | Purpose                                                                 |
+| -------------- | ------------------------------ | ----------------------------------------------------------------------- |
+| Winery         | `http://localhost:8093/winery` | Modeling tool for the service templates. The image is built from `docker/initialized-winery` and already contains the TOSCA types for Docker containers and engines that the generated service templates use. |
+| OpenTOSCA Container | `http://localhost:1337`   | Runtime that deploys the services. It also uses the ports 8081–8087.   |
+| OpenTOSCA UI   | `http://localhost:8088`        | Web interface of the OpenTOSCA Container                               |
+| Engines        | 9763, 8091, 7424               | Plan engine and implementation artifact engines (Java 8 and Java 17)   |
+| Docker-in-Docker (`dind`) | 2222, 9990–9999     | Docker engine into which the service containers are deployed            |
+
+The modeler uses the endpoints `VITE_WINERY_ENDPOINT` (default `http://localhost:8093/winery`) and `VITE_OPENTOSCA_ENDPOINT` (default `http://localhost:1337/csars`), and the **Host IP** from the [Configuration]([[docsref:/customization/configuration]]) dialog.
+
+To start the ecosystem with every `docker compose up`, use a `docker-compose.override.yml` as described in [Local Development]([[docsref:/development/local-development#using-a-local-backend]]).
+
 ## Publications
 
 For further information about the OpenTOSCA ecosystem and its underlying concepts and tools, see:

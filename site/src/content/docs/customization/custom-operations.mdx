@@ -29,6 +29,13 @@ In this example, the operator takes the number `a`, doubles it, and returns it a
 
 Executing a model with custom operations requires the workflow services and the LEQO backend.
 
+The simplest way is the Docker setup of the modeler itself. It contains the LEQO backend, Camunda and, in the profile `opentosca`, the OpenTOSCA ecosystem:
+
+1. Set `VITE_HOST_IP` and `PUBLIC_HOSTNAME` in the `.env` file of the modeler to the IP address of your machine. Don't use `localhost`.
+2. Run `docker compose --profile opentosca up --build` in the modeler repository.
+
+See [OpenTOSCA Ecosystem]([[docsref:/integrations-services/opentosca-ecosystem]]) for the services and ports. Alternatively, use the ICSE setup:
+
 1. Start the ICSE Docker setup by following the instructions in the [QuantME Use Cases repository](https://github.com/UST-QuAntiL/QuantME-UseCases/tree/fix/2025-icse-docker/2025-icse). Use the [Docker Compose file](#docker-compose-file) below instead of the one in the repository. It leaves out services that aren't required.
 2. Set `PUBLIC_HOSTNAME` to the hostname or IP address of your Docker engine. Don't use `localhost`.
 3. Start the [LEQO backend](https://github.com/LEQO-Framework/leqo-backend):

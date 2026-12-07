@@ -22,6 +22,38 @@ npm run dev
 
 The development server will provide a local URL where you can open and test the modeler.
 
+## Running the services
+
+The services that the modeler uses run with Docker Compose from the root of the repository:
+
+```bash
+docker compose up --build
+```
+
+The OpenTOSCA ecosystem (OpenTOSCA Container, Winery, OpenTOSCA UI, the engines and a Docker-in-Docker engine for the Python services) belongs to the profile `opentosca` and is only started on request:
+
+```bash
+docker compose --profile opentosca up --build
+```
+
+Set `VITE_HOST_IP` and `PUBLIC_HOSTNAME` in `.env` to the IP address of your machine, not `localhost`, because the deployed services reach Camunda, Winery and the OpenTOSCA Container through the published ports of the host.
+
+### Using a local backend
+
+To develop the low-code backend and the modeler together, copy the template for local Docker settings:
+
+```bash
+cp docker-compose.override.example.yml docker-compose.override.yml
+```
+
+Docker Compose loads `docker-compose.override.yml` automatically; it isn't checked in. The template builds `leqo-backend` from a clone of the backend next to the modeler repository (`../leqo-backend`), using whatever branch is checked out there, and always starts the OpenTOSCA ecosystem. After changes to the backend, rebuild it:
+
+```bash
+docker compose up -d --build leqo-backend
+```
+
+See [Configuration]([[docsref:/customization/configuration#running-the-services-with-docker]]) for the services and ports.
+
 ## Linting
 
 Qonstruct uses [Oxlint](https://oxc.rs/docs/guide/usage/linter) for static analysis of the codebase.

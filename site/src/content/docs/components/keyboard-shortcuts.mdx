@@ -21,9 +21,18 @@ On macOS, use **Cmd** instead of **Ctrl**. The shortcuts don't apply while the c
 | Keys              | Action                                                         |
 | ----------------- | -------------------------------------------------------------- |
 | **Shift + Click** | Select multiple nodes.                                         |
+| **Ctrl + Click**  | Select multiple nodes (**Cmd + Click** on macOS).              |
 | **Shift + Drag**  | Draw a selection box on the canvas.                            |
 | **Ctrl + A**      | Select all nodes.                                              |
 | **Esc**           | Clear the selection. The Properties panel is cleared as well. |
+
+### Navigation
+
+| Keys         | Action                                                                                                   |
+| ------------ | -------------------------------------------------------------------------------------------------------- |
+| **Ctrl + F** | Open the canvas search to find a node by name, type, qubit or ID and jump to it (see [Finding nodes]([[docsref:/components/canvas#finding-nodes]])). It replaces the find function of the browser while the focus isn't in a text field. |
+
+In the canvas search, **↑** and **↓** move through the results, **Enter** jumps to the highlighted node and **Esc** closes the search.
 
 ### Editing
 
@@ -34,7 +43,16 @@ On macOS, use **Cmd** instead of **Ctrl**. The shortcuts don't apply while the c
 | **Ctrl + X**             | Cut the selected nodes.                                                                  |
 | **Ctrl + D**             | Duplicate the selected nodes.                                                            |
 | **Delete / Backspace**   | Delete the selected nodes or edges.                                                      |
-| **Enter**                | In the search field of the [palette]([[docsref:/components/palette]]), add the top search result to the canvas. |
+### Palette
+
+These keys apply in the [palette]([[docsref:/components/palette]]).
+
+| Keys / action        | Action                                                                                   |
+| -------------------- | ---------------------------------------------------------------------------------------- |
+| **Enter**            | Add the top search result, or the focused palette tile, to the middle of the canvas.    |
+| **Space**            | Add the focused palette tile to the middle of the canvas.                                |
+| **Double-click**     | Add a palette tile to the middle of the canvas.                                          |
+| **Esc**              | Clear the palette search.                                                                |
 
 Copy and paste use an internal clipboard of the modeler. You can't paste nodes into another application or into another browser tab.
 
@@ -54,7 +72,7 @@ Copy and paste use an internal clipboard of the modeler. You can't paste nodes i
 
 ## Context menu
 
-Right-click a node or an edge to open its context menu. The available entries depend on the element.
+Right-click a node or an edge to open its context menu. On a touch device, hold your finger on it for about half a second instead. The available entries depend on the element.
 
 ![Context menu of a node]([[docsref:/assets/img/components/shortcuts-context-menu-node.png]])
 
@@ -92,12 +110,14 @@ The context menu of an edge shows the ID of the edge and the entry **Delete**, w
 
 | Interaction              | How                                                                                                                                                                                       |
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Add a node               | Drag an element from the palette onto the canvas, or press **Enter** in the palette search.                                                                                              |
+| Add a node               | Drag an element from the palette onto the canvas, double-click its tile, or press **Enter** in the palette search. On a touch device, tap the tile or drag it sideways onto the canvas. |
 | Load a template          | Drag a built-in template, such as QAOA or Grover, or one of your user templates from the palette onto the canvas. The template replaces the current model.                               |
 | Connect nodes            | Drag from an output port to an input port. Connections between incompatible ports, for example quantum to classical, are rejected with an error message.                                |
 | Move a node into a group | Drop a node onto a group. It becomes part of the group, and the group grows if needed.                                                                                                   |
 | Pan                      | Drag the empty canvas.                                                                                                                                                                    |
-| Zoom                     | Use the mouse wheel or the zoom buttons in the bottom-left corner.                                                                                                                        |
+| Zoom                     | Use the mouse wheel or the zoom buttons in the bottom-left corner. On a touch device, pinch with two fingers.                                                                              |
+
+For all touch gestures, see [Touch devices]([[docsref:/components/canvas#touch-devices]]).
 
 ### Splitting an edge
 

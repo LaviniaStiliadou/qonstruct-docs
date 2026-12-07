@@ -40,12 +40,12 @@ Create a `.env` file in the root of the repository. Vite reads it at startup, so
 | `VITE_PATTERN_ATLAS_API`    | `http://localhost:1977/patternatlas/patternLanguages/af7780d5-1f97-4536-8da7-4194b093ab1d` | Pattern Atlas API: the pattern language used for pattern selection. |
 | `VITE_QC_ATLAS`             | `http://localhost:6626`                   | QC Atlas: pattern implementations.                                        |
 | `VITE_DOMAIN_PROFILES_URL`  | none                                      | Pre-filled URL of the repository from which domain profiles are loaded.  |
+| `VITE_GENERATION_BACKEND`   | `http://localhost:3000`                   | Generation service for [AI Model Generation]([[docsref:/features/ai-model-generation]]) and the **Generation** tab of the History. |
+| `VITE_COLLABORATION_ENDPOINT` | `ws://127.0.0.1:1234`                   | Collaboration server for [Collaboration Mode]([[docsref:/features/collaboration]]). |
 
 > **Note:** The modeler reads the Camunda endpoint from `VITE_CAMUNDA7_ENDPOINT`. A `VITE_CAMUNDA_ENDPOINT` entry in `.env` has no effect.
 
-> **Note:** The **Open Pattern Solution** and **Upload Pattern Solution** dialogs currently use the default local addresses of the Pattern Atlas API (`http://localhost:1977/...`) and the QC Atlas (`http://localhost:6626`), independent of these settings.
-
-Some addresses are fixed and can't be configured: the generation service for [AI Model Generation]([[docsref:/features/ai-model-generation]]) at `http://localhost:3000`, and the collaboration server at `ws://127.0.0.1:1234`.
+The **Open Pattern Solution** and **Upload Pattern Solution** dialogs read the patterns from `<Pattern Atlas API>/patterns` and the implementations from the QC Atlas. Therefore `VITE_PATTERN_ATLAS_API` must point to a pattern language, as the default does.
 
 ### Tokens
 
@@ -85,6 +85,8 @@ VITE_PATTERN_ATLAS_UI=http://localhost:1978
 VITE_PATTERN_ATLAS_API=http://localhost:1977/patternatlas/patternLanguages/af7780d5-1f97-4536-8da7-4194b093ab1d
 VITE_QC_ATLAS=http://localhost:6626
 VITE_DOMAIN_PROFILES_URL=https://raw.githubusercontent.com/LEQO-Framework/domain-profiles/main
+VITE_GENERATION_BACKEND=http://localhost:3000
+VITE_COLLABORATION_ENDPOINT=ws://127.0.0.1:1234
 VITE_GITHUB_REPO_OWNER=
 VITE_GITHUB_REPO_NAME=
 VITE_GITHUB_REPO_BRANCH=
@@ -105,6 +107,7 @@ Click the gear icon (**Configuration**) in the toolbar. The dialog has four tabs
 | Setting                              | Effect                                                                                       |
 | ------------------------------------ | -------------------------------------------------------------------------------------------- |
 | Collaboration Mode, User Name        | Turns on real-time collaboration and sets the name shown to other users (see [Collaboration]([[docsref:/features/collaboration]])). |
+| Collaboration Server                 | WebSocket address of the collaboration server. Default: `VITE_COLLABORATION_ENDPOINT`, else `ws://127.0.0.1:1234`. |
 | Connect dropped nodes to edges       | Dropping a node onto an existing edge inserts it into that connection. On by default.         |
 | Connect nodes on the same line       | Automatically connects nodes placed on the same horizontal line. Off by default.              |
 | Compact Visualization                | Same as in the [Experience Mode]([[docsref:/features/experience-mode]]). Default: off.                           |
@@ -126,6 +129,7 @@ The two automatic connection settings are stored in the browser and kept after a
 | **NISQ Analyzer Endpoint** | `VITE_NISQ_ANALYZER`, else `http://localhost:8098/nisq-analyzer` |
 | **Qunicorn Endpoint** | `VITE_QUNICORN`, else `http://localhost:8080` |
 | **Low-Code Backend Endpoint** | `VITE_LOW_CODE_BACKEND`, else `http://localhost:8000` |
+| **Model Generation Backend** | `VITE_GENERATION_BACKEND`, else `http://localhost:3000` |
 | **OpenAI Token** | `VITE_OPENAI_TOKEN` |
 | **Mistral Token** | `VITE_MISTRAL_TOKEN` |
 
@@ -133,7 +137,7 @@ The two automatic connection settings are stored in the browser and kept after a
 
 ### Pattern Endpoints
 
-The endpoints of the **Pattern Atlas UI**, the **Pattern Atlas API** and the **QC Atlas**, with the defaults from the `VITE_PATTERN_ATLAS_UI`, `VITE_PATTERN_ATLAS_API` and `VITE_QC_ATLAS` variables.
+The endpoints of the **Pattern Atlas UI**, the **Pattern Atlas API** and the **QC Atlas**, with the defaults from the `VITE_PATTERN_ATLAS_UI`, `VITE_PATTERN_ATLAS_API` and `VITE_QC_ATLAS` variables. The pattern dialogs **Open Pattern Solution** and **Upload Pattern Solution** use these values.
 
 ## Domain profile repository
 
@@ -159,16 +163,44 @@ Set the base URL with `VITE_DOMAIN_PROFILES_URL` or enter it when you load profi
 | `backend`         | 1234   | Collaboration server for Collaboration Mode     |
 | `api`, `worker`   | 3000   | Generation service with its database and Redis  |
 | `keycloak`        | 8180   | Authentication for Qunicorn                     |
-| `container`, `winery`, `engine-plan`, `engine-ia-*`, `dind` | 1337, 8093, ... | OpenTOSCA Container and Winery for deploying the services of workflows |
 
-Start everything with:
+Start these services with:
 
 ```bash
-docker compose up
+docker compose up --build
 ```
 
-The modeler is then available at `http://localhost:4242`. The `web` and `api` services read the `.env` file.
+The modeler is then available at `http://localhost:4242`. The `web` and `api` services read the `.env` file. The `leqo-backend` service uses the published image `ghcr.io/leqo-framework/leqo-backend:main`.
 
-The `leqo-backend` service is built from a clone of the low-code backend next to the modeler repository (`../leqo-backend`). For the OpenTOSCA services, set `PUBLIC_HOSTNAME` in `.env` to the IP address of your host, not `localhost`.
+### OpenTOSCA ecosystem
 
-> **Note:** The collaboration server address is fixed to `ws://127.0.0.1:1234` in `src/yjs.tsx` and can't be configured with a variable.
+The services that deploy the Python services of a workflow belong to the Compose profile `opentosca` and are only started on request:
+
+```bash
+docker compose --profile opentosca up --build
+```
+
+| Service           | Port            | Purpose                                                  |
+| ----------------- | --------------- | -------------------------------------------------------- |
+| `container`       | 1337, 8081–8087 | OpenTOSCA Container                                      |
+| `winery`          | 8093            | Winery (`http://localhost:8093/winery`), built from `docker/initialized-winery` with the TOSCA types the generated services need |
+| `opentosca-ui`    | 8088            | OpenTOSCA UI                                             |
+| `engine-plan`, `engine-ia-jdk8`, `engine-ia-jdk17` | 9763, 8091, 7424 | Plan engine and implementation artifact engines |
+| `dind`            | 2222, 9990–9999 | Docker engine into which the service containers are deployed |
+
+The deployed services reach Camunda, Winery and the OpenTOSCA Container through the published ports of the host. Therefore, set both variables in `.env` to the IP address of your machine, not `localhost`:
+
+```bash
+VITE_HOST_IP=<your-ip>
+PUBLIC_HOSTNAME=<your-ip>
+```
+
+### Local settings
+
+Docker Compose automatically loads a `docker-compose.override.yml`, which isn't checked in. The repository contains a template:
+
+```bash
+cp docker-compose.override.example.yml docker-compose.override.yml
+```
+
+The template builds `leqo-backend` from a clone of the low-code backend next to the modeler repository (`../leqo-backend`) instead of using the published image, and always starts the OpenTOSCA ecosystem, so you don't need `--profile opentosca`. After changes to the backend, rebuild it with `docker compose up -d --build leqo-backend`.

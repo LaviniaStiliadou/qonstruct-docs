@@ -22,7 +22,7 @@ Validation runs every time you click **Model Transformation** in the **Transform
 The checks run in three stages:
 
 1. **Model checks** in the modeler: input counts of gates and operators, unused outputs, missing values, measurement indices, conditions and the settings of algorithm blocks such as Grover or Deutsch-Jozsa.
-2. **Structural checks**: connections, port types, cycles, register sizes, no-cloning, settings of every block, custom operator implementations (requirements, API connectors) and domain-profile properties.
+2. **Structural checks**: connections, port types, cycles, register sizes, no-cloning, settings of every block, custom operator implementations (requirements, environment variables, API connectors) and domain-profile properties.
 3. **File checks**: files referenced by **File** data nodes that feed Machine Learning blocks are downloaded and checked. This stage runs asynchronously, so its findings are added to the open dialog a few seconds later. Each file has a time limit of 10 seconds.
 
 ## The Validation dialog
@@ -30,11 +30,11 @@ The checks run in three stages:
 ![Validation dialog with one error and one warning]([[docsref:/assets/img/transformation-execution/validation-errors.png]])
 
 - With no findings, the dialog shows **No issues found. You can continue.**
-- Otherwise it shows an **Errors** table (red) and a **Warnings** table (yellow). Each row lists the **Node ID**, the **Node Type** and a **Description**. Findings about the whole model have no node ID and the node type `flow`.
+- Otherwise it shows an **Errors** table (red) and a **Warnings** table (yellow). Each row lists the **Node**, the **Node Type** and a **Description**. The **Node** column shows the label of the node, or its type if it has no label. Findings about the whole model show **–** and the node type `flow`.
 - **Cancel** closes the dialog. Fix the model and click **Model Transformation** again to re-run the checks.
 - **Continue** opens the **Send Request To Low-Code Backend** dialog (see [Model Transformation]([[docsref:/transformation-execution/model-transformation]])). It is disabled while at least one error is listed.
 
-To find a node by its ID, select a node on the canvas: its ID is shown in the **Information** tab of the [Properties Panel]([[docsref:/components/properties-provider]]), with a **Copy** button. Messages from the structural checks name the node by its label and the first eight characters of its ID, for example `"Hypotenuse" (hypotenu)`.
+To find the node of a finding, click its name in the **Node** column (marked with a crosshair icon). The dialog closes, and the canvas centers on the node, selects it and opens it in the [Properties Panel]([[docsref:/components/properties-provider]]). Hover over the name to see the node ID. Nodes that no longer exist on the canvas are shown without a link. Messages from the structural checks name the node by its label and the first eight characters of its ID, for example `"Hypotenuse" (hypotenu)`.
 
 The following screenshot shows the dialog for the **Hello Quantum** example (`?model=model_b`). It has only a warning, so **Continue** is enabled:
 
@@ -83,6 +83,8 @@ The tables list the messages as they appear in the dialog. Placeholders in angle
 | E    | `Node "<label>" requires <n> input(s), but only <m> connected.`                                     | Connect every input port of the custom operator.                        |
 | W    | `Node "<id>" produces <n> quantum outputs but only <m> are connected (some quantum outputs are unused).` | Connect the remaining quantum outputs or remove them with a right-click. |
 | E    | `"<label>" (<id>): requirements line <i> "<line>" is not a valid requirement.`                       | Write each requirement in pip syntax, for example `numpy==1.26.4` or `qiskit>=1.0` (see [Python Implementations]([[docsref:/transformation-execution/python-implementations]])). |
+| E    | `"<label>" (<id>): environment line <i> "<line>" must have the form NAME=VALUE.`               | Write each environment variable as `NAME=VALUE`. Empty lines and lines starting with `#` are ignored, and a leading `export` is allowed. |
+| E    | `"<label>" (<id>): environment line <i>: "<name>" is not a valid name of an environment variable.` | Use a name of letters, digits and underscores that doesn't start with a digit, for example `API_URL`. |
 
 Custom operators with an **API connector** have additional checks, all reported as errors with the operator name in front: `the API connector has no URL.`, `the API URL "<u>" must use http or https.`, `the API URL "<u>" is not a valid URL.`, `the API method "<m>" is not supported.`, `API header <i> has no name.`, `API output <i> has no name.`, `API output "<n>" is not a valid name.`, `API output "<n>" is defined twice.`, `the API connector defines no output.`, `API input <i> is not connected.`, `API input key "<k>" is used twice.`, `GET requests send no payload, so the connected inputs are not sent.`, `the API connector defines <n> output(s), but the operator has <m> classical output(s).` and `API output "<n>" has no extraction script.` See [Custom Operations]([[docsref:/customization/custom-operations]]).
 

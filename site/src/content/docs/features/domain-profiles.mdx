@@ -29,15 +29,23 @@ Profiles are stored in your browser and are kept after a reload. To use them in 
 To create a profile:
 
 1. Open the **Create Profile** tab and enter a **Domain Profile Name**.
-2. Click **+ Add Domain Block** for every block of the domain and configure it (see [Domain blocks](#domain-blocks)).
-3. Optionally, click **+ Add Domain Enum** to define enumerations that properties can use as their type (see [Domain enums](#domain-enums)).
+2. In the header of the **Domain Blocks** section, click **Add Domain Block** for every block of the domain and configure it (see [Domain blocks](#domain-blocks)).
+3. Optionally, click **Add Domain Enum** in the header of the **Domain Enums** section to define enumerations that properties can use as their type (see [Domain enums](#domain-enums)).
 4. Click **Save Profile**.
 
 The new profile is added at the top of the list and becomes the active profile. If a profile with the same name already exists, Qonstruct offers to save it under a versioned name instead, for example `My Profile v2`.
 
 While you edit, the dialog lists errors and warnings, for example a block name that is used twice, a port without a type, or constraints that contradict each other. **Save Profile** is disabled while there are errors; warnings don't block saving.
 
-Profiles can also be shared as JSON files with **Export Profile** and **Import Profile**.
+Next to the **Domain Profile Name**, three buttons load and share the profile that you edit:
+
+| Button                   | Effect                                                                                                    |
+| ------------------------ | --------------------------------------------------------------------------------------------------------- |
+| **Load from Repository** | Loads a profile from a shared repository into the editor (see [Loading profiles from a repository](#loading-profiles-from-a-repository)). |
+| **Import Profile**       | Loads a profile from a JSON file into the editor. It replaces the name, blocks and enums in the editor.   |
+| **Export Profile**       | Downloads the profile in the editor as `<name>.json`.                                                      |
+
+Imported and loaded profiles are only kept after you click **Save Profile**.
 
 ## Domain blocks
 
