@@ -25,6 +25,7 @@ node tut-first.cjs      # e.g. re-take the "Your First Quantum Model" screenshot
 | `tx-`       | Transformation & Execution, OpenQASM import/export (`tx-common.cjs`, test files in `fixtures/`) |
 | `feat-`     | AI features, collaboration, test flows, keyboard shortcuts    |
 | `audit-`    | Palette, canvas, Math Mode                                    |
+| `cs-`       | Control structures, Configuration dialog, Test Flows button (`cs-common.cjs`). Needs a modeler with the new control structure layout, started with `VITE_ENABLE_NODE_TESTING=true` (e.g. `MODELER_URL=http://localhost:4242`) |
 | `verify*`   | Checks of the built docs site (expects `npx astro preview --root site --port 9012`) |
 
 Files named `*-probe*`, `*-dbg*` and `explore*` are exploration scripts that were used to find selectors; they don't write docs images.

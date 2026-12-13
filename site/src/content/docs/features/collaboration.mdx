@@ -28,7 +28,7 @@ A collaboration server must be running. By default, the modeler expects it at `w
   npm run dev
   ```
 
-The modeler connects to the server only while the Collaboration Mode is on. The address is set by `VITE_COLLABORATION_ENDPOINT`, and you can change it in the **Collaboration Server** field on the **Editor** tab of the [Configuration]([[docsref:/customization/configuration]]) dialog. To work with users on other machines, all of them enter the same address that their browsers can reach, for example `ws://<server-ip>:1234`.
+The modeler connects to the server only while the Collaboration Mode is on. The address is set by `VITE_COLLABORATION_ENDPOINT`, and you can change it in the **Collaboration Server** field on the **General** tab of the [Configuration]([[docsref:/customization/configuration]]) dialog. To work with users on other machines, all of them enter the same address that their browsers can reach, for example `ws://<server-ip>:1234`.
 
 ## Enabling the Collaboration Mode
 
@@ -38,7 +38,7 @@ The modeler connects to the server only while the Collaboration Mode is on. The 
 
 ![Collaboration Mode in the Experience Mode panel]([[docsref:/assets/img/features/collaboration-experience-mode.png]])
 
-Alternatively, use the **Collaboration Mode** checkbox, the **User Name** and the **Collaboration Server** fields on the **Editor** tab of the [Configuration]([[docsref:/customization/configuration]]) dialog.
+Alternatively, use the **Collaboration Mode** checkbox, the **User Name** and the **Collaboration Server** fields on the **General** tab of the [Configuration]([[docsref:/customization/configuration]]) dialog.
 
 When you turn the Collaboration Mode on, the model on your canvas is kept and shared with the room. If the room is empty, your model becomes the shared model for all users who join later. If other users already work in the room, start with an empty canvas (**New Diagram**) before you join, so that your model isn't mixed into theirs. You can also open a model with **Open Diagram** while the Collaboration Mode is on; it is then transferred to all connected users.
 
@@ -77,4 +77,4 @@ Changes are synchronized immediately, there is no explicit save or commit step. 
 - **Single shared room**: all users who connect to the same server work on the same model. The room panel shows the name "demo". There is currently no way to create or choose separate rooms.
 - **No persistence**: the server keeps the shared model in memory only. When the server restarts, the shared model and the collaboration history are lost. Save the model regularly.
 - **No authentication**: the server doesn't check who connects. Run it only in a trusted network.
-- **Settings aren't kept**: like the other settings of the Configuration dialog, the **Collaboration Server** address is reset to `VITE_COLLABORATION_ENDPOINT` when you reload the page.
+- **Only the address is kept**: the **Collaboration Server** address is stored in the browser and kept after a reload. The **Collaboration Mode** switch and the **User Name** are reset when you reload the page.

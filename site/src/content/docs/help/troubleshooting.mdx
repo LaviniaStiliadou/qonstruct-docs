@@ -39,9 +39,9 @@ See [Modeling Language]([[docsref:/getting-started/modeling-language#connections
 
 ### My settings are gone after a reload
 
-**Cause:** Only user templates, domain profiles and the automatic connection settings are stored in the browser. Endpoints, tokens and the Experience Mode settings are reset.
+**Cause:** Only user templates, domain profiles, the endpoints and the automatic connection settings are stored in the browser. Tokens, the GitHub settings and the Experience Mode settings are reset.
 
-**Fix:** Put endpoints and tokens into `.env`. See [Configuration]([[docsref:/customization/configuration]]).
+**Fix:** Put tokens and GitHub settings into `.env`. If an endpoint from `.env` doesn't take effect, an older value is still stored in the browser: set the field in the Configuration dialog back to the default, or clear the site data. See [Configuration]([[docsref:/customization/configuration]]).
 
 ## Validation
 
@@ -96,7 +96,7 @@ See [Validation]([[docsref:/transformation-execution/validation]]) for all messa
 **Fix:**
 
 1. Check that the backend runs, for example with `docker compose ps` (service `leqo-backend`).
-2. Check the **Low-Code Backend Endpoint** in **Configuration → Low-Code Endpoints**, or `VITE_LOW_CODE_BACKEND` in `.env`.
+2. Check the **Low-Code Backend** in **Configuration → Execution**, or `VITE_LOW_CODE_BACKEND` in `.env`.
 3. Make sure the backend allows requests from the address of the modeler (CORS). The browser console shows CORS errors.
 
 See [Quantum Low-Code Backend]([[docsref:/integrations-services/quantum-low-code-backend]]).
@@ -195,7 +195,7 @@ If service deployment fails, the workflow is still deployed, but its service tas
 
 **Message:** `Failed to generate model: ...`
 
-**Cause:** The generation service isn't running or isn't reachable at the **Model Generation Backend** from **Configuration → Low-Code Endpoints** (default `http://localhost:3000`).
+**Cause:** The generation service isn't running or isn't reachable at the **Model Generation Backend** from **Configuration → AI Features** (default `http://localhost:3000`).
 
 **Fix:** Start the `api` and `worker` services (`docker compose up`) and set the LLM token (`MISTRAL_TOKEN`) in their `.env`. If the job shows **Prompt rejected**, rephrase the prompt so that it describes a quantum algorithm, circuit, workflow or program. See [AI Model Generation]([[docsref:/features/ai-model-generation]]).
 
@@ -224,7 +224,7 @@ If service deployment fails, the workflow is still deployed, but its service tas
 
 **Symptoms:** **No patterns available.** or **No patterns with low-code solutions found.**
 
-**Cause:** The Pattern Atlas or the QC Atlas isn't running, or isn't reachable at the **Pattern Atlas API Endpoint** and **QC Atlas Endpoint** from **Configuration → Pattern Endpoints** (defaults `http://localhost:1977/patternatlas/patternLanguages/<id>` and `http://localhost:6626`).
+**Cause:** The Pattern Atlas or the QC Atlas isn't running, or isn't reachable at the **Pattern Atlas API** and **QC Atlas Endpoint** from **Configuration → Knowledge Bases** (defaults `http://localhost:1977/patternatlas/patternLanguages/<id>` and `http://localhost:6626`).
 
 **Fix:** Start the Pattern Atlas and QC Atlas services and check both endpoints. The Pattern Atlas API endpoint must point to a pattern language. See [Pattern Atlas]([[docsref:/integrations-services/pattern-atlas]]).
 

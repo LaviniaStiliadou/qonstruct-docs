@@ -16,7 +16,7 @@ The available modeling elements are organized in the palette according to their 
 | Circuit Primitives | Basic blocks for quantum circuits. |
 | Data Types | Classical (and, without Completion Guaranteed, quantum) data types used to define block inputs. |
 | Operators | Predefined quantum (and, without Completion Guaranteed, classical) operators. |
-| Control Structure Elements | Control structures like conditionals and loops. Only shown when **Completion Guaranteed** is **No**. |
+| Control Structure Elements | Control structures like conditionals and loops that influence the execution flow: **If-Then-Else** and **Repeat** (see [Control Structure Elements]([[docsref:/getting-started/modeling-language#control-structure-elements]])). |
 | Custom Operators | User-defined custom operations with arbitrary classical and quantum inputs and outputs. |
 | Machine Learning (ML) Elements | Classical and quantum machine learning algorithms. |
 | Templates | Configurable quantum algorithms to use directly. |
@@ -80,7 +80,7 @@ The palette doesn't always show every element. What you see depends on the setti
 
 | Setting | Effect on the palette |
 | ------- | --------------------- |
-| **Completion Guaranteed** = **Yes** (default) | Only elements for which the backend has a suitable implementation are shown. Hidden are, among others, the classical operators, the control structures, most ML elements, Schmidt Decomposition and the Grover's Algorithm and QAOA templates. Set it to **No** to see them. |
+| **Completion Guaranteed** = **Yes** (default) | Only elements for which the backend has a suitable implementation are shown. Hidden are, among others, the classical operators, most ML elements, Schmidt Decomposition and the Grover's Algorithm and QAOA templates. Set it to **No** to see them. |
 | **Compact Visualization** | Some elements exist only in one mode. In compact mode the palette offers a single **Encode Value** block; without compact mode it offers the separate encodings (**Basis Encoding**, **Angle Encoding** and so on). |
 | **Experience Level** | Only changes the pictures of the tiles (illustrated for **Explorer**, circuit symbols for **Pioneer**). It doesn't hide elements. |
 | **Domain Profile** | When a domain profile is selected, the palette shows the blocks of that profile instead of the standard categories. See [Domain Profiles]([[docsref:/features/domain-profiles]]). |

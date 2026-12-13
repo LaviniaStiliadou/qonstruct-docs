@@ -12,7 +12,7 @@ This page answers common questions about Qonstruct. If something doesn't work as
 
 ### Why are some blocks missing from the palette?
 
-By default, **Completion Guaranteed** is set to **Yes** in the Experience Mode panel. The palette then only shows blocks for which the backend has a suitable implementation. The classical operators, the If-Then-Else and Repeat containers, most machine learning blocks, Schmidt Decomposition and the Grover's Algorithm and QAOA templates are hidden. Set **Completion Guaranteed** to **No** to see them. See [Experience Mode]([[docsref:/features/experience-mode#completion-guaranteed]]).
+By default, **Completion Guaranteed** is set to **Yes** in the Experience Mode panel. The palette then only shows blocks for which the backend has a suitable implementation. The classical operators, most machine learning blocks, Schmidt Decomposition and the Grover's Algorithm and QAOA templates are hidden. Set **Completion Guaranteed** to **No** to see them. See [Experience Mode]([[docsref:/features/experience-mode#completion-guaranteed]]).
 
 **Compact Visualization** also changes the palette: in compact mode, the separate encodings are replaced by a single **Encode Value** block. The experience level (Explorer or Pioneer) doesn't hide any block. If a domain profile is selected, the palette shows only the blocks of that profile.
 
@@ -70,7 +70,7 @@ See [OpenQASM Import and Export]([[docsref:/features/openqasm-import-and-export]
 
 ### Are my settings saved?
 
-Only partly. Qonstruct stores your **user templates**, your **domain profiles**, the two automatic connection settings and your choice of **light or dark mode** in your browser. Everything else, including the endpoints and tokens from the Configuration dialog, the experience level and the Math Mode and QASM Editor switches, is reset when you reload the page. Set permanent values as environment variables in `.env`. See [Configuration]([[docsref:/customization/configuration]]).
+Only partly. Qonstruct stores your **user templates**, your **domain profiles**, the **endpoints** from the Configuration dialog, the two automatic connection settings and your choice of **light or dark mode** in your browser. Everything else, including the tokens and GitHub settings from the Configuration dialog, the experience level and the Math Mode and QASM Editor switches, is reset when you reload the page. Set permanent values as environment variables in `.env`. See [Configuration]([[docsref:/customization/configuration]]).
 
 ### Is my model saved automatically?
 

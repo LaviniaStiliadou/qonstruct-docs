@@ -12,7 +12,7 @@ Unlike [AI-based Algorithm Selection]([[docsref:/features/ai-based-algorithm-sel
 
 ## Prerequisites
 
-- The **generation service** must be running. In the `docker-compose.yml` of the modeler it consists of the services `api` (port 3000) and `worker`, together with their own `postgres` and `redis` services. The modeler expects the service at the **Model Generation Backend** address from the **Low-Code Endpoints** tab of the [Configuration]([[docsref:/customization/configuration]]) dialog, by default `VITE_GENERATION_BACKEND` or `http://localhost:3000`.
+- The **generation service** must be running. In the `docker-compose.yml` of the modeler it consists of the services `api` (port 3000) and `worker`, together with their own `postgres` and `redis` services. The modeler expects the service at the **Model Generation Backend** address from the **AI Features** tab of the [Configuration]([[docsref:/customization/configuration]]) dialog, by default `VITE_GENERATION_BACKEND` or `http://localhost:3000`.
 - The generation service uses a Mistral model. Set `MISTRAL_TOKEN` in the `.env` file that the `api` and `worker` services read. The token is used by the service, not by the browser.
 
 Start the generation service. Its database and Redis services are started automatically:

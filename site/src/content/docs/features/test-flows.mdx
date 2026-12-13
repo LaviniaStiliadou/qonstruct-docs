@@ -12,13 +12,19 @@ The feature is meant for developers and maintainers who extend the modeling lang
 
 ## Prerequisites
 
-The feature is hidden by default. To show it, set the environment variable before you start the modeler:
+The feature is hidden by default. To show it, add this line to the `.env` file in the root of the modeler repository and restart the dev server (`pnpm dev`):
 
 ```bash
 VITE_ENABLE_NODE_TESTING=true
 ```
 
-The **Test Flows** group then appears at the left of the toolbar with the button **Generate Test Flows** (flask icon). See [Configuration]([[docsref:/customization/configuration]]) for how environment variables are set.
+The values `1`, `yes` and `on` work as well, in upper or lower case. Any other value, or a missing variable, hides the feature. Vite only reads `.env`: the line in `.env.example` has no effect until you copy it to `.env`. With Docker Compose, the `web` service reads `.env` when it starts, so restart it after changing the value (`docker compose up -d web`).
+
+The **Test Flows** group then appears at the left of the toolbar, next to the dark mode button, with the button **Generate Test Flows** (flask icon):
+
+![The Generate Test Flows button in the toolbar]([[docsref:/assets/img/features/test-flows-button.png]])
+
+See [Configuration]([[docsref:/customization/configuration]]) for how environment variables are set.
 
 To also compile the test models, the [Quantum Low-Code Backend]([[docsref:/integrations-services/quantum-low-code-backend]]) must be reachable at the **Low-Code Backend** endpoint of the Configuration dialog.
 

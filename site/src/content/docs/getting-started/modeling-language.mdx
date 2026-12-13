@@ -521,35 +521,94 @@ The type of a classical input is shown on the node and turns red if the two inpu
 
 ## Control Structure Elements
 
-Control structures are containers. You place other elements inside them. They have no completion guarantee, so they are only in the palette when **Completion Guaranteed** is **No**. To add or remove inputs, right-click the container and choose **Add Input** or **Remove Input** with **Quantum** or **Classical** (at least 1).
+Control structures are containers: a frame with a header and a diamond-shaped start and end element on its left and right edge. You place other elements inside the frame. Both control structures have a completion guarantee, so they are always shown in the palette.
+
+![The Control Structure Elements in the palette]([[docsref:/assets/img/components/palette-control-structures.png]])
+
+To add or remove inputs, right-click the container and choose **Add Input** or **Remove Input** with **Quantum** or **Classical** (at least 1). When you connect the last free input of the start diamond, a new free input is added automatically.
+
+### Ports of a control structure
+
+A control structure has two kinds of ports:
+
+- **Outer ports** connect the container to the rest of the model: the inputs on the left edge of the start diamond and the outputs on the right edge of the end diamond.
+- **Inner ports** lead into and out of the elements inside the container: the ports on the inner side of the start and end diamond (Repeat) or on the two vertical lane lines (If-Then-Else).
+
+Inner ports only appear once the matching outer input is connected, and an output of the end diamond only appears once the matching inner port receives a value. Classical ports are orange circles, quantum ports are blue squares.
 
 ### If-Then-Else
 
-Executes the *Then* or the *Else* branch depending on a classical condition. The container consists of an **If** block with the condition, a **Then** and an **Else** region, and an **End If** block that merges the outputs of both branches.
+Executes the *Then* or the *Else* branch depending on a classical condition.
+
+![An If-Then-Else block with a Pauli-X gate in the Then branch and a Hadamard gate in the Else branch]([[docsref:/assets/img/components/control-structure-if-else.png]])
+
+The block is laid out from top to bottom:
+
+- the **Then** header,
+- the **Then branch** area (hatched), which holds the elements executed if the condition is true,
+- the **Else** band, on which the **If** and the **End if** diamond sit,
+- the **Else branch** area (grid), which holds the elements executed if the condition is false.
+
+The **If** diamond has the inputs of the block and the **Condition** field. The arrows labeled **true** and **false** point into the two areas. Each area has its own inner ports: on the left lane line for the inputs passed into the branch, and on the right lane line for the results of the branch. The **End if** diamond merges the results of both branches into the outputs on its right edge.
 
 | Property  | Required | Description                                                                      |
 | --------- | -------- | -------------------------------------------------------------------------------- |
-| Condition | Required | A boolean expression over the classical inputs that selects the branch, e.g. `b==0`. |
+| Condition | Required | A boolean expression over the classical inputs that selects the branch, e.g. `b == 1`. Enter it in the **If** diamond or in the Properties panel. Use the **Identifier** of the connected classical output. |
 
 **Rules**
 
 - At least one classical input must be connected.
 - The condition should only refer to connected classical values (warning).
+- The **Then** and **Else** areas are separate. An element in one area can't be connected to an element in the other area, and the inner ports of an area only connect to elements in the same area.
+- An element stays in the area you place it in. It can't be moved out of the area to the left or the top or into the other area. When you move it further to the right or down, the area grows, and the Else area moves down with the Then area.
 - Both branches must have matching input and output types and sizes. An empty branch acts as the identity.
 - Variables defined inside a branch are local to it.
 
 ### Repeat
 
-Repeats its content. The container consists of a **Repeat Start** block with the condition and a **Repeat End** block. It starts with one quantum and one classical input.
+Repeats the elements inside it a fixed number of times. The container consists of a **Repeat Start** diamond with the **Number** field and a **Repeat End** diamond. It starts with one quantum and one classical input.
+
+![A Repeat block that applies a Hadamard gate three times]([[docsref:/assets/img/components/control-structure-repeat.png]])
+
+The inputs on the left edge of **Repeat Start** are passed to the inner ports on its right edge, which lead into the loop body. Connect the last element of the body to the inner ports on the left edge of **Repeat End**. Its outputs on the right edge pass the result to the rest of the model.
 
 | Property  | Required | Description                                                       |
 | --------- | -------- | ----------------------------------------------------------------- |
-| Condition | Required | The condition that controls the repetition, e.g. `a < 20`.        |
+| Condition | Required | The number of repetitions or the condition that controls the repetition, entered in the **Number** field of **Repeat Start**, e.g. `3` or `a < 20`. |
 
 **Rules**
 
 - All declared inputs must be connected.
 - Inputs and outputs must match so that every iteration is consistent.
+
+### Elements inside a control structure
+
+The code of a branch or a loop body may only apply operations to qubits that already exist and work with classical values. Therefore, only these elements can be placed inside an If-Then-Else or Repeat block:
+
+| Allowed inside | Not allowed inside |
+| -------------- | ------------------ |
+| Circuit-level gates, including the multi-controlled gates, **QFT** and **Inverse QFT** | **Qubit Circuit** and other elements that create qubits, such as **Qubit Array** and ancillas |
+| **Splitter** and **Merger** | **Prepare State** and the encodings |
+| Classical data types | Quantum operators and algorithms |
+| Classical operators | **Measurement** |
+| | Other control structures (no nesting) |
+
+Place the elements that aren't allowed in front of the block and connect them to its inputs.
+
+To put an element into a branch or a loop body, drag it on the canvas into the area. A dropped or moved element that isn't allowed there is rejected: it goes back to where it was, and a red message explains why.
+
+![Message when Prepare State is dropped into an If-Then-Else block]([[docsref:/assets/img/components/control-structure-rejected-drop.png]])
+
+The editor also checks every edge you draw at a control structure and rejects forbidden connections:
+
+| Message | Cause |
+| ------- | ----- |
+| **This port is inside the block: only blocks placed inside it can be connected to it.** | An inner port was connected to an element outside the container. |
+| **This port is on the outside of the block: blocks inside it cannot be connected to it.** | An element inside the container was connected to an outer port. |
+| **The Then and Else areas of an if/else block are separate: blocks in one area cannot be connected to blocks in the other.** | An edge between an element in the Then area and an element in the Else area. |
+| **This port belongs to the Then area: connect it to a block in the Then area.** (or the Else area) | An inner port of one area was connected to an element in the other area. |
+
+![Message when an element in the Then area is connected to a port of the Else area]([[docsref:/assets/img/components/control-structure-area-message.png]])
 
 ## Custom Operators
 

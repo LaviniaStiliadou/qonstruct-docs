@@ -34,7 +34,9 @@ Click the moon button (tooltip **Switch to dark mode**) next to the Qonstruct lo
 
 Opens a dialog that generates erroneous test models for the selected elements, based on an error taxonomy of data and type errors, parameter and configuration errors, and flow errors. Each generated model is validated, and optionally compiled by the backend. The dialog shows a report with the generated error, the affected nodes, the expected behavior and the platform response, and lets you download the models and the report as a ZIP file.
 
-The button is only shown if `VITE_ENABLE_NODE_TESTING=true` is set (see [Configuration]([[docsref:/customization/configuration]])). For details, see [Test Flows]([[docsref:/features/test-flows]]).
+![The Test Flows group at the left of the toolbar]([[docsref:/assets/img/features/test-flows-button.png]])
+
+The button (flask icon) is only shown if `VITE_ENABLE_NODE_TESTING` is set to `true`, `1`, `yes` or `on` in `.env` (see [Configuration]([[docsref:/customization/configuration]])). For details, see [Test Flows]([[docsref:/features/test-flows]]).
 
 ## Start
 
@@ -77,7 +79,7 @@ The repository owner, name, branch and token are set in the **GitHub** tab of th
 
 ### Configuration
 
-Opens the **Configuration** dialog with the editor settings, the GitHub settings and the endpoints of the connected services (see [Configuration]([[docsref:/customization/configuration]])).
+Opens the **Configuration** dialog. Its tabs **General**, **Execution**, **AI Features**, **Knowledge Bases** and **GitHub** hold the modeling, connection and collaboration settings, the endpoints of the connected services, the AI tokens and the GitHub settings. An **i** button next to each setting explains it (see [Configuration]([[docsref:/customization/configuration#the-configuration-dialog]])).
 
 ## User Templates
 
@@ -95,7 +97,7 @@ Opens the **Domain Profile** dialog (tooltip **Manage Domain Profiles**). A doma
 
 ### Algorithm Detection
 
-Detects from a natural language description of your problem which algorithm, for example QAOA, Grover's algorithm or the SWAP Test, and therefore which low-code model can be used to solve it. **Select** loads the matching template and replaces the current model. The description is sent from your browser to OpenAI, so an OpenAI token is required (`VITE_OPENAI_TOKEN` or the **Low-Code Endpoints** tab of the configuration). Without a token you can continue with a fixed offline list of algorithms. See [AI-based Algorithm Selection]([[docsref:/features/ai-based-algorithm-selection]]).
+Detects from a natural language description of your problem which algorithm, for example QAOA, Grover's algorithm or the SWAP Test, and therefore which low-code model can be used to solve it. **Select** loads the matching template and replaces the current model. The description is sent from your browser to OpenAI, so an OpenAI token is required (`VITE_OPENAI_TOKEN` or the **AI Features** tab of the configuration). Without a token you can continue with a fixed offline list of algorithms. See [AI-based Algorithm Selection]([[docsref:/features/ai-based-algorithm-selection]]).
 
 ### Model Generation
 

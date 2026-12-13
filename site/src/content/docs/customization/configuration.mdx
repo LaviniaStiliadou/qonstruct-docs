@@ -11,15 +11,15 @@ Qonstruct is configured in two places:
 - **Environment variables** in the `.env` file set the defaults when the modeler starts.
 - The **Configuration** dialog (gear icon in the toolbar) changes most settings while the modeler is running.
 
-Changes in the dialog apply to the current browser session. Only the two automatic connection settings are kept after a reload; all other settings fall back to the values from `.env` or to their defaults. Your user templates and domain profiles are stored in the browser as well and are also kept.
+The endpoints of the services and the two automatic connection settings are kept in your browser after a reload. Tokens, the GitHub settings and the modeling settings fall back to the values from `.env` or to their defaults. Your user templates and domain profiles are stored in the browser as well and are also kept.
 
 | Kept after a reload (stored in the browser) | Reset on every reload |
 | ------------------------------------------- | --------------------- |
-| **Connect dropped nodes to edges**, **Connect nodes on the same line** | Endpoints, tokens and GitHub settings |
-| User templates | Experience Level, Compact Visualization, Completion Guaranteed |
-| Domain profiles | Math Mode, QASM Editor, Collaboration Mode, selected domain profile |
+| Endpoints of the **Execution**, **AI Features** and **Knowledge Bases** tabs, **Host IP** and **Collaboration Server** | Tokens (**OpenAI Token**, **Mistral Token**, GitHub **Token**) and the other GitHub settings |
+| **Connect dropped blocks to edges**, **Connect blocks on the same line** | Experience Level, Compact Visualization, Completion Guaranteed |
+| User templates, domain profiles | Math Mode, QASM Editor, Collaboration Mode, selected domain profile |
 
-The stored data is kept in the `localStorage` of your browser under the key `user-app-storage`. Clearing the site data of your browser removes it.
+The stored data is kept in the `localStorage` of your browser: the endpoints under keys starting with `lcm-endpoint:`, the other settings under the key `user-app-storage`. An endpoint is only stored while it differs from its default. Setting it back to the value from `.env` removes the stored value, so that later changes in `.env` take effect again. Clearing the site data of your browser removes all stored values.
 
 ## Environment variables
 
@@ -33,8 +33,8 @@ Create a `.env` file in the root of the repository. Vite reads it at startup, so
 | `VITE_QUNICORN`             | `http://localhost:8080`                   | Qunicorn: executing the compiled circuits.                                |
 | `VITE_NISQ_ANALYZER`        | `http://localhost:8098/nisq-analyzer`     | NISQ Analyzer endpoint. It can be set, but the modeler currently sends no requests to it. |
 | `VITE_CAMUNDA7_ENDPOINT`    | `http://localhost:8090/engine-rest`       | Camunda 7: deploying and running generated workflows.                     |
-| `VITE_WINERY_ENDPOINT`      | `http://localhost:8093/winery`            | Winery: creating the service templates of a workflow. Not configurable in the dialog. |
-| `VITE_OPENTOSCA_ENDPOINT`   | `http://localhost:1337/csars`             | OpenTOSCA Container: deploying the services of a workflow. Not configurable in the dialog. |
+| `VITE_WINERY_ENDPOINT`      | `http://localhost:8093/winery`            | Winery: creating the service templates of a workflow.                     |
+| `VITE_OPENTOSCA_ENDPOINT`   | `http://localhost:1337/csars`             | OpenTOSCA Container: deploying the services of a workflow.                |
 | `VITE_HOST_IP`              | none                                      | IP address of the host. Replaces `localhost` in the Winery and Camunda endpoints that are passed to the OpenTOSCA Container and the deployed services. |
 | `VITE_PATTERN_ATLAS_UI`     | `http://localhost:1978`                   | Pattern Atlas UI: browsing patterns.                                      |
 | `VITE_PATTERN_ATLAS_API`    | `http://localhost:1977/patternatlas/patternLanguages/af7780d5-1f97-4536-8da7-4194b093ab1d` | Pattern Atlas API: the pattern language used for pattern selection. |
@@ -69,7 +69,7 @@ The **Open Pattern Solution** and **Upload Pattern Solution** dialogs read the p
 
 | Variable                    | Effect                                                                                  |
 | --------------------------- | --------------------------------------------------------------------------------------- |
-| `VITE_ENABLE_NODE_TESTING`  | `true` shows the **Generate Test Flows** button, which generates erroneous test models (see [Test Flows]([[docsref:/features/test-flows]])). |
+| `VITE_ENABLE_NODE_TESTING`  | `true` (also `1`, `yes` or `on`, in any case) shows the **Test Flows** group with the **Generate Test Flows** button in the toolbar, which generates erroneous test models (see [Test Flows]([[docsref:/features/test-flows]])). Any other value or a missing variable hides it. |
 
 ### Example
 
@@ -100,44 +100,68 @@ VITE_ENABLE_NODE_TESTING=false
 
 ## The Configuration dialog
 
-Click the gear icon (**Configuration**) in the toolbar. The dialog has four tabs: **Editor**, **GitHub**, **Low-Code Endpoints** and **Pattern Endpoints**. It opens on the tab you used last and always shows the values currently in use. Click **Save** to apply the changes, or **Cancel** to discard them.
+Click the gear icon (**Configuration**) in the toolbar. The dialog has five tabs: **General**, **Execution**, **AI Features**, **Knowledge Bases** and **GitHub**. Each tab groups its settings into sections with a heading and a short description. Every setting has a label on the left and its field on the right.
 
-### Editor
+Hover over or focus the **i** button next to a label to see what the setting does:
 
-| Setting                              | Effect                                                                                       |
-| ------------------------------------ | -------------------------------------------------------------------------------------------- |
-| Collaboration Mode, User Name        | Turns on real-time collaboration and sets the name shown to other users (see [Collaboration]([[docsref:/features/collaboration]])). |
-| Collaboration Server                 | WebSocket address of the collaboration server. Default: `VITE_COLLABORATION_ENDPOINT`, else `ws://127.0.0.1:1234`. |
-| Connect dropped nodes to edges       | Dropping a node onto an existing edge inserts it into that connection. On by default.         |
-| Connect nodes on the same line       | Automatically connects nodes placed on the same horizontal line. Off by default.              |
-| Compact Visualization                | Same as in the [Experience Mode]([[docsref:/features/experience-mode]]). Default: off.                           |
-| Completion Guaranteed                | Same as in the Experience Mode. Default: Yes.                                                |
-| Experience Level                     | Explorer or Pioneer, same as in the Experience Mode. Default: Explorer.                      |
+![Explanation of the Experience Level setting in the Configuration dialog]([[docsref:/assets/img/components/configuration-info.png]])
 
-The two automatic connection settings are stored in the browser and kept after a reload.
+The dialog opens on the tab you used last and always shows the values currently in use. Click **Save** to apply the changes, or **Cancel** or **×** to discard them.
 
-### GitHub
+### General
 
-**Repository Owner**, **Repository Name**, **Branch** and **Token** for **Upload to GitHub**. They override the `VITE_GITHUB_*` variables. The token field is masked.
+![The General tab of the Configuration dialog]([[docsref:/assets/img/components/configuration-general.png]])
 
-### Low-Code Endpoints
+| Section | Setting | Effect |
+| ------- | ------- | ------ |
+| Modeling | Experience Level | **Explorer** or **Pioneer**, same as in the [Experience Mode]([[docsref:/features/experience-mode]]). Default: Explorer. |
+| Modeling | Compact Visualization | Same as in the Experience Mode. Default: off. |
+| Modeling | Completion Guaranteed | Only shows blocks for which the backend has a suitable implementation. Same as in the Experience Mode. Default: Yes. |
+| Automatic Connections | Connect dropped blocks to edges | Dropping a block onto an existing edge inserts it into that connection. On by default. |
+| Automatic Connections | Connect blocks on the same line | Automatically connects blocks placed on the same horizontal line. Off by default. |
+| Collaboration | Collaboration Mode | Turns on real-time collaboration (see [Collaboration]([[docsref:/features/collaboration]])). |
+| Collaboration | User Name | The name shown to other users next to your cursor and selection. Can only be edited while **Collaboration Mode** is on. |
+| Collaboration | Collaboration Server | WebSocket address of the collaboration server. Default: `VITE_COLLABORATION_ENDPOINT`, else `ws://127.0.0.1:1234`. |
+
+### Execution
+
+![The Execution tab of the Configuration dialog]([[docsref:/assets/img/components/configuration-execution.png]])
+
+| Section | Field | Default |
+| ------- | ----- | ------- |
+| Compilation & Execution | **Low-Code Backend** | `VITE_LOW_CODE_BACKEND`, else `http://localhost:8000` |
+| Compilation & Execution | **Qunicorn** | `VITE_QUNICORN`, else `http://localhost:8080` |
+| Compilation & Execution | **NISQ Analyzer** | `VITE_NISQ_ANALYZER`, else `http://localhost:8098/nisq-analyzer` |
+| Workflow & Deployment | **Camunda 7 Endpoint** | `VITE_CAMUNDA7_ENDPOINT`, else `http://localhost:8090/engine-rest` |
+| Workflow & Deployment | **Winery Endpoint** | `VITE_WINERY_ENDPOINT`, else `http://localhost:8093/winery` |
+| Workflow & Deployment | **OpenTOSCA Container** | `VITE_OPENTOSCA_ENDPOINT`, else `http://localhost:1337/csars` |
+| Workflow & Deployment | **Host IP** | `VITE_HOST_IP`, else empty. Replaces `localhost` in the Winery and Camunda endpoints passed to the OpenTOSCA Container and the deployed services. Use the IP of your machine. |
+
+### AI Features
 
 | Field | Default |
 | ----- | ------- |
-| **Camunda 7 Endpoint** | `VITE_CAMUNDA7_ENDPOINT`, else `http://localhost:8090/engine-rest` |
-| **Host IP** (OpenTOSCA) | `VITE_HOST_IP`, else empty |
-| **NISQ Analyzer Endpoint** | `VITE_NISQ_ANALYZER`, else `http://localhost:8098/nisq-analyzer` |
-| **Qunicorn Endpoint** | `VITE_QUNICORN`, else `http://localhost:8080` |
-| **Low-Code Backend Endpoint** | `VITE_LOW_CODE_BACKEND`, else `http://localhost:8000` |
 | **Model Generation Backend** | `VITE_GENERATION_BACKEND`, else `http://localhost:3000` |
 | **OpenAI Token** | `VITE_OPENAI_TOKEN` |
 | **Mistral Token** | `VITE_MISTRAL_TOKEN` |
 
+The token fields are masked.
+
 > **Note:** The **Explain** button of the Math Mode ignores the **Mistral Token** entered here and only uses `VITE_MISTRAL_TOKEN`.
 
-### Pattern Endpoints
+### Knowledge Bases
 
-The endpoints of the **Pattern Atlas UI**, the **Pattern Atlas API** and the **QC Atlas**, with the defaults from the `VITE_PATTERN_ATLAS_UI`, `VITE_PATTERN_ATLAS_API` and `VITE_QC_ATLAS` variables. The pattern dialogs **Open Pattern Solution** and **Upload Pattern Solution** use these values.
+| Section | Field | Default |
+| ------- | ----- | ------- |
+| Pattern Atlas | **Pattern Atlas UI** | `VITE_PATTERN_ATLAS_UI`, else `http://localhost:1978` |
+| Pattern Atlas | **Pattern Atlas API** | `VITE_PATTERN_ATLAS_API` (see [Services](#services)) |
+| QC Atlas | **QC Atlas Endpoint** | `VITE_QC_ATLAS`, else `http://localhost:6626` |
+
+The pattern dialogs **Open Pattern Solution** and **Upload Pattern Solution** use these values.
+
+### GitHub
+
+**Repository Owner**, **Repository Name**, **Branch** and **Token** for **Upload to GitHub**. They override the `VITE_GITHUB_*` variables. The token field is masked.
 
 ## Domain profile repository
 

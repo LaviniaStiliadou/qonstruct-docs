@@ -97,7 +97,7 @@ Models can be linked to patterns of the Pattern Atlas as low-code solutions (see
 - **Open Diagram ▾ → Open Pattern Solution** opens **Select Existing Low-Code Solution**. It lists the patterns that have low-code solutions, grouped by category. Select a pattern and a solution and click **Open Solution**. The solution replaces the current model.
 - **Upload to GitHub ▾ → Upload Pattern Solution** opens **Select Pattern**. Select the pattern and, if it already has low-code solutions, the one to overwrite, then click **Select Pattern**. The model is written to the configured GitHub repository as `example-data/models/flow-<timestamp>.json` and registered in the SQL seed file of the QC Atlas content (`example-data/SQL/backup-files/2_pattern_solutions.sql`). The QC Atlas shows the new solution after its database has been seeded again from that repository.
 
-Both dialogs read the patterns from the Pattern Atlas and the solutions from the QC Atlas, at the endpoints from **Configuration → Pattern Endpoints** (defaults `http://localhost:1977/...` and `http://localhost:6626`) (see [Pattern Atlas]([[docsref:/integrations-services/pattern-atlas]])).
+Both dialogs read the patterns from the Pattern Atlas and the solutions from the QC Atlas, at the endpoints from **Configuration → Knowledge Bases** (defaults `http://localhost:1977/...` and `http://localhost:6626`) (see [Pattern Atlas]([[docsref:/integrations-services/pattern-atlas]])).
 
 ## OpenQASM
 
